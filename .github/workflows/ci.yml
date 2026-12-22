@@ -1,0 +1,79 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.10", "3.11", "3.12", "3.13"]
+        extras: ["base", "full"]
+        include:
+          - {os: windows-latest, python: "3.13", extras: "full"}
+          - {os: ubuntu-latest, python: "3.14", extras: "full"}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the package (not editable, so tests see the shipped files)
+        run: |
+          python -m pip install --upgrade pip
+          if [ "${{ matrix.extras }}" = "full" ]; then pip install ".[dev,ortools,data]" pytest-xdist; else pip install . pytest hypothesis pytest-xdist packaging; fi
+          rm -rf build src/*.egg-info
+      - name: Test (unit, property, differential and the per-feature acceptance suite)
+        env:
+          SANSQRIT_SOURCE_TREE: ${{ github.workspace }}
+          OMP_NUM_THREADS: "1"
+        run: python -m pytest -o addopts="" -o pythonpath="" -q -n auto
+  sdk:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: qiskit, packages: "qiskit qiskit-aer qiskit-qasm3-import"}
+          - {name: cirq, packages: "cirq-core qsimcirq stim pymatching"}
+          - {name: pennylane, packages: "pennylane amazon-braket-sdk"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install . pytest hypothesis packaging ${{ matrix.packages }}
+      - name: Compare with ${{ matrix.name }}
+        run: python -m pytest -o addopts="" -o pythonpath="" -q -rs tests/test_a21_sdk.py tests/test_a21_coverage.py
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fail on credentials, caches or build output among committed files
+        run: |
+          pip install .
+          rm -rf build src/*.egg-info
+          git ls-files > /tmp/files.txt
+          python tools/release_inventory.py --scan /tmp/files.txt
+      - run: pip install build twine
+      - run: python -m build
+      - run: twine check dist/*
+      - name: Install the wheel and run the quickstart
+        run: |
+          python -m venv /tmp/v && /tmp/v/bin/pip install dist/*.whl
+          cd /tmp && /tmp/v/bin/python -c "import sansqrit as sq; print(sq.run('optimization.knapsack', values=[6,5,4], weights=[3,2,2], capacity=4).summary())"
+      - name: Emit SBOM with its exception list, and checksums
+        run: /tmp/v/bin/python tools/release_inventory.py dist/sbom.json dist/*.whl dist/*.tar.gz > dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-distributions
+          path: dist/

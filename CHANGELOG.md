@@ -1,4 +1,216 @@
+## 2.0.0a21
+
+- Qiskit, Aer, Cirq, qsim, PennyLane, Braket (local), Stim and PyMatching bridges tested against the real packages.
+- Qiskit V2 primitives and a PennyLane device backed by the Sansqrit simulator.
+- OpenQASM 2/3, QPY and generated Qiskit source load in Qiskit for every gate they export.
+- Fixed: missing surface-code boundary checks, reversed Cirq bitstrings, Braket and Stim checks that compared nothing,
+  gates dropped into QASM comments, SQLite files left locked on Windows.
+- Changed: `surface_code(d)` returns d²−1 stabilizers; unsupported gates and unknown backends are refused before a run.
+- Typed SQLite tables, backend capability checks, transitive SBOM and a committed-file scan in CI.
+- 16 formerly partial acceptance rows completed; 319 remain partial, 501 not available, 28 outside the package.
+
+## 2.0.0a20
+
+- Canonical bit-packed sparse row chunks, content-addressed row storage and selected formula rebinding.
+- Transactional SQLite CDC, immutable request IDs, crash replay and outbox.
+- Native QML encoders, Born training, chronological held-out forecasting, gradient evidence.
+- Noisy quantum-link models, graph/cluster measurements, Steane logical Clifford compiler.
+- Sampled one-CNOT circuit cutting, bounded Heisenberg expansion, finite-pulse/GRAPE/DRAG/adiabatic control.
+- 46 formerly partial acceptance rows completed; 335 remain partial.
+
+## 2.0.0a19
+
+- Finite-shot quantum information, CHSH, shadows, QFI, grouping and tomography.
+- Ideal-syndrome stabilizer benchmarks, weighted boundary matching, same-data decoder comparisons.
+- Adaptive continuous-time dense GKSL, Rabi/Ramsey and channel/spectral references.
+- Typed mixed-radix circuits and photonic cutoff convergence.
+- 45 previously partial acceptance rows completed; 381 remain partial.
+
+## 2.0.0a18
+
+- Core MatrixEngine numerical result interning, incremental dependency reuse,
+  byte-limited lookup, authenticated tenant-scoped caches and analytic JVP.
+- Reusable symbolic circuit expression DAG and verified nonlinear-gradient compilation.
+- Exact tensor marginals, observables and conditional-prefix sampling with plan telemetry.
+- Verified phase regions and ordered checked parameter sweeps.
+- Native state preparation, reversible arithmetic and arbitrary-state teleportation evidence.
+- 32 completed acceptance requirements; zero partial promotions.
+
+## 2.0.0a17
+
+- Work-aware core MatrixEngine coordinate query policy and symbolic simplification.
+- Verified compiler candidate optimization, legal permutation, commuting schedule,
+  bounded arbitrary small unitary synthesis and data-only canvas.
+- Analytic H/H2 Gaussian integrals, RHF/FCI, fermion encodings and response.
+- Checked dispatch, adaptive shot allocation, local job lifecycle and replay locks.
+- Noise mitigation, fault-tolerant estimation, bounded path sums, magic diagnostics,
+  detector error witness and verified rolling binary optimization.
+- Exact 204-row continuation; completed versus partial acceptance recorded separately.
+
+## 2.0.0a15
+
+- Bounded selected-coordinate structural contraction and 500-wire selected state/observable suite.
+- Persistent parameterized compiler templates, exact small linear synthesis and measurement deferral.
+- Multi-heuristic tensor planning and scheduled T1/T2 idle noise.
+- Reversible arithmetic, isometry, educational BB84/E91 and Nyström QML features.
+- Numerical infeasibility evidence, binary solution repair, mapping preview, SQL read allowlists and artifact inventory.
+
+## 2.0.0a14
+
+- Shared Merkle DAG, matrix-free structured application, reusable Toeplitz/circulant FFT operators.
+- Verified weighted topology routing candidates and explicit idle schedules.
+- Dynamic gate-local noisy trajectory simulation, ideal-syndrome degenerate decoder and bounded code distance/erasure checks.
+- Analytic PQC tangents, quantum geometry and local transactional approval/outbox.
+- Evidence-led 300-entry continuation register; incomplete items remain explicit.
+
+## 2.0.0a10
+
+- Versioned persistent expression DAG, selected evaluation and dependency-local binding.
+- Compiler replay, fixed-point cycle detection, export manifest and strict timing.
+- Train-only preprocessing, PSD kernel projection, fidelity and metric references, adaptive shots.
+- 66 synthetic industry LP/MILP independent bounded reference comparisons and optional QAOA eligibility results.
+
+## 2.0.0a9
+
+- Persistent topology plans, bounded expression result cache, CPU slice/process and optional GPU execution.
+- Bounded compiler presets and exact local rules, placement, timing, Pareto and differential tools.
+- Weighted QEC, adaptive experiments, logical repetition reference and decoder registry.
+- Analytic GRAPE, noise and pulse references, QML provider/gradient metrics.
+- Strict export profiles, explicit external conformance skips, classical comparison benchmarks and scientific APIs.
+
+## 2.0.0a8
+
+- Selected amplitude and local expectation integrated into Emulator, with immutable matrix-block reuse.
+- Operator Schmidt cutting, exact numeric phase-polynomial compiler pass, gate cost model.
+- Toric CSS and bounded exact graph matching, Monte Carlo confidence intervals.
+- Local noise trajectories, thermal channel, piecewise evolution and spin echo.
+- Mixed-radix qudit and finite Fock photonic reference.
+
+## 2.0.0a7
+
+- Exact-byte scalar palette pair lookup and reusable formula coefficients.
+- Exact bounded instrument verification, symbolic compile cache, composite library, MCX/MCZ decomposition, SVG and capability manifests.
+- HHL and Shor small circuits, ADAPT-VQE, QSP/LCU, QEC and information references.
+- 78 newly callable scoped industry functions; all 110 industry register names now runnable, 113 registry entries total. Optional bounded QAOA comparator.
+- XLSX template CLI, synthetic inputs, model cards and targeted regression.
+
+## 2.0.0a6
+
+- Weighted decision diagram arithmetic, terminal sampling and SDD6 serialization; structured 500-qubit cluster demonstration.
+- Optional native C++ formula binder, typed CuPy adapter, symbolic control lowering and local process executor.
+- Chemistry, QEC, advanced algorithms, QML and numerical reference methods.
+- Seven commercial decision models, durable local events and connector controls.
+- Scoped regression tests, notebook and benchmarks; incomplete features tracked in the runtime catalog.
+
+## 2.0.0a5
+
+- Add exact factorized terminal simulator, bounded subtree DAG, SMX5 binary matrix codec and TT-SVD/Kronecker utilities.
+- Add quantum information, channel conversions, Lindblad reference, derivatives, protocols and structured device profiles.
+- Add disjoint cancellation, single-wire compression, GF(2) synthesis, generated Qiskit/Cirq source and optional QPY export; fix reset/condition-only execution.
+- Add replayable transforms, read-only SQLite, event windows, ML preparation, robust/Pareto/repair tools and five classical domain models.
+- Update catalog and retain scoped regression tests. No production completeness or arbitrary 500-qubit claim.
+
+## 2.0.0a4
+
+- NumPy vectorized symbolic slot binding, adaptive multiplication, formula persistence, product-state sampler.
+- Compiler pass interfaces, exact three-wire decomposition, U3 synthesis, directed CNOT, DAG export and schedules.
+- Hamiltonian simulation, tomography, shadow estimates, adjoint gradients and local synthetic noise.
+- Fidelity kernel fit/predict and checkpoint store. 14 classical industry model additions.
+- Scoped catalog changes; no production readiness or universal large-circuit claim.
+
+## 2.0.0a3 — Matrix Intelligence and Compiler alpha
+
+- Sparse coordinate formula plans, numeric binding, reusable local block and
+  transition caches, SciPy sparse adapters, versioned exact-byte SQLite CAS.
+- Typed compiler with conservative rewrite, shortest-path routing, limited basis
+  lowering, opt-in block fusion and bounded verification; strict export/import.
+- Resource-aware matrix emulator, explicit MPS and stabilizer sampling, dynamic
+  dense trajectory handling, Sampler integration and two new CLI commands.
+- Bounded event ingestion and mapped decision pipeline, reproducible quantum
+  fidelity kernel experiment with RBF comparator.
+- Corrected reset-only trajectory handling, MPS normalization during sampling and
+  allocation guard for reference equivalence. Catalog scopes and new regression tests.
+- No claim of arbitrary 500-qubit simulation, vendor parity or full roadmap completion.
+
 # Changelog
+
+## 2.0.0a2 - acceptance testing fixes (21 Dec 2026)
+
+A feature-by-feature acceptance suite (tests/acceptance, about 3,200 checks) now tests every row of the unified register:
+each built row against an independent reference, each unbuilt row for a clean SQ-300 refusal. It found the bugs below.
+
+Security
+- .sq programs could run host code: `__import__('os').system(...)` executed on the host. Translated programs are now checked
+  before they run; imports, underscore names and attributes, and eval/exec/open/getattr style built-ins are refused (SQ-703).
+- OpenQASM import no longer turns an undeclared name such as `__import__` into a symbolic parameter; OpenQASM 3 parameters must
+  be declared with `input` (SQ-246).
+
+Fixed
+- CSV rows with more or fewer fields than the header were accepted silently; they now raise SQ-255 with the line number.
+- `apply_schema` read the column list from the first row only, so a column missing from row 1 was dropped and replaced by its
+  default in every row; it now uses every row's columns. Invalid rows are quarantined (with `strict=False`) and every default
+  that was filled in is reported; a column that matches two fields is flagged.
+- `infer_schema` treated numeric text as text, and guessed day/month order and currencies; it now parses numbers and refuses
+  ambiguous dates and currency symbols (SQ-257).
+- Unknown input names (a typo such as `capcity`, or `model="ac"`) were ignored; they now raise SQ-202 with a suggestion.
+- A requested solver that a function does not use was ignored; it now raises SQ-204.
+- Wrong input types (for example `values=0`) raised a raw TypeError; they now raise ValidationError SQ-205.
+- `optimization.maxcut` with `mode="simulator", allow_fallback=True` above 16 nodes ran the 2^n QAOA anyway; it now falls back
+  to HiGHS and records `fallback_used`.
+- `sq.plan` showed 0 qubits for the QAOA path of maxcut, knapsack and qubo; it now shows the qubits and statevector memory.
+- `energy.optimal_power_flow` takes `model="dc"`; any other model raises SQ-300 (AC OPF is not built).
+- `compare_scenarios` rows now carry the scenario inputs, the input hash and the solution, so each scenario can be reproduced.
+- A corrupted artifact raised a raw gzip error; it now raises VerificationError SQ-501.
+- `ProblemIR` accepted NaN and infinite coefficients and bounds with lower above upper; these now raise SQ-203.
+- `state_preparation_unitary` accepted vectors whose length is not a power of two or whose norm is zero; these now raise SQ-220.
+- `DensityMatrixEngine.apply_kraus` accepted channels that are not trace preserving; it now checks completeness.
+- `Circuit.add("RX", q, params=[t])` failed with "RX expects 0 parameter(s)"; gate names are now case-insensitive and unknown
+  names are refused with the list of known gates.
+- `minimize(..., state=result.state)` failed because the saved state is a dict; dict checkpoints are accepted.
+- `sansqrit solve --input '{...}'` now accepts inline JSON, as its help says.
+- Solver adapters (`solve_highs`, `solve_qp`, `solve_qubo_exact`, `solve_qubo_annealing`, `solve_qubo_qaoa`) showed `(*args, **kwargs)`
+  as their signature and were missing from the Function Reference; they now keep their real signatures.
+- Catalog: three out-of-package rows now say where they live; five API references were corrected.
+
+Documentation
+- `CircuitIR.unitary` documents its qubit order (first listed qubit = most significant matrix bit).
+
+## 2.0.0a1 - V2 platform alpha (21 Dec 2026)
+
+First alpha of the Sansqrit V2 architecture from the Unified Master Specification. The 0.3.6 public API is kept.
+
+Added
+- Typed contracts (`sansqrit.contracts`): FunctionManifest, ExecutionRequest, Plan, Result, EvidencePassport, ErrorInfo, Maturity, ExecutionMode, JobState.
+- Function registry: `sq.search`, `sq.describe`, `sq.plan`, `sq.get`, `sq.run`, `sq.generate_code`, `sq.compare_scenarios`; versioned names (`name@1.0.0`) and aliases.
+- Problem IR with hard and soft constraints, QUBO and Ising transforms with automatic penalty calibration, decoding and independent feasibility checks.
+- Solver adapters: HiGHS LP/MILP (scipy), SLSQP and trust-constr QP, OR-Tools routing and CP-SAT (extra `ortools`), exact enumeration, simulated annealing, QAOA.
+- Decision functions: optimization.linear_program, optimization.knapsack, optimization.maxcut, optimization.qubo, logistics.vehicle_routing, health.staff_rostering, manufacturing.job_shop_scheduling, finance.portfolio_allocation, energy.optimal_power_flow (DC). Each one re-verifies its answer, runs a baseline and writes a verdict.
+- Job lifecycle with a SQLite state store, content-addressed artifact store, hash-chained audit log, idempotency keys, approval for spend caps, cancel and replay.
+- Cost preflight from a dated tariff table (IBM, AWS Braket, Azure Quantum list prices) and hard spend caps; resource preflight that refuses before allocating.
+- Data layer: CSV, TSV, JSON, NDJSON, Excel, Parquet and DataFrame input; schema mapping, unit conversion, quality report, snapshot hash; table output.
+- Quantum layer (`sansqrit.quantum`): CircuitIR with symbolic parameters, binding, sweeps, JSON (.sqir), mid-circuit measurement, reset and conditions; strict OpenQASM 2/3 export and import; dense reference simulator; Sampler and Estimator; parameter-shift (with chain rule), finite-difference and SPSA gradients; checkpointable optimisers; VQE, QAOA, quantum kernels, a variational classifier; circuit-level textbook algorithms decoded from samples.
+- Catalog of all 1,353 unified register rows and 40 architecture gaps with package status; 104 catalogued industry functions registered as not available.
+- CLI commands: search, describe, fplan, solve, catalog, counts, jobs, convert, tariffs, solvers, benchmark.
+- Evidence packs in Markdown, HTML and JSON.
+- Tests: unit, property (hypothesis) and differential tests against NumPy and scipy; a sample of the bundled examples; GitHub Actions workflow for Python 3.10 to 3.13.
+
+Changed
+- `scipy` is now a base dependency (HiGHS baseline on every decision run).
+- `sansqrit.algorithms`: toy, formula and classical-shortcut helpers warn with SansqritMaturityWarning and name the circuit-level replacement; `bernstein_vazirani` and `simon_algorithm` now decode from measurement samples instead of returning their input.
+- `Circuit.run(backend="auto")` no longer runs extended-stabilizer plans on the Clifford-only tableau.
+- Project URLs point at the GitHub repository. README rewritten; the 0.3.6 manual moved to docs/LEGACY_README_0_3_6.md.
+
+Security
+- Distributed worker binds to 127.0.0.1 by default, requires an HMAC token for other interfaces, limits payload size and confines checkpoint paths (G-29).
+- .sq file helpers are confined to the workspace; SANSQRIT_SANDBOX=1 disables file access (G-30).
+- OpenQASM importer only accepts the standard includes and rejects unsupported blocks.
+
+Fixed
+- The failing planner test from 0.3.6 (a Clifford-only circuit is correctly planned on the stabilizer engine; the test now covers the hierarchical rule with non-Clifford gates).
+
+Notes
+- The repository history contains a "0.4.0" changelog section that was never published; PyPI went from 0.3.6 to 2.0.0a1.
+
 
 ## 0.3.2 - QEC framework release
 
@@ -53,3 +265,30 @@ Initial Python package release.
 - Circuit builder and OpenQASM 2/3 export.
 - Gate set equivalent to the corrected Rust Sansqrit core plus common aliases.
 - Reference algorithms and 100 example programs.
+
+## 2.0.0a11 — 2026-12-21
+- 50 previously partial roadmap entries advanced, 32 bounded acceptance promotions.
+- Native static circuit .sq parsing/serialization, adapter preflight, target validation, strict QASM parsing, custom data-only instruction registry, profiling, differential fuzzing.
+- Actual persistent structural formula-plan reuse, shared DAG cache optimization, matched numerical matrix baselines and operation inspection.
+- Calibrated local density instruments, readout calibration, one-qubit process reconstruction, actual shot-executor overlap kernels and held-out ML comparisons.
+- Solver-backed conflict extraction and frozen-commitment reoptimization; bounded read-only SQLite queries; approved signed data-only extensions.
+- Individually audited all 820 trusted bundled examples. External SDKs and general plugin sandbox still require separate validation.
+
+## 2.0.0a12
+
+- Bounded non-executing legacy circuit AST lowering and numeric definition graph.
+- Opt-in exact GF(2) linear reversible rewrite; selected-coordinate matrix formula binding.
+- Static local backend preflight and content-addressed seeded experiment replay.
+- Group-safe exact duplicate splitting, bounded scenario/Pareto/override references, local DIMACS adapter.
+- 42 industry model synthetic scenario validations; external and production acceptance remains open.
+
+## 2.0.0a13
+- Persistent selected-coordinate formula LRU, sparse-support chain optimization and support analysis.
+- Immutable target/binding keyed compile cache and dependency report.
+- Bounded product and dense state preparation, fixed pilot shot allocation.
+- Hard-linear finite scenario MILP, sampled Pareto frontier, strict TSPLIB and SDF subsets.
+- 24 bounded exact QUBO/MILP comparisons; 21 local QAOA runs with decoded feasibility.
+
+## 2.0.0a16 — Alpha 16
+
+Continuation of the 241 outstanding entries in A15. Adds persistent exact block CAS, 1–8 local-wire transition templates across 1–500 logical wires, validated rule registry, precision-isolated cache, bounded scoped composite compiler and CLI, pinned placement, diagrams, restricted circuit runner, approved data-only plugin lifecycle, numerical science references, verified binary uncertainty/Pareto baselines, objective perturbation comparisons and bounded DD order exploration. See the exact 241-feature register and A16 architecture for limits. External dependencies/hardware and unimplemented acceptance remain explicit; no general quantum speedup claim.

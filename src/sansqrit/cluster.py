@@ -58,7 +58,16 @@ class _ShardStore:
 
 
 class _ThreadedWorker:
-    def __init__(self, host: str, port: int):
+    def __init__(self, host: str, port: int, *, token: str | None = None, max_payload: int | None = None,
+                 allow_insecure: bool = False):
+        from .security import MAX_WORKER_PAYLOAD_BYTES, is_loopback
+        from .errors import SecurityError
+        if not is_loopback(host) and not token and not allow_insecure:
+            raise SecurityError(
+                f"refusing to listen on {host!r} without authentication; pass token=... (or SANSQRIT_WORKER_TOKEN) "
+                "or bind to 127.0.0.1", code="SQ-710")
+        self.token = token
+        self.max_payload = int(max_payload or MAX_WORKER_PAYLOAD_BYTES)
         self.store = _ShardStore()
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -86,16 +95,29 @@ class _ThreadedWorker:
     def _handle_conn(self, conn: socket.socket) -> None:
         with conn:
             data = b""
+            too_big = False
             while True:
                 chunk = conn.recv(65536)
                 if not chunk:
                     break
                 data += chunk
+                if len(data) > self.max_payload:
+                    too_big = True
+                    break
                 if b"\n" in chunk:
                     break
             line = data.split(b"\n", 1)[0]
             try:
-                req = decode_compressed_payload(json.loads(line.decode("utf-8"))) if line else {}
+                if too_big:
+                    raise ValueError(f"payload exceeds {self.max_payload} bytes")
+                req = json.loads(line.decode("utf-8")) if line else {}
+                if self.token is not None:
+                    from .security import verify
+                    body = json.dumps(req.get("payload"), sort_keys=True, separators=(",", ":")).encode("utf-8")
+                    if not verify(self.token, body, req.get("sig")):
+                        raise PermissionError("authentication failed")
+                    req = req.get("payload") or {}
+                req = decode_compressed_payload(req)
                 resp = self._dispatch(req)
             except Exception as exc:
                 resp = {"ok": False, "error": str(exc)}
@@ -121,14 +143,16 @@ class _ThreadedWorker:
                 self.store.state.clear()
             return {"ok": True}
         if cmd == "checkpoint":
-            path = Path(req.get("path") or f"sansqrit_worker_{os.getpid()}_{int(time.time())}.json.gz")
+            from .security import safe_path
+            path = safe_path(req.get("path") or f"sansqrit_worker_{os.getpid()}_{int(time.time())}.json.gz", write=True)
             with self.store.lock:
                 data = {"n_qubits": self.store.n_qubits, "state": encode_state(self.store.state)}
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(gzip.compress(_json_bytes(data)))
             return {"ok": True, "path": str(path), "nnz": len(data["state"])}
         if cmd == "restore":
-            data = json.loads(gzip.decompress(Path(req["path"]).read_bytes()).decode("utf-8"))
+            from .security import safe_path
+            data = json.loads(gzip.decompress(safe_path(req["path"]).read_bytes()).decode("utf-8"))
             with self.store.lock:
                 self.store.n_qubits = int(data["n_qubits"])
                 self.store.state = decode_state(data.get("state", {}))
@@ -142,7 +166,12 @@ class _ThreadedWorker:
         self.store.shutdown = True
         try:
             with socket.create_connection(self.server_address, timeout=0.2) as s:
-                s.sendall(b'{"cmd":"shutdown"}\n')
+                payload = {"cmd": "shutdown"}
+                if self.token is not None:
+                    from .security import sign
+                    body = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+                    payload = {"payload": payload, "sig": sign(self.token, body)}
+                s.sendall((json.dumps(payload) + "\n").encode("utf-8"))
         except OSError:
             pass
         self._closed.wait(1.0)
@@ -156,16 +185,19 @@ class _ThreadedWorker:
             pass
 
 
-def serve_worker(host: str = "0.0.0.0", port: int = 8765) -> None:
-    server = _ThreadedWorker(host, port)
+def serve_worker(host: str = "127.0.0.1", port: int = 8765, *, token: str | None = None,
+                 allow_insecure: bool = False) -> None:
+    """Serve a shard worker. Binds to localhost by default (G-29); other interfaces need a token."""
+    token = token or os.environ.get("SANSQRIT_WORKER_TOKEN") or None
+    server = _ThreadedWorker(host, port, token=token, allow_insecure=allow_insecure)
     try:
         server.serve_forever()
     finally:
         server.server_close()
 
 
-def start_worker_in_thread(host: str = "127.0.0.1", port: int = 0):
-    server = _ThreadedWorker(host, port)
+def start_worker_in_thread(host: str = "127.0.0.1", port: int = 0, *, token: str | None = None):
+    server = _ThreadedWorker(host, port, token=token)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     return server, thread, server.server_address
@@ -177,10 +209,16 @@ class WorkerClient:
     port: int
     timeout: float = 10.0
     compression: bool = False
+    token: str | None = None
 
     def request(self, payload: dict) -> dict:
         if self.compression:
             payload = encode_compressed_payload(payload)
+        token = self.token or os.environ.get("SANSQRIT_WORKER_TOKEN") or None
+        if token:
+            from .security import sign
+            body = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            payload = {"payload": payload, "sig": sign(token, body)}
         data = (json.dumps(payload) + "\n").encode("utf-8")
         with socket.create_connection((self.host, self.port), timeout=self.timeout) as sock:
             sock.sendall(data)
@@ -229,13 +267,14 @@ class DistributedSparseEngine:
     @classmethod
     def from_addresses(cls, n_qubits: int, addresses: Iterable[str | tuple[str, int] | tuple[str, int, bool]], **kwargs):
         clients = []
+        token = kwargs.pop("token", None)
         for item in addresses:
             if isinstance(item, str):
                 host, port_s = item.rsplit(":", 1)
-                clients.append(WorkerClient(host, int(port_s)))
+                clients.append(WorkerClient(host, int(port_s), token=token))
             else:
                 compression = bool(item[2]) if len(item) > 2 else False  # type: ignore[arg-type]
-                clients.append(WorkerClient(str(item[0]), int(item[1]), compression=compression))
+                clients.append(WorkerClient(str(item[0]), int(item[1]), compression=compression, token=token))
         return cls(n_qubits, clients, **kwargs)
 
     def _partition(self, state: dict[int, complex]) -> list[dict[int, complex]]:

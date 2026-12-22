@@ -164,9 +164,11 @@ class MPSEngine:
         counts: dict[str, int] = {}
         for _ in range(shots):
             assign: dict[int, int] = {}
-            base_norm = 1.0
+            base_norm = self._norm_with_projection()
+            if base_norm <= 0 or not np.isfinite(base_norm):
+                raise QuantumError("cannot sample a zero or non-finite MPS state")
             for q in range(self.n_qubits):
-                p0 = self._norm_with_projection({**assign, q: 0}) / max(base_norm, 1e-300)
+                p0 = min(1.0, max(0.0, self._norm_with_projection({**assign, q: 0}) / max(base_norm, 1e-300)))
                 bit = 0 if self.rng.random() < p0 else 1
                 assign[q] = bit
                 base_norm *= p0 if bit == 0 else (1 - p0)

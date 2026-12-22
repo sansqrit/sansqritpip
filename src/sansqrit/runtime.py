@@ -107,33 +107,40 @@ def range_step(start: float, stop: float, step: float) -> list[float]:
     return out
 
 
+def _safe(path: str, write: bool = False) -> Path:
+    """.sq file helpers only reach paths inside the workspace (G-30); see sansqrit.security."""
+    from .security import safe_path
+    return safe_path(path, write=write)
+
+
 def read_file(path: str) -> str:
-    return Path(path).read_text(encoding="utf-8")
+    return _safe(path).read_text(encoding="utf-8")
 
 
 def write_file(path: str, text: Any) -> None:
-    Path(path).write_text(str(text), encoding="utf-8")
+    _safe(path, write=True).write_text(str(text), encoding="utf-8")
 
 
 def read_json(path: str) -> Any:
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    return json.loads(_safe(path).read_text(encoding="utf-8"))
 
 
 def write_json(path: str, obj: Any) -> None:
-    Path(path).write_text(json.dumps(obj, indent=2, sort_keys=True), encoding="utf-8")
+    _safe(path, write=True).write_text(json.dumps(obj, indent=2, sort_keys=True), encoding="utf-8")
 
 
 def read_csv(path: str) -> list[dict[str, str]]:
-    with Path(path).open(newline="", encoding="utf-8") as f:
+    with _safe(path).open(newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
 def write_csv(path: str, rows: list[dict[str, Any]]) -> None:
+    target = _safe(path, write=True)
     if not rows:
-        Path(path).write_text("", encoding="utf-8")
+        target.write_text("", encoding="utf-8")
         return
     fields = list(rows[0].keys())
-    with Path(path).open("w", newline="", encoding="utf-8") as f:
+    with target.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
         for row in rows:

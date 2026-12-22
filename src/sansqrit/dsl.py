@@ -174,9 +174,48 @@ def translate(source: str, *, filename: str = "<sansqrit>") -> str:
 def run_code(source: str, *, filename: str = "<sansqrit>", env: dict[str, Any] | None = None) -> dict[str, Any]:
     env = make_globals() if env is None else env
     py = translate(source, filename=filename)
+    guard_translated(py, filename)
     env["__translated_python__"] = py
     exec(compile(py, filename, "exec"), env, env)
     return env
+
+
+_ALLOWED_DUNDERS = {"__engine__", "__pipe__"}
+_BLOCKED_NAMES = {"eval", "exec", "compile", "open", "__import__", "getattr", "setattr", "delattr", "globals", "locals",
+                  "vars", "breakpoint", "input", "exit", "quit", "help", "memoryview", "__builtins__"}
+
+
+def guard_translated(py: str, filename: str = "<sansqrit>") -> None:
+    """Refuse translated programs that reach outside the Sansqrit language (2.0.0a2 security fix).
+
+    The 0.3 translator turns .sq source into Python. Before 2.0.0a2 a line such as
+    ``__import__('os').system(...)`` ran on the host. Programs may not import modules, use names or attributes that
+    start with an underscore (other than the translator's own ``__engine__`` and ``__pipe__``), or touch the
+    built-ins that open files or evaluate code. File access goes through the workspace-confined helpers instead.
+    This is a language guard, not a process sandbox: run untrusted programs in a container as well.
+    """
+    import ast
+    from .errors import SecurityError
+    try:
+        tree = ast.parse(py, filename=filename)
+    except SyntaxError:
+        return  # compile() reports the syntax error with the usual message
+    for node in ast.walk(tree):
+        bad = None
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            bad = "import statements"
+        elif isinstance(node, ast.Name) and ((node.id.startswith("_") and node.id not in _ALLOWED_DUNDERS)
+                                             or node.id in _BLOCKED_NAMES):
+            bad = f"the name {node.id!r}"
+        elif isinstance(node, ast.Attribute) and node.attr.startswith("_"):
+            bad = f"the attribute {node.attr!r}"
+        elif isinstance(node, (ast.Global, ast.Nonlocal)):
+            bad = "global/nonlocal statements"
+        if bad:
+            line = getattr(node, "lineno", "?")
+            raise SecurityError(f"{filename}: line {line} of the translated program uses {bad}, which .sq programs "
+                                f"may not use", code="SQ-703",
+                                remediation="Use Sansqrit built-ins; read and write files with read_file/write_file.")
 
 
 def run_file(path: str | Path, *, env: dict[str, Any] | None = None) -> dict[str, Any]:

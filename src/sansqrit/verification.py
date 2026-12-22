@@ -47,75 +47,47 @@ def verify_with_cirq(circuit: Circuit, *, atol: float = 1e-8) -> VerificationRes
         raise QuantumError("Cirq verification requires cirq. Install with: pip install sansqrit[cirq]") from exc
     sans = circuit.run(backend="sparse").probabilities()
     cc = to_cirq(circuit)
-    result = cirq.Simulator().simulate(cc)
-    probs = {}
-    for i, amp in enumerate(result.final_state_vector):
-        p = abs(complex(amp)) ** 2
-        if p > atol:
-            probs[format(i, f"0{circuit.n_qubits}b")] = p
+    result = cirq.Simulator(dtype=complex).simulate(cc, qubit_order=cirq.LineQubit.range(circuit.n_qubits))
+    # Cirq puts qubit 0 first; Sansqrit bitstrings put it last.
+    probs = {format(i, f"0{circuit.n_qubits}b")[::-1]: abs(complex(amp)) ** 2 for i, amp in enumerate(result.final_state_vector)}
     res = compare_probabilities(sans, probs, atol=atol)
     return VerificationResult("cirq", res.passed, res.max_delta, res.details)
 
 
-def verify_all_available(circuit: Circuit, *, atol: float = 1e-8) -> list[VerificationResult]:
-    results: list[VerificationResult] = []
-    for fn in (verify_with_qiskit, verify_with_cirq):
-        try:
-            results.append(fn(circuit, atol=atol))
-        except Exception as exc:
-            results.append(VerificationResult(fn.__name__.replace("verify_with_", ""), False, float("nan"), str(exc)))
-    return results
-
-
 def verify_with_braket(circuit: Circuit, *, shots: int = 0, atol: float = 1e-8) -> VerificationResult:
-    """Verify Braket exportability and optionally local-simulator probabilities.
+    """Compare with Braket's local simulator: exact probabilities, or sampled within 5 sigma when ``shots`` > 0.
 
-    If the Braket SDK/local simulator is unavailable, this returns a failed result
-    with install guidance instead of breaking package imports.
+    If the SDK is missing or cannot represent the circuit the result is ``passed=False`` with the reason.
     """
     try:
-        from braket.devices import LocalSimulator
-        from .interop import to_braket
-    except Exception as exc:
-        return VerificationResult("braket", False, float("nan"), "Amazon Braket SDK not installed: " + str(exc))
-    try:
-        bc = to_braket(circuit)
-        if shots and shots > 0:
-            result = LocalSimulator().run(bc, shots=shots).result()
-            counts = result.measurement_counts
-            total = sum(counts.values()) or 1
-            probs = {k: v / total for k, v in counts.items()}
-            sans_counts = circuit.run(backend="sparse", shots=shots).copy()
-            sans_probs = {k: v / shots for k, v in sans_counts.items()}
-            res = compare_probabilities(sans_probs, probs, atol=max(atol, 0.05))
-            return VerificationResult("braket", res.passed, res.max_delta, "LocalSimulator sampled comparison")
-        return VerificationResult("braket", True, 0.0, "Braket circuit object export succeeded")
+        from .sdk_a21 import run_braket_local
+        sans = circuit.run(backend="sparse").probabilities()
+        r = run_braket_local(circuit, shots=shots)
+        if not shots:
+            res = compare_probabilities(sans, r["probabilities"], atol=atol)
+            return VerificationResult("braket", res.passed, res.max_delta, res.details)
+        res = compare_probabilities(sans, {k: v / shots for k, v in r["counts"].items()}, atol=max(atol, 2.5 / shots ** 0.5))
+        return VerificationResult("braket", res.passed, res.max_delta, f"LocalSimulator sampled comparison, {shots} shots")
     except Exception as exc:
         return VerificationResult("braket", False, float("nan"), str(exc))
 
 
-def verify_with_stim(circuit: Circuit, *, atol: float = 1e-8) -> VerificationResult:
-    """Verify Clifford circuits with Stim when installed.
-
-    Stim is measurement/syndrome oriented; this helper currently verifies that a
-    Sansqrit Clifford circuit can be converted into a Stim-like text stream and
-    parsed by Stim if available.
-    """
+def verify_with_stim(circuit: Circuit, *, atol: float = 1e-6) -> VerificationResult:
+    """Compare a Clifford circuit's exact probabilities with Stim's tableau simulator (up to 12 qubits)."""
     try:
+        from .sdk_a21 import to_stim
+        sc = to_stim(circuit)
         import stim
-    except Exception as exc:
-        return VerificationResult("stim", False, float("nan"), "Stim not installed: " + str(exc))
-    try:
-        lines = []
-        for op in circuit.operations:
-            name = op.name
-            if name == "CNOT": name = "CX"
-            if name in {"H", "X", "Y", "Z", "S", "CX", "CZ", "SWAP"}:
-                lines.append(name + " " + " ".join(str(q) for q in op.qubits))
-            else:
-                return VerificationResult("stim", False, float("nan"), f"non-Stim/unsupported gate {op.name}")
-        stim.Circuit("\n".join(lines))
-        return VerificationResult("stim", True, 0.0, "Stim parsed Clifford circuit")
+        n = circuit.n_qubits
+        if n > 12:
+            return VerificationResult("stim", False, float("nan"), "state comparison is limited to 12 qubits")
+        sim = stim.TableauSimulator()
+        sim.set_num_qubits(n)
+        sim.do(sc)
+        psi = sim.state_vector(endian="little")
+        probs = {format(i, f"0{n}b"): abs(complex(a)) ** 2 for i, a in enumerate(psi)}
+        res = compare_probabilities(circuit.run(backend="sparse").probabilities(), probs, atol=max(atol, 1e-6))
+        return VerificationResult("stim", res.passed, res.max_delta, res.details)
     except Exception as exc:
         return VerificationResult("stim", False, float("nan"), str(exc))
 
@@ -131,11 +103,10 @@ def conformance_report(circuit: Circuit, *, atol: float = 1e-8) -> dict:
             r = VerificationResult(fn.__name__.replace("verify_with_", ""), False, float("nan"), str(exc))
         results.append(r.__dict__)
     results.append(verify_with_braket(circuit, atol=atol).__dict__)
-    results.append(verify_with_stim(circuit, atol=atol).__dict__)
+    results.append(verify_with_stim(circuit).__dict__)
     return {"n_qubits": circuit.n_qubits, "operations": len(circuit.operations), "results": results}
 
-# Override all-available to include newer adapters.
-def verify_all_available(circuit: Circuit, *, atol: float = 1e-8) -> list[VerificationResult]:  # type: ignore[override]
+def verify_all_available(circuit: Circuit, *, atol: float = 1e-8) -> list[VerificationResult]:
     out: list[VerificationResult] = []
     for fn in (verify_with_qiskit, verify_with_cirq):
         try:
@@ -143,5 +114,5 @@ def verify_all_available(circuit: Circuit, *, atol: float = 1e-8) -> list[Verifi
         except Exception as exc:
             out.append(VerificationResult(fn.__name__.replace("verify_with_", ""), False, float("nan"), str(exc)))
     out.append(verify_with_braket(circuit, atol=atol))
-    out.append(verify_with_stim(circuit, atol=atol))
+    out.append(verify_with_stim(circuit))
     return out

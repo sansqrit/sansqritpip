@@ -105,6 +105,7 @@ class DensityMatrixEngine:
     def apply_kraus(self, q: int | QubitRef, kraus: Sequence[tuple[complex, complex, complex, complex]], label: str = "kraus") -> None:
         q = qubit_index(q)
         self.ensure_qubits((q,))
+        _check_kraus_complete(kraus, label)
         out: dict[tuple[int, int], complex] = {}
         for k in kraus:
             for (ket, bra), value in self.rho.items():
@@ -186,3 +187,17 @@ class DensityMatrixEngine:
     def CNOT(self, c, t): self.apply("CNOT", c, t)
     def CX(self, c, t): self.CNOT(c, t)
     def CZ(self, c, t): self.apply("CZ", c, t)
+
+
+def _check_kraus_complete(kraus, label: str = "kraus", tol: float = 1e-9) -> None:
+    """A channel is trace preserving only if sum K^dagger K = I (2.0: completeness check before applying)."""
+    total = [[0j, 0j], [0j, 0j]]
+    for k in kraus:
+        m = [[complex(k[0]), complex(k[1])], [complex(k[2]), complex(k[3])]]
+        for i in range(2):
+            for j in range(2):
+                total[i][j] += sum(m[r][i].conjugate() * m[r][j] for r in range(2))
+    err = max(abs(total[0][0] - 1), abs(total[1][1] - 1), abs(total[0][1]), abs(total[1][0]))
+    if err > tol:
+        from .errors import ValidationError
+        raise ValidationError(f"{label}: Kraus operators are not trace preserving (sum K^dagger K differs from I by {err:.3g})")
