@@ -20,9 +20,41 @@ are imported lazily so commands such as ``sansqrit --help`` and
 """
 from __future__ import annotations
 
-__version__ = "2.0.0a21"
+__version__ = "2.0.0a22"
 
 _LAZY_EXPORTS = {
+    "run_isolated": (".isolation_a22", "run_isolated"),
+    "synthesize_unitary": (".synthesis_a22", "synthesize_unitary"),
+    "prepare_state": (".synthesis_a22", "prepare_state"),
+    "synthesize_clifford": (".synthesis_a22", "synthesize_clifford"),
+    "lower_clifford_t": (".synthesis_a22", "lower_clifford_t"),
+    "translate_basis": (".synthesis_a22", "translate_basis"),
+    "sabre_route": (".routing_a22", "sabre_route"),
+    "compare_routing": (".routing_a22", "compare_routing"),
+    "timeline": (".routing_a22", "timeline"),
+    "pauli_block": (".algorithms_a22", "pauli_block"),
+    "transform_singular_values": (".algorithms_a22", "transform_singular_values"),
+    "solve_linear_qsvt": (".algorithms_a22", "solve_linear_qsvt"),
+    "simulate_hamiltonian": (".algorithms_a22", "simulate_hamiltonian"),
+    "iterative_amplitude": (".algorithms_a22", "iterative_amplitude"),
+    "count_marked": (".algorithms_a22", "count_marked"),
+    "variational_imaginary_time": (".evolution_a22", "variational_imaginary_time"),
+    "quantum_krylov": (".evolution_a22", "quantum_krylov"),
+    "variational_linear_solver": (".evolution_a22", "variational_linear_solver"),
+    "molecule": (".chemistry_a22", "molecule"),
+    "uccsd": (".chemistry_a22", "uccsd"),
+    "adapt_uccsd": (".chemistry_a22", "adapt_uccsd"),
+    "dissociation_curve": (".chemistry_a22", "dissociation_curve"),
+    "GaussianState": (".fermion_a22", "GaussianState"),
+    "spin_model": (".fermion_a22", "spin_model"),
+    "lattice_spectrum": (".fermion_a22", "lattice_spectrum"),
+    "CSSCode": (".qec_a22", "CSSCode"),
+    "DetectorModel": (".qec_a22", "DetectorModel"),
+    "OSDDecoder": (".qec_a22", "OSDDecoder"),
+    "UnionFindDecoder": (".qec_a22", "UnionFindDecoder"),
+    "logical_error_rate": (".qec_a22", "logical_error_rate"),
+    "threshold_experiment": (".qec_a22", "threshold_experiment"),
+    "magic_state_plan": (".qec_a22", "magic_state_plan"),
     "check_backend": (".capability_a21", "check_backend"),
     "support_matrix": (".capability_a21", "support_matrix"),
     "run_aer": (".sdk_a21", "run_aer"),

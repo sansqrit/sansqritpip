@@ -15,7 +15,7 @@ from .gates import MULTI_GATES, SINGLE_GATES, THREE_GATES, TWO_GATES, canonical_
 _CANON = lambda names: frozenset(canonical_gate_name(g) for g in names)
 _ALL = _CANON(SINGLE_GATES | TWO_GATES | THREE_GATES | MULTI_GATES)
 _LOCAL = _CANON(SINGLE_GATES | TWO_GATES)
-_CLIFFORD = frozenset({"I", "X", "Y", "Z", "H", "S", "Sdg", "CNOT", "CZ", "SWAP"})
+_CLIFFORD = frozenset({"I", "X", "Y", "Z", "H", "S", "Sdg", "CNOT", "CZ", "SWAP", "SX", "SXdg", "CY", "DCX", "iSWAP", "ECR", "MS"})
 
 
 @dataclass(frozen=True)

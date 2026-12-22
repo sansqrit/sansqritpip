@@ -183,6 +183,11 @@ def run_code(source: str, *, filename: str = "<sansqrit>", env: dict[str, Any] |
 _ALLOWED_DUNDERS = {"__engine__", "__pipe__"}
 _BLOCKED_NAMES = {"eval", "exec", "compile", "open", "__import__", "getattr", "setattr", "delattr", "globals", "locals",
                   "vars", "breakpoint", "input", "exit", "quit", "help", "memoryview", "__builtins__"}
+# Public attribute names that lead from ordinary values to interpreter frames, native memory or files. ``format`` is here
+# because a format string can read any attribute of its arguments, underscore names included.
+_BLOCKED_ATTRIBUTES = {"gi_frame", "gi_code", "gi_yieldfrom", "cr_frame", "cr_code", "cr_await", "cr_origin", "ag_frame", "ag_code", "ag_await",
+                       "f_back", "f_builtins", "f_code", "f_globals", "f_locals", "tb_frame", "tb_next", "with_traceback",
+                       "format", "format_map", "tofile", "dump", "ctypes", "modules"}
 
 
 def guard_translated(py: str, filename: str = "<sansqrit>") -> None:
@@ -192,7 +197,8 @@ def guard_translated(py: str, filename: str = "<sansqrit>") -> None:
     ``__import__('os').system(...)`` ran on the host. Programs may not import modules, use names or attributes that
     start with an underscore (other than the translator's own ``__engine__`` and ``__pipe__``), or touch the
     built-ins that open files or evaluate code. File access goes through the workspace-confined helpers instead.
-    This is a language guard, not a process sandbox: run untrusted programs in a container as well.
+    This is a language guard, not a process sandbox. Run untrusted programs with ``isolation_a22.run_isolated``, and in a
+    container if they come from the internet.
     """
     import ast
     from .errors import SecurityError
@@ -207,15 +213,18 @@ def guard_translated(py: str, filename: str = "<sansqrit>") -> None:
         elif isinstance(node, ast.Name) and ((node.id.startswith("_") and node.id not in _ALLOWED_DUNDERS)
                                              or node.id in _BLOCKED_NAMES):
             bad = f"the name {node.id!r}"
-        elif isinstance(node, ast.Attribute) and node.attr.startswith("_"):
+        elif isinstance(node, ast.Attribute) and (node.attr.startswith("_") or node.attr in _BLOCKED_ATTRIBUTES):
             bad = f"the attribute {node.attr!r}"
+        elif isinstance(node, ast.MatchClass) and any(a.startswith("_") or a in _BLOCKED_ATTRIBUTES for a in node.kwd_attrs):
+            bad = "attribute patterns on internal names"
         elif isinstance(node, (ast.Global, ast.Nonlocal)):
             bad = "global/nonlocal statements"
         if bad:
             line = getattr(node, "lineno", "?")
             raise SecurityError(f"{filename}: line {line} of the translated program uses {bad}, which .sq programs "
                                 f"may not use", code="SQ-703",
-                                remediation="Use Sansqrit built-ins; read and write files with read_file/write_file.")
+                                remediation="Use Sansqrit built-ins; read and write files with read_file/write_file, "
+                                            "and build text with f-strings or str().")
 
 
 def run_file(path: str | Path, *, env: dict[str, Any] | None = None) -> dict[str, Any]:

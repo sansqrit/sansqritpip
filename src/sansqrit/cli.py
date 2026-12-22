@@ -12,6 +12,11 @@ from .runtime import last_engine
 
 
 def cmd_run(args: argparse.Namespace) -> int:
+    if args.isolated:
+        from .isolation_a22 import run_isolated
+        text = Path(args.file).read_text(encoding="utf-8")
+        print(run_isolated(text, seconds=args.seconds, memory_bytes=args.memory_mb << 20, name=args.file)["output"], end="")
+        return 0
     run_file(args.file)
     return 0
 
@@ -207,6 +212,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--version", action="version", version=f"sansqrit {__version__}")
     sub = p.add_subparsers(dest="command", required=True)
     run = sub.add_parser("run", help="run a .sq program")
+    run.add_argument("--isolated", action="store_true", help="run in a restricted process without files, network or your environment")
+    run.add_argument("--seconds", type=float, default=20.0, help="time limit with --isolated")
+    run.add_argument("--memory-mb", type=int, default=1024, help="memory limit with --isolated")
     run.add_argument("file")
     run.set_defaults(func=cmd_run)
     tr = sub.add_parser("translate", help="print translated Python")

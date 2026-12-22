@@ -156,7 +156,7 @@ def matrix_4x4(name: str, params: Sequence[float] = ()) -> list[list[complex]]:
         return [[one,z,z,z],[z,z,one,z],[z,one,z,z],[z,z,z,-one]]
     if name == "DCX":
         # CNOT(q0,q1) followed by CNOT(q1,q0)
-        return [[one,z,z,z],[z,z,z,one],[z,z,one,z],[z,one,z,z]]
+        return [[one,z,z,z],[z,z,one,z],[z,z,z,one],[z,one,z,z]]
     if name == "CRx":
         return controlled_matrix(matrix_2x2("Rx", params))
     if name == "CRy":
@@ -190,7 +190,7 @@ def matrix_4x4(name: str, params: Sequence[float] = ()) -> list[list[complex]]:
         return [[c,s,z,z],[s,c,z,z],[z,z,c,-s],[z,z,-s,c]]
     if name == "ECR":
         h = FRAC_1_SQRT2
-        return [[z,h*1j,z,h],[h*1j,z,h,z],[z,h,z,h*1j],[h,z,h*1j,z]]
+        return [[z,z,h,h*1j],[z,z,h*1j,h],[h,-h*1j,z,z],[-h*1j,h,z,z]]
     if name == "MS":
         return matrix_4x4("RXX", (pi/2,))
     raise ValueError(f"not a two-qubit gate: {name}")

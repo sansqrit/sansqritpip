@@ -36,6 +36,19 @@ def _guard(n_qubits: int, max_qubits: int, what: str = "dense statevector") -> N
 def apply_matrix(psi: np.ndarray, n: int, u: np.ndarray, qubits: tuple[int, ...]) -> np.ndarray:
     """Apply a k-qubit matrix (first listed qubit = most significant matrix bit) to a flat state."""
     k = len(qubits)
+    if k == 1:  # the two common cases avoid tensordot's axis bookkeeping
+        t = psi.reshape(-1, 2, 1 << qubits[0])
+        out = np.empty(t.shape, dtype=complex)
+        out[:, 0] = u[0, 0] * t[:, 0] + u[0, 1] * t[:, 1]
+        out[:, 1] = u[1, 0] * t[:, 0] + u[1, 1] * t[:, 1]
+        return out.reshape(-1)
+    if k == 2:
+        a, b = qubits
+        high, low = max(a, b), min(a, b)
+        t = psi.reshape(-1, 2, 1 << (high - low - 1), 2, 1 << low).transpose((1, 3, 0, 2, 4) if a > b else (3, 1, 0, 2, 4))
+        shape = t.shape
+        out = (u @ t.reshape(4, -1)).reshape(shape)
+        return out.transpose((2, 0, 3, 1, 4) if a > b else (2, 1, 3, 0, 4)).reshape(-1)
     t = psi.reshape((2,) * n)
     axes = [n - 1 - q for q in qubits]
     ut = u.reshape((2,) * (2 * k))

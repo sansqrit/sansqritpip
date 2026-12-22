@@ -98,7 +98,7 @@ _QISKIT = {"I": "id", "X": "x", "Y": "y", "Z": "z", "H": "h", "S": "s", "Sdg": "
            "SXdg": "sxdg", "Rx": "rx", "Ry": "ry", "Rz": "rz", "Phase": "p", "U1": "p", "U3": "u", "CNOT": "cx", "CZ": "cz",
            "CY": "cy", "CH": "ch", "CSX": "csx", "SWAP": "swap", "iSWAP": "iswap", "DCX": "dcx", "CRx": "crx", "CRy": "cry",
            "CRz": "crz", "CP": "cp", "RXX": "rxx", "RYY": "ryy", "RZZ": "rzz", "RZX": "rzx", "Toffoli": "ccx", "CCZ": "ccz",
-           "Fredkin": "cswap"}
+           "Fredkin": "cswap", "ECR": "ecr"}
 _QISKIT_FUNCS = {**{f: (lambda x, f=f: getattr(x, f)()) for f in ("sin", "cos", "tan", "exp", "log")}, "sqrt": lambda x: x ** 0.5}
 
 

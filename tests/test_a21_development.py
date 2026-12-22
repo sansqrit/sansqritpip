@@ -34,8 +34,7 @@ def residual_is_trivial(code, ops):
     return all(sum(_anticommute([e], qec._parse_pauli_term(t)) for e in ops) % 2 == 0 for t in terms)
 
 
-def test_version_and_catalog_counts():
-    assert sq.__version__ == "2.0.0a21"
+def test_catalog_closures():
     from sansqrit.catalog.status_a21 import CHANGES
     for row, (status, apis, note) in CHANGES.items():
         assert sq.catalog.get(row)["status"] == status and apis and note

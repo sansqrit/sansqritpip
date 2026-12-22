@@ -74,7 +74,7 @@ TWO_STATIC = {
     "iSWAP": np.array([[1, 0, 0, 0], [0, 0, 1j, 0], [0, 1j, 0, 0], [0, 0, 0, 1]], dtype=complex),
     "SqrtSWAP": np.array([[1, 0, 0, 0], [0, .5 + .5j, .5 - .5j, 0], [0, .5 - .5j, .5 + .5j, 0], [0, 0, 0, 1]], dtype=complex),
     "fSWAP": np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0], [0, 0, 0, -1]], dtype=complex),
-    "ECR": np.array([[0, 1j, 0, 1], [1j, 0, 1, 0], [0, 1, 0, 1j], [1, 0, 1j, 0]], dtype=complex) / math.sqrt(2),
+    "ECR": np.array([[0, 0, 1, 1j], [0, 0, 1j, 1], [1, -1j, 0, 0], [-1j, 1, 0, 0]], dtype=complex) / math.sqrt(2),
 }
 # DCX = CNOT(q0,q1) then CNOT(q1,q0): U = CNOT_10 @ CNOT_01
 _C01 = controlled(X)

@@ -447,3 +447,6 @@ STATUS.update(_A20_CHANGES)
 
 from .status_a21 import CHANGES as _A21_CHANGES
 STATUS.update(_A21_CHANGES)
+
+from .status_a22 import CHANGES as _A22_CHANGES
+STATUS.update(_A22_CHANGES)

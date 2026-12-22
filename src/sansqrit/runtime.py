@@ -11,6 +11,8 @@ from pathlib import Path
 from statistics import mean as _mean
 from typing import Any, Callable, Iterable
 
+from types import ModuleType as _ModuleType, SimpleNamespace as _Namespace
+
 from .engine import QuantumEngine, bell_state, ghz_state
 from .errors import SansqritRuntimeError
 from .types import QuantumRegister, QubitRef
@@ -18,6 +20,8 @@ from . import algorithms as _alg
 
 _current_engine: QuantumEngine | None = None
 _last_engine: QuantumEngine | None = None
+
+_HOST_ONLY = {"Path", "AbstractContextManager", "Any", "Callable", "Iterable", "annotations"}
 
 PI = pi
 TAU = tau
@@ -376,13 +380,17 @@ variational_classifier = _alg.variational_classifier
 
 
 def make_globals() -> dict[str, Any]:
-    env = {name: obj for name, obj in globals().items() if not name.startswith("_")}
+    # Modules and pathlib.Path are left out: json.codecs.sys, for one, leads to the whole interpreter and the file system.
+    env = {name: obj for name, obj in globals().items()
+           if not name.startswith("_") and not isinstance(obj, _ModuleType) and name not in _HOST_ONLY}
     env.update({
         "len": len, "int": int, "float": float, "str": str, "bool": bool,
         "abs": abs, "min": min, "max": max, "round": round, "pow": pow,
         "print": print, "list": list, "dict": dict, "set": set, "tuple": tuple,
         "range": range, "__pipe__": __pipe__,
         "true": True, "false": False, "None": None,
+        "json": _Namespace(loads=lambda text: json.loads(text), dumps=lambda value, indent=None: json.dumps(value, indent=indent)),
+        "csv": _Namespace(reader=lambda rows: [list(r) for r in csv.reader(rows)]),
     })
     return env
 

@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a22
+
+Circuit synthesis and routing, algorithm circuits, small-molecule chemistry, and error-correcting codes with decoders. It also corrects the `ECR` and `DCX` gates, which were wrong in every earlier release, and closes a hole that let a crafted `.sq` file run commands on the host. 76 roadmap rows closed; 772 rows of the A20 backlog remain open. See [Alpha 22 architecture and examples](docs/V2_A22_ARCHITECTURE.md). Engineering alpha, not production certified.
+
 # Sansqrit 2.0.0a21
 
 Bridges to Qiskit, Aer, Cirq, qsim, PennyLane, Braket (local), Stim and PyMatching, tested against the real packages, plus corrections to the surface code, QASM export and Windows file handling. 16 formerly partial roadmap rows closed; 848 rows of the A20 backlog remain open. See [Alpha 21 architecture and examples](docs/V2_A21_ARCHITECTURE.md). Engineering alpha, not production certified.
@@ -59,7 +63,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a21** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a22** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 
@@ -189,7 +193,9 @@ from `sq.catalog.require`.
   requests) or an explicit `--allow-insecure`. Payloads are size-limited. Worker checkpoint paths are
   confined to the workspace.
 * `.sq` file helpers (`read_file`, `write_file`, JSON, CSV) only reach paths inside `SANSQRIT_WORKSPACE`
-  (default: the current directory). `SANSQRIT_SANDBOX=1` disables file access for untrusted programs.
+  (default: the current directory). `SANSQRIT_SANDBOX=1` disables file access.
+* Run programs you do not trust with `sansqrit run program.sq --isolated`. Releases before 2.0.0a22 let a crafted program
+  leave the language and run commands on the host.
 
 ## Testing
 

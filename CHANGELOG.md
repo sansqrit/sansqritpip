@@ -1,3 +1,18 @@
+## 2.0.0a22
+
+- **Security:** a crafted `.sq` program could run host commands and open any file in all earlier releases, even with
+  `SANSQRIT_SANDBOX=1`. Fixed. Programs no longer see `Path`, `str.format` or whole Python modules.
+- `run_isolated` and `sansqrit run --isolated` run untrusted programs in a restricted process with time, memory and output limits.
+- Fixed: `ECR` never entangled (two signs missing) and the 0.3 engines applied `DCX` as one CNOT. Both errors date from 0.3.6;
+  recompute results that used these gates.
+- The stabilizer engine accepts SX, SXdg, CY, DCX, iSWAP, ECR and MS.
+- Unitary, state, Clifford and Clifford+T synthesis; native gate sets; SABRE routing; idle timelines, decoupling and twirling.
+- Block encodings, QSP/QSVT, qubitization, amplitude estimation, quantum walks, imaginary time and Krylov methods.
+- STO-3G integrals for H, He, Li and O, UCCSD, ADAPT-VQE and qubit tapering; matchgate simulator and lattice models.
+- LDPC, colour and Bacon-Shor codes, Stim detector-model text, union-find and BP+OSD decoders, flag circuits, distillation.
+- `load_qpy` and pinned QPY versions with clear version errors. Faster one- and two-qubit gates in the V2 simulator.
+- 76 acceptance rows completed; 282 remain partial, 462 not available, 28 outside the package.
+
 ## 2.0.0a21
 
 - Qiskit, Aer, Cirq, qsim, PennyLane, Braket (local), Stim and PyMatching bridges tested against the real packages.
