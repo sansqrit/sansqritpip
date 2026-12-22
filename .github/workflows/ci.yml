@@ -72,7 +72,9 @@ jobs:
           python -m venv /tmp/v && /tmp/v/bin/pip install dist/*.whl
           cd /tmp && /tmp/v/bin/python -c "import sansqrit as sq; print(sq.run('optimization.knapsack', values=[6,5,4], weights=[3,2,2], capacity=4).summary())"
       - name: Emit SBOM with its exception list, and checksums
-        run: /tmp/v/bin/python tools/release_inventory.py dist/sbom.json dist/*.whl dist/*.tar.gz > dist/SHA256SUMS.txt
+        run: |
+          /tmp/v/bin/pip install packaging
+          /tmp/v/bin/python tools/release_inventory.py dist/sbom.json dist/*.whl dist/*.tar.gz > dist/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: release-distributions
