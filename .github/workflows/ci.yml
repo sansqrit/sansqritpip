@@ -64,6 +64,20 @@ jobs:
         env:
           OMP_NUM_THREADS: "1"
         run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -n auto tests/test_a28_frameworks.py tests/test_a28_train.py tests/test_a28_kernels.py tests/test_a28_release.py tests/test_a31_learning.py tests/test_a31_matrix.py
+  physics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[cirq]" qutip amazon-braket-sdk minorminer dwave-networkx dimod pytest hypothesis packaging pytest-xdist
+      - name: Compare with QuTiP, Cirq, the Amazon Braket simulator and the tools of D-Wave
+        env:
+          OMP_NUM_THREADS: "1"
+        run: |
+          python -c "import qutip, cirq, braket.ahs, minorminer, dwave_networkx, dimod"
+          python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -n auto tests/test_a33_annealing.py tests/test_a33_atoms.py tests/test_a33_cancel.py tests/test_a33_codes.py tests/test_a33_lattice.py tests/test_a33_leakage.py tests/test_a33_light.py tests/test_a33_magic.py tests/test_a33_open.py
   versions:
     runs-on: ubuntu-latest
     strategy:

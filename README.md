@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a33
+
+Beyond ideal qubits: light, neutral atoms, quantum annealers, environments with memory, leakage and crosstalk, each checked against formulas or other tools. Also new: circuits with few T gates on many qubits, cancellation of known errors, and ground states on square grids. These are models on your computer; no machine was used. 43 roadmap rows closed; 389 rows of the A20 backlog remain open. See [Alpha 33 architecture and examples](docs/V2_A33_ARCHITECTURE.md).
+
 # Sansqrit 2.0.0a32
 
 Run your circuits on IBM Quantum computers with your own account, from Python, the command line or the circuit editor. An admin page saves the API key and lets you replace it. **This has been tested against a local stand-in only, not yet with IBM's real service.** Also new: a device lab in the browser, reasons and routes for circuits that a device cannot run, a job queue for device models, one job on several backends, and averages with and without error correction. 6 roadmap rows closed; 432 rows of the A20 backlog remain open. See [Alpha 32 architecture and examples](docs/V2_A32_ARCHITECTURE.md).
@@ -103,7 +107,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a32** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a33** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 

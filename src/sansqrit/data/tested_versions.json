@@ -118,7 +118,8 @@
     "tests/test_a22_compiler.py",
     "tests/test_a22_qec.py",
     "tests/test_a29_structures.py",
-    "tests/test_a32_devices.py"
+    "tests/test_a32_devices.py",
+    "tests/test_a33_magic.py"
    ]
   },
   "pennylane": {

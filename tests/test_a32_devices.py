@@ -420,7 +420,7 @@ def test_version_and_rows():
     from sansqrit import catalog
     from sansqrit.catalog.status_a32 import CHANGES
     rows = {r["id"]: r for r in catalog.rows()}
-    assert sq.__version__ == "2.0.0a32" and {k for k, v in CHANGES.items() if v[0] == "partial"} == {"V2-151", "CG-017", "REV-021"} and len(CHANGES) == 9
+    assert {k for k, v in CHANGES.items() if v[0] == "partial"} == {"V2-151", "CG-017", "REV-021"} and len(CHANGES) == 9
     assert all(rows[k]["status"] == v[0] and rows[k]["apis"] == v[1] and rows[k]["note"] == v[2] and len(v[2]) <= 240 for k, v in CHANGES.items())
     for _, apis, _ in CHANGES.values():
         for a in apis:

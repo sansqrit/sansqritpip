@@ -1,3 +1,17 @@
+## 2.0.0a33
+
+- `light_a33`: modes of light, exact Gaussian states, photon counting with a cutoff, boson sampling, fusion, limits of a chip.
+- `oscillator_codes_a33`: binomial, cat and GKP codes with exact error rates.
+- `atoms_a33`: neutral atoms under light, limits of a machine, export to the Amazon Braket SDK, gates by moving atoms.
+- `annealing_a33`: quantum annealing for up to 14 variables, chains on a machine graph, chain strength, reading answers back.
+- `open_a33`: environments with memory (HEOM), Redfield, jumping noise, process tensors, pulses from random waves.
+- `leakage_a33`: extra levels, unwanted coupling, neighbours, correlated errors, and what each does to error correction.
+- `magic_a33`: amplitudes and means of circuits with few T gates on many qubits, and a planner that measures your computer.
+- `cancel_a33`: probabilistic error cancellation and a saved policy for error mitigation.
+- `lattice_a33`: ground states on square grids with tree and grid tensor networks.
+- The API index no longer cuts a signature in the middle of an address. The documentation check reports failures as annotations.
+- 43 acceptance rows completed; 149 remain partial, 212 not available, 28 outside the package.
+
 ## 2.0.0a32
 
 - `ibm_a32`: sign-in with an IBM Cloud API key, list of devices, least busy device, translation to the gates and links of a device, jobs that return their id at once, polling, counts as JSON. No other package is needed. Not yet tested with IBM's real service.
