@@ -78,7 +78,7 @@ jobs:
           for n in ML-KEM-keyGen-FIPS203 ML-KEM-encapDecap-FIPS203; do curl -fsSL --retry 3 -o nist/$n.json https://raw.githubusercontent.com/usnistgov/ACVP-Server/master/gen-val/json-files/$n/internalProjection.json; done
       - name: Compare with QuTiP, Cirq, the Amazon Braket simulator, the tools of D-Wave, real calibrations and NIST
         env:
-          SANSQRIT_NIST_VECTORS: nist
+          SANSQRIT_NIST_VECTORS: ${{ github.workspace }}/nist
           OMP_NUM_THREADS: "1"
         run: |
           python -c "import qutip, cirq, braket.ahs, minorminer, dwave_networkx, dimod"

@@ -1258,7 +1258,7 @@
   },
   "sansqrit-2.0.0a34.tar.gz": {
    "files": {
-    "sansqrit-2.0.0a34/.github/workflows/ci.yml": "6bfb36ad6bf594c736311a7f25b126b7b4a1a5fcf965c74d749a58d1049f3f61",
+    "sansqrit-2.0.0a34/.github/workflows/ci.yml": "4caf8eeb92b17ec07f3cc681a914355d20b560de0d8b48519c7d03d210c6f36c",
     "sansqrit-2.0.0a34/CHANGELOG.md": "01614e45be27386f21d6392f430b719221661d18e35ad8d4da22b71bd527ade3",
     "sansqrit-2.0.0a34/LICENSE": "53d7883ab3b3543a8a18ba75f0ffdde0f50cad62e8a3cf33be439e2032cbc79c",
     "sansqrit-2.0.0a34/MANIFEST.in": "aaf333e0b1e67e521635654ce51af1eb83c5f7260a77f7505c900b32f0c7598f",
@@ -3597,13 +3597,13 @@
     "sansqrit-2.0.0a34/tools/validate_a20.py": "c3e5795a044d1826a4cc72beaa6b0835b0388254d03205b2658aab7e5171d97f",
     "sansqrit-2.0.0a34/tools/validate_examples_a11.py": "fabc0ed46dcb4341b5795bd43a2bd0d66dab4af718c3eb07f433295e2a338cde"
    },
-   "sha256": "29b3fb58616d9495b2869215205aafdccb9b3554f52070bcdac00eb0dc1003ce"
+   "sha256": "2fc80a20101a0d5111e17f949967b7d89f81fb34c5b12abc3f2f3a1b5c693e33"
   }
  },
  "place": "Windows AMD64, Python 3.14.3",
  "schema": "sansqrit.release-manifest/1",
  "source_date_epoch": 1735689600,
- "source_sha256": "15b187181732c47984bc4475b8895b7f7ddd054bf1f0178bc23cee40d64b6009",
+ "source_sha256": "4630ddfd2c5d80cb97aa93e046758fa4d716dd8ab9aff83eeb004d90dff4c4bb",
  "tools": {
   "build": "1.6.1",
   "packaging": "26.4",
