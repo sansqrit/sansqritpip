@@ -268,7 +268,8 @@ def zx_simplify(circuit, *, method: str = "extract", goal: str = "non_clifford",
 
     Measurements, resets, barriers, conditioned and labelled gates stay where they are; the stretches of gates between them are
     simplified one by one. A stretch is replaced only if it becomes cheaper by ``goal`` ("non_clifford" or "two_qubit") and the check
-    succeeds: against the full matrix up to ``exact_qubits`` wires (then the global phase is restored too), with MQT QCEC above.
+    succeeds: against the full matrix up to ``exact_qubits`` wires (then the global phase is restored too), with MQT QCEC above. If QCEC
+    finds no proof within ``timeout`` seconds, the stretch stays as it was and its entry in ``regions`` says so.
 
     ``method="extract"`` rebuilds the circuit from the reduced diagram and can add two-qubit gates; ``"teleport"`` only moves phases,
     so the two-qubit structure does not get worse.
@@ -312,9 +313,13 @@ def zx_simplify(circuit, *, method: str = "extract", goal: str = "non_clifford",
                 record["check"] = "exact"
             else:
                 verdict = check_equivalence(small, found, timeout=timeout)
-                if verdict.status != "equivalent":
-                    raise VerificationError(f"the simplified stretch on {len(wires)} qubits could not be confirmed ({verdict.status}); nothing was changed")
-                record["check"] = "qcec"
+                if verdict.status == "not equivalent":
+                    raise VerificationError("the simplified circuit differs from the original; nothing was changed")
+                if verdict.status == "equivalent":
+                    record["check"] = "qcec"
+                else:  # no proof in time: the stretch stays as it was
+                    better = False
+                    record.update(after=before, changed=False, check=f"not confirmed: {verdict.status}")
         regions.append(record)
         for i in found if better else small:
             out.append(i.name, [wires[q] for q in i.qubits], i.params, matrix=i.matrix)

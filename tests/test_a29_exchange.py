@@ -13,7 +13,7 @@ from sansqrit.bridges_a29 import (check_equivalence, from_pytket, from_pyzx, pyt
                                   zx_simplify)
 from sansqrit.compiler_a7 import equivalent_instrument
 from sansqrit.controlflow_a23 import Program, bit, execute_graph, lower, register_equals
-from sansqrit.errors import FeatureNotAvailableError, ResourceLimitExceeded, SansqritError, UnboundParameterError, ValidationError
+from sansqrit.errors import FeatureNotAvailableError, ResourceLimitExceeded, SansqritError, UnboundParameterError, ValidationError, VerificationError
 from sansqrit.mlir_a29 import check_mlir, lower_mlir, run_mlir, to_mlir
 from sansqrit.qir_a29 import check_qir, from_qir, lower_gates, qir_bitcode, to_qir, verify_qir
 from sansqrit.quantum.circuit_ir import INSTRUCTION_SET, CircuitIR, Parameter, qft_circuit
@@ -283,9 +283,29 @@ def test_equivalence_checker_tells_equal_different_and_unknown_apart():
 @needs("mqt.qcec")
 @needs("pyzx")
 def test_a_circuit_too_wide_for_matrices_is_confirmed_by_the_checker():
-    w = qft_circuit(12)
-    z = zx_simplify(w, method="teleport")
-    assert check_equivalence(w, z.circuit, timeout=60).status == "equivalent"
+    w = CircuitIR(12)
+    for q in range(11):
+        w.h(q).append("T", [q]).cx(q, q + 1).append("T", [q + 1]).cx(q, q + 1).append("T", [q])
+    z = zx_simplify(w, method="teleport", timeout=120)
+    assert z.verification == "qcec" and z.regions[0]["after"]["non_clifford"] < z.regions[0]["before"]["non_clifford"] == 33
+    assert check_equivalence(w, z.circuit, timeout=120).status == "equivalent"
+
+
+@needs("mqt.qcec")
+@needs("pyzx")
+def test_a_wide_stretch_without_a_proof_stays_as_it_was(monkeypatch):
+    from sansqrit import bridges_a29
+    w = CircuitIR(12)
+    for q in range(12):
+        w.append("T", [q]).append("T", [q])
+    for answer in ("timeout", "probably equivalent"):
+        monkeypatch.setattr(bridges_a29, "check_equivalence", lambda *a, **k: bridges_a29.EquivalenceReport(answer, 0.0))
+        z = zx_simplify(w)
+        assert z.circuit.to_dict() == w.to_dict() and z.verification == "unchanged"
+        assert z.regions[0]["check"] == f"not confirmed: {answer}" and z.regions[0]["after"] == z.regions[0]["before"]
+    monkeypatch.setattr(bridges_a29, "check_equivalence", lambda *a, **k: bridges_a29.EquivalenceReport("not equivalent", 0.0))
+    with pytest.raises(VerificationError):
+        zx_simplify(w)
 
 
 # ------------------------------------------------------------------------- Q#

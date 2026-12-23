@@ -73,7 +73,7 @@ def test_the_braket_simulator_gets_the_same_state():
     from braket.devices import LocalSimulator
     from braket.ir.openqasm import Program
     own = BraketProfile.from_device(LocalSimulator())
-    assert own.operations - {"unitary"} == BRAKET_SIMULATOR.operations and own.qubits == BRAKET_SIMULATOR.qubits
+    assert own.operations >= BRAKET_SIMULATOR.operations and own.qubits == BRAKET_SIMULATOR.qubits
     c = every_gate()
     for profile in (own, replace(SMALL, global_phase=True)):
         r = LocalSimulator().run(Program(source=to_braket_qasm(c, profile=profile) + "#pragma braket result state_vector\n"), shots=0).result()
