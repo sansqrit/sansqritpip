@@ -97,6 +97,14 @@ class FunctionRegistry:
         self._entries: dict[str, dict[str, _Entry]] = {}  # name -> version -> entry
         self._aliases: dict[str, str] = {}
         self._loaded = False
+        self._deprecated: dict[tuple[str, str], str] = {}
+
+    def deprecate(self, name: str, message: str) -> None:
+        """Mark one version, given as ``name@version``. It keeps working and gives the same results, with a DeprecationWarning."""
+        if "@" not in name or not message.strip():
+            raise ValidationError("give name@version and a message that says what to use instead")
+        m = self._resolve(name).manifest
+        self._deprecated[m.name, m.version] = message
 
     # ---------------------------------------------------------- register
     def register(self, fn: DecisionFunction, *, aliases: Iterable[str] = (), replace: bool = False) -> DecisionFunction:
@@ -178,6 +186,8 @@ class FunctionRegistry:
         d = fn.manifest.to_dict()
         if isinstance(fn, UnavailableFunction):
             d["not_available_reason"] = fn.reason
+        if (fn.manifest.name, fn.manifest.version) in self._deprecated:
+            d["deprecated"] = self._deprecated[fn.manifest.name, fn.manifest.version]
         return d
 
     def get(self, name: str) -> Callable[..., Result]:
@@ -187,7 +197,7 @@ class FunctionRegistry:
             fn.plan({}, ExecutionRequest(fn.manifest.name))  # raises FeatureNotAvailableError
 
         def call(data: Any = None, **kwargs: Any) -> Result:
-            return self.run(fn.manifest.name, data, **kwargs)
+            return self.run(f"{fn.manifest.name}@{fn.manifest.version}" if "@" in name else fn.manifest.name, data, **kwargs)
         call.__name__ = fn.manifest.name.replace(".", "_")
         call.__doc__ = f"{fn.manifest.title}\n\n{fn.manifest.description}\n\nExample: {fn.manifest.example}"
         return call
@@ -209,7 +219,10 @@ class FunctionRegistry:
             mode_e = ExecutionMode(mode.value if isinstance(mode, ExecutionMode) else str(mode))
         except ValueError:
             raise ValidationError(f"unknown mode {mode!r}; choose from {[m.value for m in ExecutionMode]}") from None
-        return ExecutionRequest(fn.manifest.name, merged, mode_e, solver, seed, time_limit, max_cost, max_memory_bytes,
+        _check_options(solver=solver, seed=seed, time_limit=time_limit, max_cost=max_cost, max_memory_bytes=max_memory_bytes, compare_quantum=compare_quantum, allow_fallback=allow_fallback)
+        # A pinned call stays pinned: a version registered later must not answer it.
+        function = f"{fn.manifest.name}@{fn.manifest.version}" if "@" in name else fn.manifest.name
+        return ExecutionRequest(function, merged, mode_e, solver, seed, time_limit, max_cost, max_memory_bytes,
                                 compare_quantum, allow_fallback, dict(tags or {}))
 
     def plan(self, name: str, data: Any = None, **kwargs: Any) -> Plan:
@@ -258,6 +271,10 @@ class FunctionRegistry:
         fn = self._resolve(req.function)
         if not fn.manifest.available:
             fn.plan({}, req)
+        old = self._deprecated.get((fn.manifest.name, fn.manifest.version))
+        if old:
+            import warnings
+            warnings.warn(f"{fn.manifest.name}@{fn.manifest.version} is deprecated: {old}", DeprecationWarning, stacklevel=3)
         self._check_mode(fn, req)
         fn.check_input_names(req.inputs)
         inputs = _validate(fn, req)
@@ -283,6 +300,7 @@ class FunctionRegistry:
             p.input_hash = req.input_hash()
             p.seed = req.seed
             p.requested_mode = req.mode.value
+            p.overrides = _overrides(req, plan)
             p.versions = environment_versions()
             p.function_version = fn.manifest.version
             if p.cost is None or (p.cost.amount == 0 and plan.cost.amount):
@@ -290,6 +308,40 @@ class FunctionRegistry:
             p.maturity = fn.manifest.maturity.value if p.maturity == Maturity.BETA.value else p.maturity
         result.request = req
         return result
+
+
+def _check_options(**o: Any) -> None:
+    """Refuse options of a wrong type or range before anything is planned."""
+    number = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and v == v
+    rules = {"solver": (lambda v: isinstance(v, str) and bool(v), "the name of a solver"), "seed": (lambda v: _integer(v) and v >= 0, "an integer of at least 0"),
+             "time_limit": (lambda v: number(v) and v > 0, "a positive number of seconds"), "max_cost": (lambda v: number(v) and v >= 0, "an amount of at least 0"),
+             "max_memory_bytes": (lambda v: _integer(v) and v > 0, "a positive number of bytes")}
+    for name, (good, want) in rules.items():
+        if o[name] is not None and not good(o[name]):
+            raise ValidationError(f"{name} must be {want}, not {o[name]!r}", code="SQ-206", details={"option": name})
+    for name in ("compare_quantum", "allow_fallback"):
+        if not isinstance(o[name], bool):
+            raise ValidationError(f"{name} must be True or False, not {o[name]!r}", code="SQ-206", details={"option": name})
+
+
+def _integer(v: Any) -> bool:
+    import operator
+    if isinstance(v, bool):
+        return False
+    try:
+        operator.index(v)
+        return True
+    except TypeError:
+        return False
+
+
+def _overrides(req: ExecutionRequest, plan: Plan) -> dict[str, Any]:
+    """Options that differ from their defaults, with what the plan made of them."""
+    default = ExecutionRequest(req.function)
+    out = {k: getattr(req, k) for k in ("solver", "seed", "time_limit", "max_cost", "max_memory_bytes", "compare_quantum", "allow_fallback") if getattr(req, k) != getattr(default, k)}
+    if req.mode != default.mode:
+        out["mode"] = {"requested": req.mode.value, "planned": plan.mode.value}
+    return out
 
 
 def _validate(fn: DecisionFunction, req: ExecutionRequest) -> dict[str, Any]:

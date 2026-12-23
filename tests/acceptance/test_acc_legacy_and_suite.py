@@ -268,7 +268,7 @@ def test_typed_ir_layers_exist_and_pass_manager_is_reported_missing():
     c = CircuitIR(2).h(0).cx(0, 1)
     assert c.to_dict()["n_qubits"] == 2
     row = sq.catalog.get("G-32")
-    assert row["status"] == "partial" and "pass manager" in row["note"].lower()
+    assert row["status"] == "available" and "sansqrit.stack_a24.StackManager" in row["apis"] and "source map" in row["note"].lower()
 
 
 # ------------------------------------------------------------------ dataset rows

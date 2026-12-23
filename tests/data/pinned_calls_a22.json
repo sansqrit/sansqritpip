@@ -1,0 +1,361 @@
+{
+ "calls": [
+  {
+   "function": "optimization.knapsack@1.0.0",
+   "inputs": {
+    "capacity": 9,
+    "values": [
+     3,
+     4,
+     5,
+     9
+    ],
+    "weights": [
+     2,
+     3,
+     4,
+     6
+    ]
+   },
+   "objective": 13.0,
+   "options": {},
+   "solution": {
+    "load": [
+     9.0
+    ],
+    "selected": [
+     "item1",
+     "item3"
+    ],
+    "value": 13.0
+   },
+   "status": "optimal"
+  },
+  {
+   "function": "optimization.linear_program@1.0.0",
+   "inputs": {
+    "A_ub": [
+     [
+      1.0,
+      1.0
+     ],
+     [
+      1.0,
+      3.0
+     ]
+    ],
+    "b_ub": [
+     4.0,
+     6.0
+    ],
+    "c": [
+     -1.0,
+     -2.0
+    ]
+   },
+   "objective": -5.0,
+   "options": {},
+   "solution": {
+    "duals": {
+     "ub0": -0.5,
+     "ub1": -0.5
+    },
+    "x": {
+     "x0": 3.0,
+     "x1": 1.0
+    }
+   },
+   "status": "optimal"
+  },
+  {
+   "function": "optimization.qubo@1.0.0",
+   "inputs": {
+    "Q": [
+     [
+      -1,
+      2,
+      0
+     ],
+     [
+      0,
+      -1,
+      2
+     ],
+     [
+      0,
+      0,
+      -1
+     ]
+    ]
+   },
+   "objective": -2.0,
+   "options": {
+    "seed": 1
+   },
+   "solution": {
+    "assignment": {
+     "x0": 1,
+     "x1": 0,
+     "x2": 1
+    },
+    "bits": [
+     1,
+     0,
+     1
+    ]
+   },
+   "status": "optimal"
+  },
+  {
+   "function": "optimization.maxcut@1.0.0",
+   "inputs": {
+    "edges": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   },
+   "objective": 4.0,
+   "options": {
+    "seed": 1
+   },
+   "solution": {
+    "cut_value": 4.0,
+    "partition": [
+     0,
+     1,
+     0,
+     1
+    ]
+   },
+   "status": "optimal"
+  },
+  {
+   "function": "logistics.vehicle_routing@1.0.0",
+   "inputs": {
+    "capacity": 2,
+    "demands": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "distance_matrix": [
+     [
+      0,
+      4,
+      6,
+      8
+     ],
+     [
+      4,
+      0,
+      3,
+      7
+     ],
+     [
+      6,
+      3,
+      0,
+      2
+     ],
+     [
+      8,
+      7,
+      2,
+      0
+     ]
+    ],
+    "vehicles": 2
+   },
+   "objective": 24.0,
+   "options": {
+    "seed": 1
+   },
+   "solution": {
+    "depot": "0",
+    "routes": [
+     {
+      "capacity": 2.0,
+      "distance": 16.0,
+      "load": 2.0,
+      "stops": [
+       "2",
+       "3"
+      ],
+      "vehicle": "v0"
+     },
+     {
+      "capacity": 2.0,
+      "distance": 8.0,
+      "load": 1.0,
+      "stops": [
+       "1"
+      ],
+      "vehicle": "v1"
+     }
+    ],
+    "total_distance": 24.0,
+    "unserved": []
+   },
+   "status": "feasible"
+  },
+  {
+   "function": "manufacturing.job_shop_scheduling@1.0.0",
+   "inputs": {
+    "jobs": [
+     [
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      [
+       1,
+       2
+      ],
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   },
+   "objective": 7.0,
+   "options": {
+    "seed": 1
+   },
+   "solution": {
+    "gantt": {
+     "0": [
+      [
+       "job0",
+       0.0,
+       3.0
+      ],
+      [
+       "job1",
+       3.0,
+       7.0
+      ]
+     ],
+     "1": [
+      [
+       "job1",
+       0.0,
+       2.0
+      ],
+      [
+       "job0",
+       3.0,
+       5.0
+      ]
+     ]
+    },
+    "makespan": 7.0,
+    "schedule": [
+     {
+      "end": 3.0,
+      "job": "job0",
+      "machine": "0",
+      "op": 0,
+      "start": 0.0
+     },
+     {
+      "end": 5.0,
+      "job": "job0",
+      "machine": "1",
+      "op": 1,
+      "start": 3.0
+     },
+     {
+      "end": 2.0,
+      "job": "job1",
+      "machine": "1",
+      "op": 0,
+      "start": 0.0
+     },
+     {
+      "end": 7.0,
+      "job": "job1",
+      "machine": "0",
+      "op": 1,
+      "start": 3.0
+     }
+    ],
+    "tardiness": {}
+   },
+   "status": "optimal"
+  },
+  {
+   "function": "finance.portfolio_allocation@1.0.0",
+   "inputs": {
+    "covariance": [
+     [
+      0.1,
+      0.02,
+      0.01
+     ],
+     [
+      0.02,
+      0.2,
+      0.03
+     ],
+     [
+      0.01,
+      0.03,
+      0.15
+     ]
+    ],
+    "expected_returns": [
+     0.1,
+     0.2,
+     0.15
+    ]
+   },
+   "objective": 0.08705823293170842,
+   "options": {
+    "seed": 1
+   },
+   "solution": {
+    "expected_return": 0.15391568944978568,
+    "held": [
+     "asset0",
+     "asset1",
+     "asset2"
+    ],
+    "risk": 0.06685745651807726,
+    "volatility": 0.2585680887466148,
+    "weights": {
+     "asset0": 0.2911643841,
+     "asset1": 0.3694781731,
+     "asset2": 0.3393574428
+    }
+   },
+   "status": "optimal"
+  }
+ ],
+ "made_with": "2.0.0a22"
+}

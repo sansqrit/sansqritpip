@@ -293,6 +293,7 @@ class EvidencePassport:
     maturity: str = Maturity.BETA.value
     artifact_ids: list[str] = field(default_factory=list)
     schema_version: str = SCHEMA_VERSION
+    overrides: dict[str, Any] = field(default_factory=dict)  # options the caller changed from their defaults
 
     def to_dict(self) -> dict[str, Any]:
         return to_jsonable(asdict(self))

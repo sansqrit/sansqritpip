@@ -2,7 +2,14 @@
 from .manager import ALLOWED, TERMINAL, Job, JobManager, result_from_dict
 from .store import ArtifactStore, StateStore, sansqrit_home
 
-__all__ = ["ALLOWED", "TERMINAL", "Job", "JobManager", "result_from_dict", "ArtifactStore", "StateStore", "sansqrit_home"]
+__all__ = ["ALLOWED", "TERMINAL", "Job", "JobManager", "result_from_dict", "ArtifactStore", "StateStore", "sansqrit_home", "JobQueue"]
+
+
+def __getattr__(name):
+    if name == "JobQueue":
+        from .queue_a24 import JobQueue
+        return JobQueue
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def submit(name, data=None, *, idempotency_key=None, **kwargs):

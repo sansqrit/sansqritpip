@@ -1,3 +1,18 @@
+## 2.0.0a24
+
+- Compiler in stages (`compile_stack`): each pass states what it needs and breaks, a source map links every gate to its origin, and exports list what the format loses.
+- Device descriptions with calibration age, a noise emulator and a choice of backend that explains every refusal.
+- Base and adaptive targets; protected regions; a search over compilers that keeps only correct results.
+- Equality saturation, SAT synthesis, Pauli frames, automatic uncomputation, qubit reuse, a small typed language and a decompiler.
+- Learning models, generative models, reservoirs and natural gradients, each reported next to classical methods.
+- Physical resource and shot estimates with their assumptions; a business case that requires every cost item.
+- Recipes join several functions and pin their versions; signed catalogues exchange them as data only.
+- A local job queue with time limits, leases, retries and dead letters.
+- Fixed: a call pinned with `name@version` ran the newest version instead.
+- Fixed: options of the wrong type or range were passed on; an approved job lost some of its options.
+- `compile_circuit` reaches every gate set that contains a known one- and two-qubit combination; before, it refused many.
+- 43 acceptance rows completed; 248 remain partial, 434 not available, 28 outside the package.
+
 ## 2.0.0a23
 
 - Third-party plugins: found without importing them, loaded only after a signed approval of the exact files, with contract tests and an audit log.

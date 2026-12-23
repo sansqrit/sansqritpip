@@ -453,3 +453,6 @@ STATUS.update(_A22_CHANGES)
 
 from .status_a23 import CHANGES as _A23_CHANGES
 STATUS.update(_A23_CHANGES)
+from .status_a24 import CHANGES as _A24_CHANGES
+STATUS.update({k: v for k, v in _A24_CHANGES.items() if k not in GAPS})
+GAPS.update({k: v for k, v in _A24_CHANGES.items() if k in GAPS})

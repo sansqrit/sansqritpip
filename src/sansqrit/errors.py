@@ -114,6 +114,18 @@ class JobStateError(SansqritError):
     code = "SQ-600"
 
 
+class JobTimeoutError(SansqritError, TimeoutError):
+    """An attempt passed its time limit and was stopped."""
+    code = "SQ-601"
+    default_remediation = "Raise the timeout, make the problem smaller, or use a faster solver."
+
+
+class WorkerLostError(SansqritError):
+    """The process that ran an attempt ended without reporting an outcome."""
+    code = "SQ-602"
+    default_remediation = "Check the message for the exit code. Running out of memory is a common cause."
+
+
 class SecurityError(SansqritError, PermissionError):
     """An operation was refused by a security policy (path allow-list, worker auth, payload size)."""
     code = "SQ-700"

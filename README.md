@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a24
+
+A staged compiler with source maps, more ways to shorten circuits, learning models next to classical baselines, resource and business estimates, and recipes that join several functions. 43 roadmap rows closed; 710 rows of the A20 backlog remain open. See [Alpha 24 architecture and examples](docs/V2_A24_ARCHITECTURE.md). Engineering alpha, not production certified.
+
 # Sansqrit 2.0.0a23
 
 Signed third-party plugins, programs with branches and loops on measured bits, readers for standard routing and scheduling benchmark files, interactive notebooks, and documentation whose examples are all run in CI. 19 roadmap rows closed; 753 rows of the A20 backlog remain open. See [Alpha 23 architecture and examples](docs/V2_A23_ARCHITECTURE.md). Engineering alpha, not production certified.
@@ -67,7 +71,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a23** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a24** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 

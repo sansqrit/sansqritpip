@@ -185,14 +185,8 @@ class JobManager:
         if j.state != JobState.AWAITING_APPROVAL:
             raise JobStateError(f"job {job_id} is {j.state.value}, not awaiting approval")
         self._transition(job_id, j.state, JobState.REJECTED, f"superseded by approved re-run (cap {max_cost})")
-        req = dict(j.request)
-        req["max_cost"] = max_cost
         self.state.audit("job.approved", subject=job_id, detail={"max_cost": max_cost})
-        from ..registry import REGISTRY
-        r = REGISTRY.build_request(req["function"], req.get("inputs"), mode=req.get("mode", "auto"), solver=req.get("solver"),
-                                   seed=req.get("seed"), time_limit=req.get("time_limit"), max_cost=max_cost,
-                                   compare_quantum=req.get("compare_quantum", False))
-        return self.run(r)
+        return self.run(request_from_dict({**j.request, "max_cost": max_cost}))
 
     def get(self, job_id: str) -> Job:
         row = self.state.get_job(job_id)
@@ -211,6 +205,13 @@ class JobManager:
             raise JobStateError(f"job {job_id} has no result to replay")
         from ..evidence import replay
         return replay(j.result)
+
+
+def request_from_dict(d: dict[str, Any]) -> ExecutionRequest:
+    """The stored request with every option it was made with."""
+    from ..registry import REGISTRY
+    options = {k: d[k] for k in ("mode", "solver", "seed", "time_limit", "max_cost", "max_memory_bytes", "compare_quantum", "allow_fallback", "tags") if k in d}
+    return REGISTRY.build_request(d["function"], d.get("inputs"), **options)
 
 
 def result_from_dict(d: dict[str, Any], *, job_id: str | None = None) -> Result:

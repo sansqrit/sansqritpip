@@ -79,7 +79,7 @@ def test_the_table_in_the_guide_is_current():
 def test_release_registration():
     from sansqrit.catalog.status_a23 import CHANGES
     from sansqrit.catalog.status_map import STATUS
-    assert sq.__version__ == "2.0.0a23" and len(CHANGES) == 19 and all(STATUS[k] == v for k, v in CHANGES.items())
+    assert len(CHANGES) == 19 and all(STATUS[k] == v for k, v in CHANGES.items())
 
 
 def test_unknown_format():

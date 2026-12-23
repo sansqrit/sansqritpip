@@ -673,15 +673,26 @@ def _native_cnot(gate: str, params: tuple) -> CircuitIR:
     return out
 
 
-def translate_basis(c: CircuitIR, native: str, *, directed_edges=None) -> tuple[CircuitIR, dict]:
-    """Rewrite into one of ``NATIVE_SETS``.
+def native_set(basis) -> tuple[set, str, tuple] | None:
+    """The rewriting rule for a device's own gate names, or None if the names allow none of the known rules."""
+    names = set(basis)
+    single = next((s for s in ({"U3"}, {"Rz", "SX"}, {"Rz", "Ry"}) if s <= names), None)
+    two = next(((g, p) for g, p in (("CNOT", ()), ("CZ", ()), ("ECR", ()), ("RXX", (math.pi / 2,))) if g in names), None)
+    return None if single is None or two is None else (single, *two)
+
+
+def translate_basis(c: CircuitIR, native, *, directed_edges=None) -> tuple[CircuitIR, dict]:
+    """Rewrite into one of ``NATIVE_SETS``, or into a set found by ``native_set``.
 
     ``directed_edges`` lists the allowed (first, second) wire pairs; a reversed pair is rewritten with local
     gates and a missing pair is refused, because this function does not route.
     """
-    if native not in NATIVE_SETS:
+    if isinstance(native, tuple):
+        native, (single, two, params) = "custom", native
+    elif native in NATIVE_SETS:
+        single, two, params = NATIVE_SETS[native]
+    else:
         raise ValidationError(f"unknown native set {native!r}; choose from {sorted(NATIVE_SETS)}")
-    single, two, params = NATIVE_SETS[native]
     edges = None if directed_edges is None else {tuple(e) for e in directed_edges}
     lowered = lower_to_cnot(c)
     middle = CircuitIR(c.n_qubits, c.n_clbits, global_phase=lowered.global_phase)
@@ -707,7 +718,10 @@ def translate_basis(c: CircuitIR, native: str, *, directed_edges=None) -> tuple[
             u, cond = run.pop(key), key[1]
             theta, phi, lam, phase = zyz_angles(u)
             emit = CircuitIR(1)
-            if "SX" in single:
+            if "U3" in single:
+                if abs(math.sin(theta / 2)) > 1e-12 or abs(math.sin((phi + lam) / 2)) > 1e-12:
+                    emit.append("U3", (0,), (theta, phi, lam))
+            elif "SX" in single:
                 if abs(math.sin(theta / 2)) < 1e-10:
                     emit.rz(phi + lam, 0)
                 else:
@@ -745,5 +759,5 @@ def translate_basis(c: CircuitIR, native: str, *, directed_edges=None) -> tuple[
 
 __all__ = ["phase_distance", "instruction_matrix", "zyz_angles", "KAK", "kak_decompose", "two_qubit_circuit",
            "synthesize_unitary", "prepare_state", "synthesize_isometry", "CliffordTableau", "clifford_equivalent",
-           "synthesize_clifford", "approximate_one_qubit", "lower_to_cnot", "lower_clifford_t", "t_depth", "NATIVE_SETS",
+           "synthesize_clifford", "approximate_one_qubit", "lower_to_cnot", "lower_clifford_t", "t_depth", "NATIVE_SETS", "native_set",
            "translate_basis"]

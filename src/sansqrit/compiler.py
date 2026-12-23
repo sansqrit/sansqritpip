@@ -116,23 +116,38 @@ def _basis(c,target):
     for i in c.instructions:
         if not i.is_gate or i.name in target.basis:
             _append(out,i);continue
-        def emit(name,qs,params=()):
-            if name not in target.basis: raise FeatureNotAvailableError(f"target basis cannot lower {i.name}: missing {name}")
-            out.append(name,qs,params,condition=i.condition)
-        if i.name=="SWAP":
-            a,b=i.qubits;emit("CNOT",[a,b]);emit("CNOT",[b,a]);emit("CNOT",[a,b])
-        elif i.name=="CZ":
-            a,b=i.qubits;emit("H",[b]);emit("CNOT",[a,b]);emit("H",[b])
-        elif i.name=="I":continue
-        elif i.name in {"S","Sdg","T","Tdg","Z"}:
-            angle={"S":math.pi/2,"Sdg":-math.pi/2,"T":math.pi/4,"Tdg":-math.pi/4,"Z":math.pi}[i.name]
-            emit("Phase",i.qubits,[angle])
-        elif len(i.qubits)==1 and not i.parameters and "U3" in target.basis and i.condition is None:
-            from .compiler_passes import single_qubit_euler
-            phase,theta,phi,lam=single_qubit_euler(instruction_matrix(i))
-            out.global_phase+=phase
-            emit("U3",i.qubits,[theta,phi,lam])
-        else:raise FeatureNotAvailableError(f"no validated lowering for {i.name} to {sorted(target.basis)}")
+        try:done=_basis_rules(c,i,target)
+        except FeatureNotAvailableError:
+            from .synthesis_a22 import native_set,translate_basis
+            native=native_set(target.basis)
+            if native is None or i.parameters or i.label is not None:raise
+            one=CircuitIR(c.n_qubits,c.n_clbits);_append(one,i)
+            done,_=translate_basis(one,native)
+        out.global_phase+=done.global_phase
+        for x in done.instructions:_append(out,x)
+    return out
+
+
+def _basis_rules(c,i,target):
+    """Written rules for one gate; gates without one are synthesised from their matrix."""
+    out=CircuitIR(c.n_qubits,c.n_clbits)
+    def emit(name,qs,params=()):
+        if name not in target.basis: raise FeatureNotAvailableError(f"target basis cannot lower {i.name}: missing {name}")
+        out.append(name,qs,params,condition=i.condition)
+    if i.name=="SWAP":
+        a,b=i.qubits;emit("CNOT",[a,b]);emit("CNOT",[b,a]);emit("CNOT",[a,b])
+    elif i.name=="CZ":
+        a,b=i.qubits;emit("H",[b]);emit("CNOT",[a,b]);emit("H",[b])
+    elif i.name=="I":pass
+    elif i.name in {"S","Sdg","T","Tdg","Z"}:
+        angle={"S":math.pi/2,"Sdg":-math.pi/2,"T":math.pi/4,"Tdg":-math.pi/4,"Z":math.pi}[i.name]
+        emit("Phase",i.qubits,[angle])
+    elif len(i.qubits)==1 and not i.parameters and "U3" in target.basis and i.condition is None:
+        from .compiler_passes import single_qubit_euler
+        phase,theta,phi,lam=single_qubit_euler(instruction_matrix(i))
+        out.global_phase+=phase
+        emit("U3",i.qubits,[theta,phi,lam])
+    else:raise FeatureNotAvailableError(f"no validated lowering for {i.name} to {sorted(target.basis)}")
     return out
 
 
