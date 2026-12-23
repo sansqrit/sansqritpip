@@ -54,6 +54,7 @@ class JobQueue:
         self.artifacts = ArtifactStore(Path(self.state.path).parent / "artifacts", state=self.state) if path else ArtifactStore(state=self.state)
         self.jobs = JobManager(self.state, self.artifacts)
         self.lease_seconds, self.imports = float(lease_seconds), tuple(imports)
+        self.child: subprocess.Popen | None = None  # process of the last attempt made here
         with self.state._lock:
             self.state._conn.executescript(_SCHEMA)
 
@@ -143,13 +144,17 @@ class JobQueue:
         return result_from_dict(self.jobs.get(row["job_id"]).result, job_id=row["job_id"])  # type: ignore[arg-type]
 
     # ---- workers
+    def _may_start(self) -> bool:
+        """Asked inside the transaction that hands out a job. A queue for a device allows one job at a time."""
+        return True
+
     def _claim(self) -> dict[str, Any] | None:
         now = time.time()
         with self.state._write():
             for lost in self.state._conn.execute("SELECT * FROM queue WHERE state = 'leased' AND lease_until < ?", (now,)).fetchall():
                 self._failed(dict(lost), WorkerLostError("the worker stopped renewing its lease").to_dict(), True)
                 self._close_attempt(dict(lost))
-            row = self.state._conn.execute("SELECT * FROM queue WHERE state = 'waiting' AND not_before <= ? ORDER BY seq LIMIT 1", (now,)).fetchone()
+            row = self.state._conn.execute("SELECT * FROM queue WHERE state = 'waiting' AND not_before <= ? ORDER BY seq LIMIT 1", (now,)).fetchone() if self._may_start() else None
             if row is None:
                 return None
             token = uuid.uuid4().hex
@@ -175,7 +180,7 @@ class JobQueue:
             order = {"path": self.state.path, "artifacts": str(self.artifacts.root), "request": json.loads(row["request_json"]), "key": f"{row['id']}:{row['token']}", "imports": self.imports, "out": str(out)}
             env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(Path(__file__).resolve().parents[2]), *filter(None, [os.environ.get("PYTHONPATH")])])}
             errors = (Path(folder) / "stderr.txt").open("w+b")
-            child = subprocess.Popen([sys.executable, "-c", "from sansqrit.jobs.queue_a24 import _attempt; _attempt()"], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=errors, env=env)
+            self.child = child = subprocess.Popen([sys.executable, "-c", "from sansqrit.jobs.queue_a24 import _attempt; _attempt()"], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=errors, env=env)
             try:
                 error, retry, held = self._watch(child, row, json.dumps(order).encode())
             finally:

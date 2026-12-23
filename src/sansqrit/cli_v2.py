@@ -180,6 +180,8 @@ def cmd_workbook(args: argparse.Namespace) -> int:
 
 
 def add_v2_commands(sub) -> None:
+    from .ibm_desk_a32 import add_ibm_command
+    add_ibm_command(sub)
     wb=sub.add_parser("workbook",help="create, plan, or run a literal JSON-cell XLSX request")
     wb.add_argument("action",choices=["template","plan","run"])
     wb.add_argument("path")

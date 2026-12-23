@@ -84,7 +84,9 @@
     "tests/test_a23_controlflow.py",
     "tests/test_a24_device.py",
     "tests/test_a24_stack.py",
-    "tests/test_a28_frameworks.py"
+    "tests/test_a28_frameworks.py",
+    "tests/test_a32_devices.py",
+    "tests/test_a32_ibm.py"
    ]
   },
   "cirq": {
@@ -115,7 +117,8 @@
     "tests/test_a21_coverage.py",
     "tests/test_a22_compiler.py",
     "tests/test_a22_qec.py",
-    "tests/test_a29_structures.py"
+    "tests/test_a29_structures.py",
+    "tests/test_a32_devices.py"
    ]
   },
   "pennylane": {
@@ -144,7 +147,8 @@
     "tests/test_a23_braket.py",
     "tests/test_a23_formats.py",
     "tests/test_a28_frameworks.py",
-    "tests/test_a31_circuits.py"
+    "tests/test_a31_circuits.py",
+    "tests/test_a32_devices.py"
    ]
   },
   "learning": {

@@ -40,7 +40,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: qiskit, packages: "qiskit-aer qiskit-qasm3-import"}
+          - {name: qiskit, packages: "qiskit-aer qiskit-qasm3-import qiskit-ibm-runtime"}
           - {name: cirq, packages: "qsimcirq stim pymatching"}
           - {name: pennylane, packages: "amazon-braket-sdk"}
     steps:
@@ -50,7 +50,7 @@ jobs:
           python-version: "3.12"
       - run: pip install ".[${{ matrix.name }}]" pytest hypothesis packaging ${{ matrix.packages }}
       - name: Compare with ${{ matrix.name }}
-        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a21_sdk.py tests/test_a21_coverage.py tests/test_a22_compiler.py tests/test_a22_gate_conventions.py tests/test_a22_qec.py tests/test_a23_controlflow.py tests/test_a23_formats.py tests/test_a23_braket.py tests/test_a24_stack.py tests/test_a24_device.py tests/test_a28_frameworks.py tests/test_a29_pulse.py tests/test_a29_structures.py tests/test_a30_board.py tests/test_a30_service.py tests/test_a31_circuits.py
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a21_sdk.py tests/test_a21_coverage.py tests/test_a22_compiler.py tests/test_a22_gate_conventions.py tests/test_a22_qec.py tests/test_a23_controlflow.py tests/test_a23_formats.py tests/test_a23_braket.py tests/test_a24_stack.py tests/test_a24_device.py tests/test_a28_frameworks.py tests/test_a29_pulse.py tests/test_a29_structures.py tests/test_a30_board.py tests/test_a30_service.py tests/test_a31_circuits.py tests/test_a32_devices.py tests/test_a32_ibm.py
   learning:
     runs-on: ubuntu-latest
     steps:

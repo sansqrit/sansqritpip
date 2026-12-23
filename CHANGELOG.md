@@ -1,3 +1,14 @@
+## 2.0.0a32
+
+- `ibm_a32`: sign-in with an IBM Cloud API key, list of devices, least busy device, translation to the gates and links of a device, jobs that return their id at once, polling, counts as JSON. No other package is needed. Not yet tested with IBM's real service.
+- `sansqrit ibm save | account | forget | backends | program | submit | status | result | cancel | jobs`.
+- The local service has an admin page for the IBM account, with a token of its own, and the circuit editor can send circuits to IBM.
+- `devices_a32`: reasons and routes for circuits that a device cannot run, agreement with several targets before sending, a job queue whose jobs can be cancelled while they run, one job on several backends.
+- `suppress_a32`: averages raw, with corrected reading, and extrapolated to no error, with standard errors and shots.
+- `lab_a32`: a device lab in the browser. `drift_a32`: devices that get worse after a calibration.
+- Fixed: the service took the unread body of a refused request for the next request on the same connection.
+- 6 acceptance rows completed; 149 remain partial, 255 not available, 28 outside the package.
+
 ## 2.0.0a31
 
 - `plan_execution` and `execute_circuit` choose among all engines, forecast the memory, and need permission before they approximate.

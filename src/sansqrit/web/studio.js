@@ -69,7 +69,7 @@ if (typeof document !== "undefined") {
   const token = decodeURIComponent(location.hash.slice(1)) || sessionStorage.getItem("token") || "";
   sessionStorage.setItem("token", token);
   history.replaceState(null, "", location.pathname);  // the token does not stay in the address bar
-  let circuit = Studio.empty(), history_ = [], gate = "H", picked = null, focus = [0, 0], job = null, texts = 0;
+  let circuit = Studio.empty(), history_ = [], gate = "H", picked = null, focus = [0, 0], job = null, texts = 0, compiled = null, account = false, ibmJob = null;
 
   const say = (text, bad = false) => { $("status").textContent = text; $("status").className = bad ? "bad" : ""; };
   async function call(method, path, body) {
@@ -79,7 +79,7 @@ if (typeof document !== "undefined") {
     if (!r.ok) throw new Error(r.status === 401 ? "The access token is missing or wrong. Open the address that the service printed." : data.error?.message || `Error ${r.status}`);
     return data;
   }
-  function change(next) { history_.push(circuit); circuit = next; picked = null; draw(); showText(); }
+  function change(next) { history_.push(circuit); circuit = next; picked = null; compiled = null; ibmReady(); draw(); showText(); }
   function attempt(f) { try { f(); } catch (e) { say(e.message, true); } }
 
   async function showText() {
@@ -167,7 +167,7 @@ if (typeof document !== "undefined") {
     b.addEventListener("click", () => { gate = g; picked = null; draw(); say(GATES[g][0] > 1 ? `${g}: choose the ${ROLES[g] ? ROLES[g][0] : "first qubit"}.` : `${g}: choose a place.`); });
     $("palette").append(b);
   }
-  $("undo").addEventListener("click", () => { circuit = history_.pop(); picked = null; draw(); showText(); say("Undone."); });
+  $("undo").addEventListener("click", () => { circuit = history_.pop(); picked = null; compiled = null; ibmReady(); draw(); showText(); say("Undone."); });
   for (const [id, q, c] of [["moreQ", 1, 0], ["lessQ", -1, 0], ["moreC", 0, 1], ["lessC", 0, -1]])
     $(id).addEventListener("click", () => attempt(() => { change(Studio.resize(circuit, circuit.qubits + q, circuit.clbits + c)); focus = [Math.min(focus[0], circuit.qubits - 1), focus[1]]; draw(); }));
   $("save").addEventListener("click", () => {
@@ -190,8 +190,70 @@ if (typeof document !== "undefined") {
       if (state.state !== "done") throw new Error(state.state === "cancelled" ? "Cancelled." : state.error?.message || "The compilation failed.");
       $("report").srcdoc = await call("GET", `/v1/programs/${encodeURIComponent(state.file)}/versions/${state.version}/report`);
       $("result").hidden = false; say(`${state.file}, version ${state.version}, is ready.`);
+      compiled = { file: state.file, version: state.version }; ibmReady();
     } catch (e) { say(e.message, true); }
     job = null; $("compile").disabled = false; $("cancel").disabled = true;
   });
+
+  // ---- IBM Quantum
+  const tell = (text, bad = false) => { $("ibmStatus").textContent = text; $("ibmStatus").className = bad ? "bad" : ""; };
+  function ibmReady() {
+    $("run").disabled = !account || !compiled || ibmJob !== null;
+    $("stop").disabled = !ibmJob;
+    if (account && ibmJob === null) tell(compiled ? `Ready to send ${compiled.file}, version ${compiled.version}. The job uses quantum time of the saved account.` : "Compile the circuit first.");
+  }
+  function table(head, rows) {
+    return node("table", {}, node("thead", {}, node("tr", {}, ...head.map(h => node("th", { scope: "col", textContent: h })))), node("tbody", {}, ...rows));
+  }
+  function showCounts(r) {
+    const p = r.programs[0], all = Object.entries(p.counts).sort((a, b) => b[1] - a[1]), top = all.slice(0, 32);
+    const save = node("a", { href: URL.createObjectURL(new Blob([JSON.stringify(r, null, 1)], { type: "application/json" })), download: `${r.job}.json`, textContent: "Save as JSON" });
+    $("counts").replaceChildren(node("p", { textContent: `${r.name} on ${r.backend}, ${p.shots} shots. The highest bit is on the left.` }),
+      table(["Bits", "Count", "Share"], top.map(([bits, n]) => node("tr", {}, node("td", {}, node("code", { textContent: bits })), node("td", { className: "n", textContent: n }), node("td", { className: "n", textContent: `${(100 * n / p.shots).toFixed(1)} %` })))),
+      node("p", {}, all.length > top.length ? `${all.length - top.length} rarer results are in the file. ` : "", save));
+  }
+  async function follow(id) {
+    ibmJob = id; ibmReady(); $("counts").textContent = "";
+    const words = { queued: "is waiting at IBM", running: "is running" };
+    let pause = 2000;
+    try {
+      for (;;) {
+        const s = await call("GET", `/v1/ibm/jobs/${encodeURIComponent(id)}`);
+        if (s.state === "done") { showCounts(await call("GET", `/v1/ibm/jobs/${encodeURIComponent(id)}/result`)); tell(`Job ${id} is done.`); break; }
+        if (!words[s.state]) throw new Error(s.state === "cancelled" ? `Job ${id} was cancelled.` : s.error?.message || `Job ${id} failed.`);
+        tell(`Job ${id} ${words[s.state]} on ${s.backend}. You can close this page; the job stays in the list of earlier jobs.`);
+        await new Promise(r => setTimeout(r, pause)); pause = Math.min(30000, pause * 1.5);
+      }
+    } catch (e) { tell(e.message, true); }
+    ibmJob = null; $("run").disabled = !account || !compiled; $("stop").disabled = true;
+  }
+  $("run").addEventListener("click", async () => {
+    ibmJob = ""; ibmReady(); $("counts").textContent = ""; tell("Preparing the circuit for the device and sending it…");
+    let id = null;
+    try { id = (await call("POST", "/v1/ibm/jobs", { file: compiled.file, version: compiled.version, backend: $("device_ibm").value || null, shots: Number($("shots").value) })).job; }
+    catch (e) { ibmJob = null; $("run").disabled = !compiled; tell(e.message, true); }
+    if (id) follow(id);
+  });
+  $("stop").addEventListener("click", async () => { if (ibmJob) try { await call("DELETE", `/v1/ibm/jobs/${encodeURIComponent(ibmJob)}`); } catch (e) { tell(e.message, true); } });
+  $("earlier").addEventListener("toggle", async () => {
+    if (!$("earlier").open) return;
+    try {
+      const { jobs } = await call("GET", "/v1/ibm/jobs");
+      $("jobs").replaceChildren(jobs.length ? table(["Job", "Program", "Device", "State", ""], jobs.map(j => {
+        const b = node("button", { type: "button", textContent: "Show" });
+        b.addEventListener("click", () => { if (ibmJob === null) follow(j.job); });
+        return node("tr", {}, node("td", {}, node("code", { textContent: j.job })), node("td", { textContent: j.name }), node("td", { textContent: j.backend }), node("td", { textContent: j.state }), node("td", {}, b));
+      })) : node("p", { textContent: "No jobs yet." }));
+    } catch (e) { $("jobs").textContent = e.message; }
+  });
+  (async () => {
+    try {
+      const s = await call("GET", "/v1/ibm");
+      if (!s.ready) return tell("No IBM Quantum account is set up. Open the admin address that the service printed at its start and save one.");
+      account = true; ibmReady();
+      const { backends } = await call("GET", "/v1/ibm/backends");
+      for (const b of backends.filter(b => !b.simulator && b.status === "online")) $("device_ibm").append(new Option(`${b.name} (${b.qubits} qubits, ${b.queue ?? "?"} waiting)`, b.name));
+    } catch (e) { tell(e.message, true); }
+  })();
   draw(); showText(); say("H: choose a place.");
 }

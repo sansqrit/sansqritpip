@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a32
+
+Run your circuits on IBM Quantum computers with your own account, from Python, the command line or the circuit editor. An admin page saves the API key and lets you replace it. **This has been tested against a local stand-in only, not yet with IBM's real service.** Also new: a device lab in the browser, reasons and routes for circuits that a device cannot run, a job queue for device models, one job on several backends, and averages with and without error correction. 6 roadmap rows closed; 432 rows of the A20 backlog remain open. See [Alpha 32 architecture and examples](docs/V2_A32_ARCHITECTURE.md).
+
 # Sansqrit 2.0.0a31
 
 One planner in front of all engines: it says which engine will run, how much memory it needs and why the others were not chosen. Gate kernels were 2.5 to 14 times faster in the measured circuits with 16 and 20 qubits, with the old loop one switch away for comparison. Derivatives go through measurements in the middle of a circuit, training loops can be compiled whole, and gates can be calculated without rounding. Wrong results of the old phase estimation and superdense coding are fixed. 36 roadmap rows closed; 438 rows of the A20 backlog remain open. See [Alpha 31 architecture and examples](docs/V2_A31_ARCHITECTURE.md) and the [core report](docs/CORE_REPORT.md). Engineering alpha, not production certified.
@@ -99,7 +103,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a31** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a32** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 

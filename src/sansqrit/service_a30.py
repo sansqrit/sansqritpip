@@ -1,6 +1,6 @@
 """The compiler as a service for this computer, with the circuit editor.
 
-    python -m sansqrit.service_a30 --home compiled          # prints the address and the access token
+    python -m sansqrit.service_a30 --home compiled          # prints the addresses and the access tokens
 
     POST   /v1/compile                                      {"file": "bell.sq", "source": "...", "device": {...}, "optimize": true, "seed": 0}
     GET    /v1/jobs/<id>                                    state, error with source line, version of the result
@@ -8,8 +8,12 @@
     GET    /v1/programs                                     names with their newest version
     GET    /v1/programs/<file>/versions/<n>[/report|/qasm3|/sq]
     POST   /v1/canvas                                       a circuit canvas -> its .sq program
+    GET    /v1/ibm[/backends|/jobs|/jobs/<id>[/result]]     IBM Quantum: account set up?, devices, jobs, counts
+    POST   /v1/ibm/jobs                                     {"file": "bell.sq", "version": 1, "backend": null, "shots": 1024}; DELETE /v1/ibm/jobs/<id> cancels
+    GET, POST /v1/lab/runs                                  runs on the model of a device; GET, DELETE /v1/lab/runs/<id>
+    GET, PUT, DELETE /v1/admin/ibm, POST /v1/admin/ibm/test the saved IBM Quantum account; needs the admin token
 
-It listens on the loopback address only, and every call needs the token. Each compilation runs in its own process with a time limit.
+It listens on the loopback address only, and every call needs the token. Only the calls under /v1/ibm and /v1/admin/ibm/test go to the internet. Each compilation runs in its own process with a time limit.
 A result never changes: compiling the same program in the same way gives the same version, anything else gives a new one.
 """
 from __future__ import annotations
@@ -28,7 +32,10 @@ from typing import Any
 from urllib.parse import unquote, urlsplit
 
 from .contracts import ExecutionMode, FunctionManifest, ParameterSpec, Plan, Result
-from .errors import JobStateError, ResourceLimitExceeded, SansqritError, ValidationError
+from .errors import JobStateError, ResourceLimitExceeded, SansqritError, SecurityError, ValidationError
+from .ibm_a32 import IBMCredentialsError, IBMLimitError, IBMProgramError, IBMQuantumError, IBMUnavailableError
+from .ibm_desk_a32 import IBMDesk
+from .lab_a32 import DeviceLab
 from .jobs.queue_a24 import JobQueue
 from .registry import REGISTRY, DecisionFunction
 
@@ -189,6 +196,7 @@ class _Handler(BaseHTTPRequestHandler):
             self.wfile.write(data)
 
     def _body(self) -> Any:
+        self._unread = False
         length = self.headers.get("Content-Length", "")
         if self.headers.get("Transfer-Encoding") or not length.isdecimal():
             self.close_connection = True
@@ -205,6 +213,7 @@ class _Handler(BaseHTTPRequestHandler):
             raise _Refuse(400, "the body is not valid JSON") from None
 
     def _serve(self) -> None:
+        self._unread = self.headers.get("Content-Length", "0") != "0" or "Transfer-Encoding" in self.headers
         try:
             port = self.server.server_address[1]
             hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
@@ -212,18 +221,24 @@ class _Handler(BaseHTTPRequestHandler):
                 self.close_connection = True
                 raise _Refuse(403, "this service answers its own page and local programs only")
             path = unquote(urlsplit(self.path).path)
-            page = {"/": ("studio.html", "text/html"), "/studio.js": ("studio.js", "text/javascript")}.get(path)
+            page = {"/": ("studio.html", "text/html"), "/studio.js": ("studio.js", "text/javascript"), "/admin": ("admin.html", "text/html"), "/admin.js": ("admin.js", "text/javascript"), "/lab": ("lab.html", "text/html"), "/lab.js": ("lab.js", "text/javascript")}.get(path)
             if page and self.command == "GET":
                 return self._send(200, (Path(__file__).parent / "web" / page[0]).read_text(encoding="utf-8"), page[1])
             given = self.headers.get("Authorization", "").encode("utf-8", "replace")
-            if not hmac.compare_digest(given, b"Bearer " + self.server.token.encode()):
+            admin = path.startswith("/v1/admin/")
+            if not hmac.compare_digest(given, b"Bearer " + (self.server.admin_token if admin else self.server.token).encode()):
                 self.close_connection = True
-                raise _Refuse(401, "send the access token as Authorization: Bearer ...")
+                raise _Refuse(401, f"send the {'admin' if admin else 'access'} token as Authorization: Bearer ...")
             self._route(path.strip("/").split("/"))
         except _Refuse as exc:
             self._send(exc.status, {"error": {"message": exc.message}})
         except KeyError:
             self._send(404, {"error": {"message": "not found"}})
+        except IBMQuantumError as exc:
+            status = next((s for kind, s in ((IBMCredentialsError, 424), (IBMProgramError, 422), (IBMLimitError, 429), (IBMUnavailableError, 503)) if isinstance(exc, kind)), 502)
+            self._send(status, {"error": exc.to_dict()})
+        except SecurityError as exc:
+            self._send(403, {"error": exc.to_dict()})
         except JobStateError as exc:
             self._send(409, {"error": exc.to_dict()})
         except ResourceLimitExceeded as exc:
@@ -235,6 +250,9 @@ class _Handler(BaseHTTPRequestHandler):
         except Exception:
             self.close_connection = True
             self._send(500, {"error": {"message": "internal error"}})
+        finally:
+            if self._unread:  # what was not read must not be taken for the next request
+                self.close_connection = True
 
     do_GET = do_POST = do_DELETE = do_PUT = do_PATCH = _serve
 
@@ -254,6 +272,13 @@ class _Handler(BaseHTTPRequestHandler):
                 self._send(200, s.job(job))
             case ("DELETE", "v1", "jobs", job):
                 self._send(202, s.cancel(job))
+            case (_, "v1", "ibm", *rest):
+                self._send(202 if self.command == "POST" else 200, self.server.ibm.use(self.command, tuple(rest), self._body() if self.command == "POST" else None, s.document))
+            case (_, "v1", "lab", "runs", *rest):
+                self._send(202 if self.command == "POST" else 200, self.server.lab.use(self.command, tuple(rest), self._body() if self.command == "POST" else None, s.document))
+            case (_, "v1", "admin", "ibm", *rest):
+                body = self._body() if self.command == "PUT" else None
+                self._send(200, self.server.ibm.admin(self.command, tuple(rest), body))
             case ("GET", "v1", "programs"):
                 self._send(200, {"programs": s.programs()})
             case ("GET", "v1", "programs", file, "versions"):
@@ -284,13 +309,15 @@ class CompileServer(ThreadingHTTPServer):
 
     daemon_threads, allow_reuse_address = True, False
 
-    def __init__(self, home: str | Path, *, port: int = 0, token: str | None = None, **options: Any):
-        self.token = token or secrets.token_urlsafe(24)
-        if len(self.token) < 16 or not self.token.isascii() or not self.token.isprintable():
-            raise ValidationError("a token needs at least 16 plain characters")
+    def __init__(self, home: str | Path, *, port: int = 0, token: str | None = None, admin_token: str | None = None, ibm: IBMDesk | None = None, **options: Any):
+        self.token, self.admin_token = token or secrets.token_urlsafe(24), admin_token or secrets.token_urlsafe(24)
+        if any(len(t) < 16 or not t.isascii() or not t.isprintable() for t in (self.token, self.admin_token)) or self.token == self.admin_token:
+            raise ValidationError("a token needs at least 16 plain characters, and the admin token must be another one")
         super().__init__(("127.0.0.1", port), _Handler)
         try:
             self.service = CompileService(home, **options)
+            self.ibm = ibm or IBMDesk()
+            self.lab = DeviceLab(Path(home) / "lab.db")
         except BaseException:
             self.server_close()
             raise
@@ -310,6 +337,8 @@ class CompileServer(ThreadingHTTPServer):
         self.shutdown()
         self.server_close()
         self.service.close()
+        self.ibm.close()
+        self.lab.close()
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -319,7 +348,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--workers", type=int, default=1)
     a = p.parse_args(argv)
     with CompileServer(a.home, port=a.port, workers=a.workers) as server:
-        print(json.dumps({"url": server.url, "token": server.token, "editor": f"{server.url}/#{server.token}"}), flush=True)
+        print(json.dumps({"url": server.url, "token": server.token, "editor": f"{server.url}/#{server.token}", "lab": f"{server.url}/lab#{server.token}", "admin": f"{server.url}/admin#{server.admin_token}"}), flush=True)
         try:
             while True:
                 time.sleep(3600)

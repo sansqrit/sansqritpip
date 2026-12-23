@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sansqrit admin</title>
+<style>
+:root{color-scheme:light dark;--ink:#17212b;--soft:#5b6773;--line:#aeb8c2;--edge:#d5dbe1;--back:#fff;--panel:#f5f7f9;--accent:#0b63a5;--bad:#a32020}
+@media(prefers-color-scheme:dark){:root{--ink:#e6ebf0;--soft:#9aa7b4;--line:#5d6b78;--edge:#37424d;--back:#12181e;--panel:#1b232b;--accent:#7cc0f5;--bad:#ff9a92}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0 auto;max-width:44rem;padding:1.25rem;background:var(--back);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+h1{font-size:1.4rem;margin:0 0 1rem}h2{font-size:1.05rem;margin:1.75rem 0 .5rem}p{margin:.5rem 0}
+button,input{font:inherit;color:inherit}a{color:var(--accent)}
+label{display:block;margin:.9rem 0 .25rem}.hint{color:var(--soft);font-size:.9rem;margin:.25rem 0}
+input{width:100%;padding:.45rem .6rem;border:1px solid var(--line);border-radius:6px;background:var(--back)}#instance{font-family:ui-monospace,Consolas,monospace;font-size:.9rem}
+.bar{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+button{padding:.4rem .9rem;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer}button:disabled{opacity:.5;cursor:default}
+#save{background:var(--accent);border-color:var(--accent);color:var(--back)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.25rem 1rem;margin:.5rem 0;padding:.75rem;border:1px solid var(--edge);border-radius:8px;background:var(--panel)}
+dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+#status{min-height:1.5rem;color:var(--soft)}#status.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<h1>Admin</h1>
+<h2>IBM Quantum account</h2>
+<dl id="now" aria-label="Account in use"></dl>
+<p id="status" role="status"></p>
+<form id="form" autocomplete="off">
+  <label for="key">API key</label>
+  <input id="key" type="password" required autocomplete="new-password" spellcheck="false" aria-describedby="keyHint">
+  <p class="hint" id="keyHint">Create one in <a href="https://cloud.ibm.com/iam/apikeys" target="_blank" rel="noopener noreferrer">IBM Cloud, API keys</a>. It is never shown again here.</p>
+  <label for="instance">Instance CRN</label>
+  <input id="instance" required autocomplete="off" spellcheck="false" placeholder="crn:v1:bluemix:public:quantum-computing:us-east:a/…:…::" aria-describedby="crnHint">
+  <p class="hint" id="crnHint">Copy it from <a href="https://quantum.cloud.ibm.com/instances" target="_blank" rel="noopener noreferrer">IBM Quantum, Instances</a>.</p>
+  <div class="bar">
+    <button type="submit" id="save">Save</button>
+    <button type="button" id="test" disabled>Test connection</button>
+    <button type="button" id="remove" disabled>Delete saved account</button>
+  </div>
+</form>
+<p class="hint">The account stays on this computer until you replace or delete it. Jobs use the quantum time of this account.</p>
+<script src="/admin.js"></script>
+</body>
+</html>
