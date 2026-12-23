@@ -59,6 +59,8 @@ def queue(tmp_path, monkeypatch):
     q.lines = lambda name="log": [float(x) for x in (tmp_path / name).read_text().split()]
     yield q
     q.state.close()
+    REGISTRY._entries.pop("test.act", None)  # other tests count the registered functions
+    sys.modules.pop("act_functions", None)
 
 
 def names(status):

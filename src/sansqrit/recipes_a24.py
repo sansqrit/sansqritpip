@@ -164,7 +164,7 @@ class Recipe:
             try:
                 r = REGISTRY.run(s.function, inputs, **s.options)
             except Exception as exc:
-                exc.add_note(f"in step {s.id} ({s.function}) of recipe {self.name} {self.version}")
+                _note(exc, f"in step {s.id} ({s.function}) of recipe {self.name} {self.version}")
                 raise
             if not r.ok:
                 raise ValidationError(f"step {s.id} ({s.function}) ended with status {r.status}; later steps were not run", details={"step": s.id, "status": r.status})
@@ -305,6 +305,14 @@ def open_catalogue(data: bytes, *, key: bytes | None = None, digest: str | None 
         r.resolve()
         recipes[f"{r.name}@{r.version}"] = r
     return Catalogue(body["publisher"], body["sequence"], body["expires"], actual, recipes)
+
+
+def _note(exc: BaseException, text: str) -> None:
+    """``add_note`` exists since Python 3.11; before, the note is kept in the same place but not printed."""
+    if hasattr(exc, "add_note"):
+        exc.add_note(text)
+    else:
+        exc.__notes__ = [*getattr(exc, "__notes__", ()), text]
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):

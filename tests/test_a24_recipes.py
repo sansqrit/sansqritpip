@@ -151,6 +151,22 @@ def test_reductions_and_reference_errors():
             Recipe("r", "1", steps, output=output)
 
 
+def test_the_step_is_noted_also_before_python_3_11():
+    from sansqrit.recipes_a24 import _note
+
+    class Old(Exception):
+        """Behaves like an exception of Python 3.10."""
+        def __getattribute__(self, name):
+            if name == "add_note":
+                raise AttributeError(name)
+            return super().__getattribute__(name)
+
+    exc = Old("x")
+    _note(exc, "first")
+    _note(exc, "second")
+    assert exc.__notes__ == ["first", "second"]
+
+
 def test_a_failing_step_is_named_and_stops_the_run():
     r = Recipe("r", "1", [Step("bad", "optimization.linear_program", {"c": [1.0], "A_ub": [[1.0], [-1.0]], "b_ub": [1.0, -2.0]}), Step("next", "optimization.knapsack", {"values": [1], "weights": [1], "capacity": 1})]).pin()
     with pytest.raises(Exception) as e:
