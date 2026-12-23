@@ -1,3 +1,15 @@
+## 2.0.0a34
+
+- `links_a34`: entangled pairs, purification, memories, repeaters, routes, requests with deadlines, and a comparison with the best that is possible without a repeater.
+- `remote_a34`: circuits split over machines with the fewest pairs, times, and an error-correcting code across two machines.
+- `qkd_a34`: E91, decoy pulses, an untrusted relay, shared secrets, a complete BB84. `mlkem_a34`: ML-KEM (FIPS 203), checked with all test cases of NIST. Both are for study, not for real data.
+- `blind_a34`: computing by measurements, on a server that learns only the graph, with tests of the server; sealed states.
+- `tomography_a34`: states, operations and gate sets from counts, with fewer measurements where possible.
+- `noise_lab_a34`: experiments for T1, T2, reading and gate errors; every input is saved.
+- `calibration_a34`: calibrations of IBM Quantum, Amazon Braket and tables; history, expiry, native gates, repeated runs, and a test of a device model.
+- `resources_a34`: contextual fraction, discord, capacities of a channel.
+- 40 acceptance rows completed; 149 remain partial, 172 not available, 28 outside the package.
+
 ## 2.0.0a33
 
 - `light_a33`: modes of light, exact Gaussian states, photon counting with a cutoff, boson sampling, fusion, limits of a chip.
