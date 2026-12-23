@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a35
+
+Smaller matrices, decision diagrams, forecasts of time and memory, and using results again without wrong ones. Each form is measured against the ordinary way; many are smaller but slower, and the tables say which. 56 roadmap rows closed; 293 rows of the A20 backlog remain open. See [Alpha 35 architecture and examples](docs/V2_A35_ARCHITECTURE.md).
+
 # Sansqrit 2.0.0a34
 
 Networks and noise: repeaters, circuits split over machines, key distribution, hidden and checked computing; learning states and operations from counts; measuring noise with saved inputs; reading, storing and refusing calibrations. ML-KEM as the classical alternative to quantum keys. All of it runs on your computer; no network and no machine was used. 40 roadmap rows closed; 349 rows of the A20 backlog remain open. See [Alpha 34 architecture and examples](docs/V2_A34_ARCHITECTURE.md).
@@ -111,7 +115,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a34** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a35** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 

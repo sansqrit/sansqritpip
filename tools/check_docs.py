@@ -40,7 +40,7 @@ FENCE = re.compile(r"^```([^\n]*)\n(.*?)^```[ \t]*$", re.S | re.M)
 OPTIONAL = {"qiskit": r"No module named 'qiskit'|Qiskit is not installed|install sansqrit\[qiskit\] with QPY support", "qiskit_aer": r"No module named 'qiskit_aer'|Qiskit Aer is not installed",
             "cirq": r"No module named 'cirq'|Cirq is not installed", "braket": r"No module named 'braket'|Braket(?: SDK)? is not installed",
             "pennylane": r"No module named 'pennylane'|PennyLane is not installed", "cupy": r"requires CuPy|No module named 'cupy'",
-            "openpyxl": r"No module named 'openpyxl'|sansqrit\[data\]", "stim": r"No module named 'stim'|Stim is not installed", "pymatching": r"No module named 'pymatching'",
+            "openpyxl": r"No module named 'openpyxl'|sansqrit\[data\]", "pyarrow": r"No module named 'pyarrow'|need pyarrow", "stim": r"No module named 'stim'|Stim is not installed", "pymatching": r"No module named 'pymatching'",
             **{name: rf"sansqrit\[{name}\]" for name in ("qir", "pytket", "pyzx", "qcec", "qsharp", "openpulse", "mlir")}}
 SHELL_WORDS = {"cd", "git", "source", "rm"}
 DIAGRAMS = ("flowchart", "graph", "sequenceDiagram", "stateDiagram", "classDiagram")

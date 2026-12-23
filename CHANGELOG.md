@@ -1,3 +1,15 @@
+## 2.0.0a35
+
+- `lowrank_a35`: hierarchical and nested blocks, operators in two parts, Tucker form, sums of products, trees, and trains built from samples.
+- `exactforms_a35`: exact roots of unity and dyadic numbers, one matrix for all angles, dictionaries of values and blocks, grammars.
+- `layouts_a35`: bitmaps in the Roaring format, perfect hashing, versions, Z curve, bits, families of sets, blocks and symmetry, mixed precision.
+- `formstudy_a35`: bytes, time and error of all these forms against the ordinary way.
+- `diagrams_a35`: decision diagrams with numbers, Pauli words or no labels, a changing qubit order, tensors as diagrams.
+- `forecast_a35`: forecasts of time, memory and error, checked on new circuits, and a learned choice of the engine.
+- `reuse_a35`: equal expressions, dependencies, precision of kept results, files for several programs, and when keeping pays.
+- `fused_a35`: circuits as prepared blocks and as steps between basis states. `adaptive_a35`: states whose form changes during a run. `parquet_a35`: experiments and sparse matrices in Parquet.
+- 56 acceptance rows completed; 125 remain partial, 140 not available, 28 outside the package.
+
 ## 2.0.0a34
 
 - `links_a34`: entangled pairs, purification, memories, repeaters, routes, requests with deadlines, and a comparison with the best that is possible without a repeater.
