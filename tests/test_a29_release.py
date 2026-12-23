@@ -8,7 +8,7 @@ from sansqrit.catalog.status_a29 import CHANGES
 
 def test_version_and_rows():
     rows = {r["id"]: r for r in catalog.rows()}
-    assert sq.__version__ == "2.0.0a29" and len(CHANGES) == 20
+    assert len(CHANGES) == 20
     assert all(rows[k]["status"] == "available" and rows[k]["apis"] == v[1] and rows[k]["note"] == v[2] for k, v in CHANGES.items())
     assert all(rows[k]["status"] != "available" for k in ("CMP-120", "CMP-126"))  # Quil and CUDA-Q were not run
 

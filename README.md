@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a30
+
+A compiler you can look into: every instruction of the result leads back to its line in your program, a page explains what changed, and a circuit editor in the browser writes the same program. 90 proven rewrite rules, shorter circuits for chemistry, and a table that shows which compilers keep the meaning of a circuit. 14 roadmap rows closed; 474 rows of the A20 backlog remain open. See [Alpha 30 architecture and examples](docs/V2_A30_ARCHITECTURE.md) and the [board of compilers](docs/COMPILER_BOARD.md). Engineering alpha, not production certified.
+
 # Sansqrit 2.0.0a29
 
 Circuits go to QIR, MLIR, Q#, pytket, PyZX and Braket's OpenQASM and are checked by the tools that own these forms. States and matrices can be stored as tensor trains, tableaus or decision diagrams that reorder themselves, and `compare_forms` measures whether that pays for your matrix. 20 roadmap rows closed; 488 rows of the A20 backlog remain open. See [Alpha 29 architecture and examples](docs/V2_A29_ARCHITECTURE.md) and the [measurements](docs/STRUCTURE_RESULTS.md). Engineering alpha, not production certified.
@@ -91,7 +95,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a29** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a30** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 

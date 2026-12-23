@@ -50,7 +50,7 @@ jobs:
           python-version: "3.12"
       - run: pip install ".[${{ matrix.name }}]" pytest hypothesis packaging ${{ matrix.packages }}
       - name: Compare with ${{ matrix.name }}
-        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a21_sdk.py tests/test_a21_coverage.py tests/test_a22_compiler.py tests/test_a22_gate_conventions.py tests/test_a22_qec.py tests/test_a23_controlflow.py tests/test_a23_formats.py tests/test_a23_braket.py tests/test_a24_stack.py tests/test_a24_device.py tests/test_a28_frameworks.py tests/test_a29_pulse.py tests/test_a29_structures.py
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a21_sdk.py tests/test_a21_coverage.py tests/test_a22_compiler.py tests/test_a22_gate_conventions.py tests/test_a22_qec.py tests/test_a23_controlflow.py tests/test_a23_formats.py tests/test_a23_braket.py tests/test_a24_stack.py tests/test_a24_device.py tests/test_a28_frameworks.py tests/test_a29_pulse.py tests/test_a29_structures.py tests/test_a30_board.py tests/test_a30_service.py
   learning:
     runs-on: ubuntu-latest
     steps:
@@ -80,7 +80,10 @@ jobs:
           python-version: "3.12"
       - run: pip install ".[${{ matrix.extras }}]" pytest
       - name: Compare with the tools that own these forms
-        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a29_exchange.py tests/test_a29_pulse.py
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a29_exchange.py tests/test_a29_pulse.py tests/test_a30_board.py
+      - name: Every compiler on every circuit
+        if: contains(matrix.extras, 'pyzx')
+        run: python tools/compiler_board.py --check
   docs:
     runs-on: ubuntu-latest
     steps:
@@ -134,8 +137,9 @@ jobs:
           rm -rf build src/*.egg-info
           git ls-files > /tmp/files.txt
           python tools/release_inventory.py --scan /tmp/files.txt
-      - run: pip install build twine
-      - run: python -m build
+      - run: pip install twine -r release/build-requirements.txt
+      - name: Build twice and compare every file with the recorded hashes
+        run: python tools/reproducible_build.py verify --out dist ${{ !startsWith(github.ref, 'refs/heads/release/') && '--allow-changed-source' || '' }}
       - run: twine check dist/*
       - name: Install the wheel and run the quickstart
         run: |

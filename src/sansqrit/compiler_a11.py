@@ -16,12 +16,13 @@ def _fail(node, message, code="SQ-250"):
     raise ValidationError(message,code=code,details={"line":getattr(node,"lineno",1),"column":getattr(node,"col_offset",0)+1},
                           remediation="Use the documented static circuit subset, or a trusted Python builder.")
 
-def parse_sq(source, *, max_bytes=2<<20, max_operations=10000, max_qubits=500):
+def parse_sq(source, *, max_bytes=2<<20, max_operations=10000, max_qubits=500, lines=None):
     """Read one native circuit builder without running host code.
 
     Supported: let/const circuit = CircuitIR(n,m), named Parameter declarations,
     literal append, gate methods and numeric/symbolic parameters. Canonical
     exported expressions also preserve UID and bounds using literal dictionaries.
+    ``lines`` receives the source line of every instruction.
     """
     if not isinstance(source,str): raise ValidationError("expected source text")
     if len(source.encode())>max_bytes: raise ResourceLimitExceeded("native source byte limit")
@@ -30,7 +31,7 @@ def parse_sq(source, *, max_bytes=2<<20, max_operations=10000, max_qubits=500):
     except (SyntaxError,ValueError,RecursionError) as exc:
         raise ValidationError("invalid native circuit syntax",code="SQ-251",details={"line":getattr(exc,"lineno",1),"column":getattr(exc,"offset",1)}) from None
     if sum(1 for _ in ast.walk(tree))>max(1000,max_operations*40): raise ResourceLimitExceeded("native AST budget")
-    circuit=None; var=None; symbols={}; decoded={}
+    circuit=None; var=None; symbols={}; decoded={}; where=[]
     def literal(n):
         try: return ast.literal_eval(n)
         except (ValueError,TypeError,RecursionError,SyntaxError): _fail(n,"expected literal value")
@@ -118,6 +119,8 @@ def parse_sq(source, *, max_bytes=2<<20, max_operations=10000, max_qubits=500):
         except SansqritError as exc:
             exc.details.setdefault("line",node.lineno);exc.details.setdefault("column",node.col_offset+1);raise
         except (TypeError,ValueError,IndexError,OverflowError) as exc: _fail(node,"invalid circuit instruction: "+str(exc))
+        where+=[node.lineno]*(len(circuit)-len(where))
+    if lines is not None:lines[:]=where
     if circuit is None: _fail(tree,"missing CircuitIR declaration")
     return circuit
 

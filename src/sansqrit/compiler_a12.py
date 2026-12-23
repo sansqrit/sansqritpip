@@ -6,13 +6,14 @@ from .quantum.circuit_ir import CircuitIR, INSTRUCTION_SET, canonical_name
 from .compiler_a11 import parse_sq, _fail
 from .quantum.parameters import Parameter, parse_expression
 
-def parse_legacy_sq(source, *, max_qubits=500, max_operations=10000, max_steps=100000):
+def parse_legacy_sq(source, *, max_qubits=500, max_operations=10000, max_steps=100000, lines=None):
     """Compile a static simulate block; deliberately reject host/runtime side effects.
     Legacy gates take wires first. Static integer loops and if/else are unrolled.
     A measured classical register may condition gates using c[i] == 0/1.
+    ``lines`` receives the source line of every instruction.
     """
     if not isinstance(source,str) or len(source.encode())>2<<20: raise ResourceLimitExceeded("source byte budget")
-    from .dsl import translate
+    from .dsl import translate, source_lines
     import io,tokenize
     try:
         depth=0
@@ -23,8 +24,11 @@ def parse_legacy_sq(source, *, max_qubits=500, max_operations=10000, max_steps=1
                 if depth<0:raise ValidationError("unmatched closing brace")
         if depth:raise ValidationError("unclosed native block")
     except (tokenize.TokenError,IndentationError) as e:raise ValidationError("invalid native token sequence") from e
-    try: tree=ast.parse(translate(source))
-    except (SyntaxError,ValueError,RecursionError) as e: raise ValidationError("invalid legacy circuit syntax") from e
+    line_map=[]
+    try: tree=source_lines(ast.parse(translate(source,line_map=line_map)),line_map)
+    except (SyntaxError,ValueError,RecursionError) as e:
+        at=getattr(e,"lineno",None)
+        raise ValidationError("invalid legacy circuit syntax",details={"line":line_map[min(at,len(line_map))-1]} if at and line_map else {}) from e
     if sum(1 for _ in ast.walk(tree))>max_steps: raise ResourceLimitExceeded("AST budget")
     if len(tree.body)!=1 or not isinstance(tree.body[0],ast.With):_fail(tree,"expected one simulate block")
     block=tree.body[0]
@@ -42,7 +46,7 @@ def parse_legacy_sq(source, *, max_qubits=500, max_operations=10000, max_steps=1
         if kw.arg!="engine" or "engine" in hints or not isinstance(lit(kw.value),str):_fail(kw,"unsupported runtime option")
         hints["engine"]=lit(kw.value)
     c=CircuitIR(n,0,metadata={"native_execution_hints":hints})
-    env={}; symbols={}; regs={}; steps=0
+    env={}; symbols={}; regs={}; steps=0; where=[]
     arithmetic={ast.Add:operator.add,ast.Sub:operator.sub,ast.Mult:operator.mul,ast.FloorDiv:operator.floordiv,ast.Mod:operator.mod}
     comparisons={ast.Eq:operator.eq,ast.NotEq:operator.ne,ast.Lt:operator.lt,ast.LtE:operator.le,ast.Gt:operator.gt,ast.GtE:operator.ge}
     def integer(x):
@@ -111,7 +115,9 @@ def parse_legacy_sq(source, *, max_qubits=500, max_operations=10000, max_steps=1
                 else:_fail(s,"unsupported predicate")
                 continue
             if not isinstance(s,ast.Expr) or not isinstance(s.value,ast.Call) or not isinstance(s.value.func,ast.Name) or s.value.keywords:_fail(s,"only bounded static control and gate statements are supported")
-            v=s.value;g=canonical_name(v.func.id)
+            v=s.value
+            try:g=canonical_name(v.func.id)
+            except ValidationError as e:e.details.setdefault("line",s.lineno);raise
             if len(c)>=max_operations:raise ResourceLimitExceeded("operation budget")
             if g in ("measure","reset","barrier"):
                 if condition is not None:_fail(s,"dynamic branches may contain gates only")
@@ -119,12 +125,16 @@ def parse_legacy_sq(source, *, max_qubits=500, max_operations=10000, max_steps=1
                 elif g=="reset" and len(v.args)==1:c.reset(wire(v.args[0],"q"))
                 elif g=="barrier":c.barrier(*(wire(x,"q") for x in v.args))
                 else:_fail(s,"directive arity")
+                where.append(s.lineno)
                 continue
             if g not in INSTRUCTION_SET:_fail(s,"unsupported gate")
             nq,np=INSTRUCTION_SET[g];nq=len(v.args)-np if nq is None else nq
             if len(v.args)!=nq+np:_fail(s,"gate arity")
-            c.append(g,[wire(x,"q") for x in v.args[:nq]],[angle(x) for x in v.args[nq:]],condition=condition)
+            try:c.append(g,[wire(x,"q") for x in v.args[:nq]],[angle(x) for x in v.args[nq:]],condition=condition)
+            except ValidationError as e:e.details.setdefault("line",s.lineno);raise
+            where.append(s.lineno)
     walk(block.body)
+    if lines is not None:lines[:]=where
     return c
 
 def parse_native(source,**kwargs):

@@ -1,0 +1,5 @@
+# The tools that build a release. tools/reproducible_build.py refuses other versions.
+build==1.6.1
+setuptools==84.2.1
+wheel==0.48.0
+packaging==26.4

@@ -1,3 +1,17 @@
+## 2.0.0a30
+
+- `compile_source` keeps the line of the `.sq` program for every output instruction; `explain_page` shows it on one page that contains the compiled artifact.
+- `python -m sansqrit.service_a30` starts the compiler as a local service with a circuit editor, jobs that can be cancelled, and versions that never change.
+- `rewrite` applies 90 proven rules through gates that commute; `normal_form` and `form_key` recognise circuits that differ only in the order of such gates.
+- Passes share analyses, and `PassChooser` learns which passes suit a circuit and a device.
+- `pauli_circuit` and `ansatz_compile` need 23 instead of 64 two-qubit gates for a UCCSD ansatz of 4 modes. `pack_support` and `line_order` make sparse and tensor-train simulations smaller.
+- `MetricLog` streams numbered measurements from jobs and survives restarts.
+- `docs/COMPILER_BOARD.md` shows which compilers are right on which circuits; `tools/reproducible_build.py` builds the same files again.
+- Fixed: errors in `.sq` programs named the line of the translated program instead of yours.
+- Fixed: `from_qiskit` lost the order of the qubits that Qiskit's transpiler leaves; it is now in the metadata.
+- Fixed: `zx_simplify` stopped with an error when a check ran out of time. It now leaves that part unchanged and says so.
+- 14 acceptance rows completed; 168 remain partial, 278 not available, 28 outside the package.
+
 ## 2.0.0a29
 
 - QIR in the base and adaptive profiles: write, check, read, verify with LLVM and run on Microsoft's simulator.

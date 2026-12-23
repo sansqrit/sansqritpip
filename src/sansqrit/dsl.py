@@ -141,9 +141,10 @@ def _pieces(line: str) -> list[str]:
     return out
 
 
-def translate(source: str, *, filename: str = "<sansqrit>") -> str:
-    """Translate Sansqrit DSL source to Python source."""
+def translate(source: str, *, filename: str = "<sansqrit>", line_map: list[int] | None = None) -> str:
+    """Translate Sansqrit DSL source to Python source. ``line_map`` receives the source line of every line of the result."""
     py_lines: list[str] = [f"# Translated from {filename}"]
+    origin = [1]
     indent = 0
 
     lines = ((raw_no, piece) for raw_no, raw in enumerate(source.splitlines(), start=1) for piece in _pieces(_strip_comment(raw).strip()))
@@ -153,6 +154,7 @@ def translate(source: str, *, filename: str = "<sansqrit>") -> str:
         while line.startswith("}"):
             if py_lines[-1].endswith(":") and py_lines[-1].startswith("    " * max(0, indent - 1)) and indent:
                 py_lines.append("    " * indent + "pass")  # an empty block
+                origin.append(raw_no)
             indent = max(0, indent - 1)
             line = line[1:].strip()
         if not line:
@@ -219,17 +221,40 @@ def translate(source: str, *, filename: str = "<sansqrit>") -> str:
             # A previous leading '}' already dedented us for else/elif.
             pass
         py_lines.append("    " * indent + line)
+        origin.append(raw_no)
         if line.endswith(":"):
             indent += 1
+    if line_map is not None:
+        line_map[:] = origin
     return "\n".join(py_lines) + "\n"
+
+
+def source_lines(tree, line_map: list[int]):
+    """Give every node of a translated program the line it has in the ``.sq`` text, so that messages point there."""
+    import ast
+    at = lambda n: line_map[min(n, len(line_map)) - 1]
+    for node in ast.walk(tree):
+        if getattr(node, "lineno", None):
+            node.lineno = at(node.lineno)
+            if getattr(node, "end_lineno", None):
+                node.end_lineno = at(node.end_lineno)
+    return tree
 
 
 def run_code(source: str, *, filename: str = "<sansqrit>", env: dict[str, Any] | None = None) -> dict[str, Any]:
     env = make_globals() if env is None else env
-    py = translate(source, filename=filename)
+    import ast
+    lines: list[int] = []
+    py = translate(source, filename=filename, line_map=lines)
     guard_translated(py, filename)
     env["__translated_python__"] = py
-    exec(compile(py, filename, "exec"), env, env)
+    try:
+        tree = ast.parse(py, filename=filename)
+    except SyntaxError as exc:
+        if exc.lineno:
+            exc.lineno = exc.end_lineno = lines[min(exc.lineno, len(lines)) - 1]
+        raise
+    exec(compile(source_lines(tree, lines), filename, "exec"), env, env)
     return env
 
 

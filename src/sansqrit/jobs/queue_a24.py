@@ -47,7 +47,7 @@ _ENDED = {"done", "dead", "cancelled"}
 
 class JobQueue:
     def __init__(self, path: str | os.PathLike | None = None, *, lease_seconds: float = 15.0, imports: tuple[str, ...] = ()) -> None:
-        """``imports`` names modules that every attempt imports first, to register functions that are not built in."""
+        """``imports`` names modules that every attempt imports first, to register functions that are not built in. ``module:function`` also calls the function."""
         if str(path) == ":memory:" or not 0.5 <= lease_seconds <= 3600:
             raise ValidationError("the queue needs a database file and a lease between 0.5 and 3600 seconds")
         self.state = StateStore(path)
@@ -250,7 +250,10 @@ def _attempt() -> None:
     outcome: dict[str, Any] = {"job_id": None, "error": None, "retry": False}
     try:
         for name in order["imports"]:
-            importlib.import_module(name)
+            module, _, function = name.partition(":")
+            loaded = importlib.import_module(module)
+            if function:
+                getattr(loaded, function)()
         state = StateStore(order["path"])
         manager = JobManager(state, ArtifactStore(order["artifacts"], state=state))
         result = manager.run(request_from_dict(order["request"]), idempotency_key=order["key"])

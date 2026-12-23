@@ -144,6 +144,9 @@ def from_qiskit(qc):
     Standard gates keep their names, other unitary gates (up to 8 wires) become explicit matrices, and
     single-bit ``if`` blocks without ``else`` become conditions. Free parameters must be plain
     ``Parameter`` objects. Other control flow, delays and non-unitary instructions are refused.
+
+    ``qiskit.transpile`` may leave the qubits in another order at the end. The result then has
+    ``metadata["qiskit_final_index_layout"]``: entry k is the qubit that holds what qubit k held in the circuit given to it.
     """
     _need("qiskit", "qiskit", "Qiskit")
     from qiskit.circuit import Clbit, ControlFlowOp, ParameterExpression
@@ -172,9 +175,9 @@ def from_qiskit(qc):
             if op.name == "if_else":
                 cond = op.condition
                 if condition is not None or not isinstance(cond, tuple) or not isinstance(cond[0], Clbit) \
-                        or len(op.blocks) != 1 or op.blocks[0].global_phase:
+                        or len(op.blocks) != 1:
                     raise FeatureNotAvailableError("only single-bit if blocks without else can be imported")
-                body = op.blocks[0]
+                body = op.blocks[0]  # its global phase cannot be observed: the bit is classical, so nothing interferes with the other branch
                 if any(x.clbits for x in body.data):
                     raise FeatureNotAvailableError("classical writes inside an if block cannot be imported")
                 load(body, dict(zip(body.qubits, q)), {}, (cmap[cond[0]], int(cond[1])))
@@ -195,6 +198,11 @@ def from_qiskit(qc):
                     raise FeatureNotAvailableError(f"Qiskit instruction {op.name!r} is not a bound unitary gate") from exc
                 out.append("unitary", q[::-1], matrix=m, label=op.name, condition=condition)
     load(qc, {b: i for i, b in enumerate(qc.qubits)}, {b: i for i, b in enumerate(qc.clbits)}, None)
+    layout = getattr(qc, "layout", None)
+    if layout is not None:
+        final = list(layout.final_index_layout())
+        if final != list(range(len(final))):
+            out.metadata["qiskit_final_index_layout"] = final
     return out
 
 
