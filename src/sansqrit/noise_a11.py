@@ -52,6 +52,8 @@ def exact_noisy(c,model,*,max_qubits=6,max_branches=64,max_work=4_000_000,initia
     n=c.n_qubits
     if n>min(max_qubits,6) or c.n_clbits>24 or len(c)>10000 or max_branches<1 or max_work<1:raise ResourceLimitExceeded("density instrument budget")
     if any(q>=n for q in model.readout):raise ValidationError("readout calibration wire not present")
+    from .planner_a31 import enter
+    enter("noise",n,bytes_needed=16<<2*n)
     d=1<<n;ix=np.arange(d);rho=np.zeros((d,d),complex);rho[0,0]=1
     if initial is not None:
         rho=density(initial)

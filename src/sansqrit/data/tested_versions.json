@@ -1,0 +1,199 @@
+{
+ "schema": "sansqrit.tested-versions/1",
+ "note": "CI installs exactly these versions and runs the tests of the group.",
+ "groups": {
+  "base": {
+   "oldest": {
+    "python": "3.10",
+    "packages": [
+     "numpy==1.26.4",
+     "scipy==1.11.4"
+    ]
+   },
+   "newest": {
+    "python": "3.13",
+    "packages": [
+     "numpy==2.5.5",
+     "scipy==1.18.1"
+    ]
+   },
+   "tests": [
+    "tests"
+   ]
+  },
+  "data": {
+   "oldest": {
+    "python": "3.10",
+    "packages": [
+     "numpy==1.26.4",
+     "scipy==1.11.4",
+     "ortools==9.10.4067",
+     "openpyxl==3.1.0",
+     "pyarrow==14.0.0",
+     "pandas==2.0.0"
+    ]
+   },
+   "newest": {
+    "python": "3.13",
+    "packages": [
+     "numpy==2.5.5",
+     "scipy==1.18.1",
+     "ortools==9.15.6755",
+     "openpyxl==3.1.5",
+     "pyarrow==27.0.0",
+     "pandas==3.1.2"
+    ]
+   },
+   "tests": [
+    "tests/test_a23_instances.py",
+    "tests/test_a24_recipes.py",
+    "tests/test_a24_sat.py",
+    "tests/test_a25_industry.py",
+    "tests/test_a27_store.py",
+    "tests/test_a31_matrix.py",
+    "tests/test_v2_decision.py",
+    "tests/acceptance/test_acc_data_problem.py",
+    "tests/acceptance/test_acc_decision.py"
+   ]
+  },
+  "qiskit": {
+   "oldest": {
+    "python": "3.10",
+    "packages": [
+     "numpy==1.26.4",
+     "scipy==1.11.4",
+     "qiskit==1.1.0",
+     "qiskit-aer==0.15.1",
+     "qiskit-qasm3-import==0.5.0"
+    ]
+   },
+   "newest": {
+    "python": "3.13",
+    "packages": [
+     "numpy==2.5.5",
+     "scipy==1.18.1",
+     "qiskit==2.6.3",
+     "qiskit-aer==0.18.4",
+     "qiskit-qasm3-import==0.6.0"
+    ]
+   },
+   "tests": [
+    "tests/test_a21_sdk.py",
+    "tests/test_a21_coverage.py",
+    "tests/test_a22_compiler.py",
+    "tests/test_a23_controlflow.py",
+    "tests/test_a24_device.py",
+    "tests/test_a24_stack.py",
+    "tests/test_a28_frameworks.py"
+   ]
+  },
+  "cirq": {
+   "oldest": {
+    "python": "3.10",
+    "packages": [
+     "numpy==1.26.4",
+     "scipy==1.11.4",
+     "cirq-core==1.4.0",
+     "ply==3.11",
+     "stim==1.13.0",
+     "pymatching==2.1.0"
+    ]
+   },
+   "newest": {
+    "python": "3.13",
+    "packages": [
+     "numpy==2.5.5",
+     "scipy==1.18.1",
+     "cirq-core==1.8.0",
+     "ply==3.11",
+     "stim==1.16.0",
+     "pymatching==2.4.0"
+    ]
+   },
+   "tests": [
+    "tests/test_a21_sdk.py",
+    "tests/test_a21_coverage.py",
+    "tests/test_a22_compiler.py",
+    "tests/test_a22_qec.py",
+    "tests/test_a29_structures.py"
+   ]
+  },
+  "pennylane": {
+   "oldest": {
+    "python": "3.10",
+    "packages": [
+     "numpy==1.26.4",
+     "scipy==1.11.4",
+     "pennylane==0.40.0",
+     "amazon-braket-sdk==1.80.0"
+    ]
+   },
+   "newest": {
+    "python": "3.13",
+    "packages": [
+     "numpy==2.5.5",
+     "scipy==1.18.1",
+     "pennylane==0.45.1",
+     "amazon-braket-sdk==1.128.2"
+    ]
+   },
+   "tests": [
+    "tests/test_a21_sdk.py",
+    "tests/test_a23_braket.py",
+    "tests/test_a23_formats.py",
+    "tests/test_a28_frameworks.py",
+    "tests/test_a31_circuits.py"
+   ]
+  },
+  "learning": {
+   "oldest": {
+    "python": "3.10",
+    "packages": [
+     "numpy==1.26.4",
+     "scipy==1.11.4",
+     "jax==0.4.35",
+     "scikit-learn==1.6.0"
+    ]
+   },
+   "newest": {
+    "python": "3.13",
+    "packages": [
+     "numpy==2.5.5",
+     "scipy==1.18.1",
+     "jax==0.12.2",
+     "scikit-learn==1.10.0"
+    ]
+   },
+   "tests": [
+    "tests/test_a28_frameworks.py",
+    "tests/test_a31_learning.py"
+   ]
+  },
+  "compilers": {
+   "oldest": {
+    "python": "3.10",
+    "packages": [
+     "numpy==1.26.4",
+     "scipy==1.13.1",
+     "pyqir==0.12.0",
+     "pytket==2.0.0",
+     "pyzx==0.9.0"
+    ]
+   },
+   "newest": {
+    "python": "3.13",
+    "packages": [
+     "numpy==2.5.5",
+     "scipy==1.18.1",
+     "pyqir==0.12.9",
+     "pytket==2.18.6",
+     "pyzx==0.10.9"
+    ]
+   },
+   "tests": [
+    "tests/test_a29_exchange.py",
+    "tests/test_a30_board.py"
+   ]
+  }
+ }
+}

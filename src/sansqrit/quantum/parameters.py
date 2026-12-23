@@ -69,6 +69,14 @@ class ParameterExpression:
     def is_bound(self) -> bool:
         return not self.parameters
 
+    # NumPy calls these methods for arrays that hold expressions, so np.sin(w) works for them
+    def sin(self) -> "ParameterExpression": return sin(self)
+    def cos(self) -> "ParameterExpression": return cos(self)
+    def tan(self) -> "ParameterExpression": return tan(self)
+    def exp(self) -> "ParameterExpression": return exp(self)
+    def log(self) -> "ParameterExpression": return log(self)
+    def sqrt(self) -> "ParameterExpression": return sqrt(self)
+
 
 class Parameter(ParameterExpression):
     """A named symbol. Two Parameters with the same name are distinct unless they share ``uid``."""
@@ -281,6 +289,14 @@ def sin(x: Any) -> ParameterExpression | float:
 
 def cos(x: Any) -> ParameterExpression | float:
     return _Fn("cos", x) if isinstance(x, ParameterExpression) else math.cos(x)
+
+
+def tan(x: Any) -> ParameterExpression | float:
+    return _Fn("tan", x) if isinstance(x, ParameterExpression) else math.tan(x)
+
+
+def log(x: Any) -> ParameterExpression | float:
+    return _Fn("log", x) if isinstance(x, ParameterExpression) else math.log(x)
 
 
 def exp(x: Any) -> ParameterExpression | float:

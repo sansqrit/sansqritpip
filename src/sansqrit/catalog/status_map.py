@@ -474,3 +474,6 @@ GAPS.update({k: v for k, v in _A29_CHANGES.items() if k in GAPS})
 from .status_a30 import CHANGES as _A30_CHANGES
 STATUS.update({k: v for k, v in _A30_CHANGES.items() if k not in GAPS})
 GAPS.update({k: v for k, v in _A30_CHANGES.items() if k in GAPS})
+from .status_a31 import CHANGES as _A31_CHANGES
+STATUS.update({k: v for k, v in _A31_CHANGES.items() if k not in GAPS})
+GAPS.update({k: v for k, v in _A31_CHANGES.items() if k in GAPS})

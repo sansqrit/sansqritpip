@@ -117,7 +117,9 @@ class Emulator:
             n=c.n_qubits
             if kind=="dense":
                 if n>self._dense_limit():raise ResourceLimitExceeded("dense memory preflight refused")
-                state=np.zeros(1<<n,dtype=complex);state[0]=1
+            from .planner_a31 import enter
+            enter("dense" if kind=="dense" else "basis",n)
+            if kind=="dense":state=np.zeros(1<<n,dtype=complex);state[0]=1
             else:state={0:1+0j}
             for ins in c:
                 if not ins.is_gate:continue

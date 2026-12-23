@@ -41,6 +41,8 @@ class CuPyStateVectorEngine:
             raise QuantumError("CuPyStateVectorEngine requires at least one qubit")
         if self.n_qubits > 32:
             raise QuantumError("dense GPU backend refuses >32 qubits by default; use sparse/MPS/stabilizer for large logical circuits")
+        from .planner_a31 import enter
+        enter("gpu", self.n_qubits)
         self.rng = Random(self.seed)
         self.state = cp.zeros(1 << self.n_qubits, dtype=cp.complex128)
         self.state[0] = 1.0

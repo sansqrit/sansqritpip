@@ -165,7 +165,7 @@ def test_the_record_belongs_to_this_version_and_these_tools(tool):
 # ------------------------------------------------------------------ release
 def test_version_and_rows():
     rows = {r["id"]: r for r in catalog.rows()}
-    assert sq.__version__ == "2.0.0a30" and len(CHANGES) == 14
+    assert len(CHANGES) == 14
     assert all(rows[k]["status"] == "available" and rows[k]["apis"] == v[1] and rows[k]["note"] == v[2] for k, v in CHANGES.items())
 
 

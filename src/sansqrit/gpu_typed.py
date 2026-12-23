@@ -22,6 +22,8 @@ def sample(circuit,shots,*,seed=None,max_bytes=512<<20,engine=None):
     if n>30 or 96*(1<<n)>min(max_bytes,free//2):raise ResourceLimitExceeded("GPU modeled memory budget")
     from .matrix_engine import DEFAULT_MATRIX_ENGINE
     eng=engine or DEFAULT_MATRIX_ENGINE
+    from .planner_a31 import enter
+    enter("gpu",n)
     v=cp.zeros(1<<n,dtype=cp.complex128);v[0]=1
     for i in circuit:
         if not i.is_gate:continue

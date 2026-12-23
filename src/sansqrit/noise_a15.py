@@ -32,6 +32,8 @@ def timed_density(c,durations,relaxation,*,model=None,initial=None,max_work=20_0
     for v in relaxation.values():idle_kraus(0,*v)
     model=model or NoiseModel(calibration_id="explicit-idle")
     if not isinstance(model,NoiseModel):raise ValidationError("expected NoiseModel")
+    from .planner_a31 import enter
+    enter("noise",n,bytes_needed=16<<2*n)
     work=0;d=1<<n
     r=np.zeros((d,d),complex);r[0,0]=1
     if initial is not None:

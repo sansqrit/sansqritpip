@@ -24,6 +24,8 @@ class GaussianState:
     def __init__(self, n: int):
         if not 1 <= n <= 1000:
             raise ResourceLimitExceeded("Gaussian simulation is limited to 1000 qubits")
+        from .planner_a31 import enter
+        enter("fermions", n)
         self.n = n
         self.m = np.zeros((2 * n, 2 * n))
         even = np.arange(0, 2 * n, 2)

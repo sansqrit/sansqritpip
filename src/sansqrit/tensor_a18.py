@@ -28,6 +28,8 @@ class TensorSession:
         if max_elements>1<<24 or max_live_elements>1<<26 or max_tensors>20000 or max_prefixes>100000:raise ResourceLimitExceeded("tensor budget upper bounds")
         n=c.n_qubits
         if 3*n+2*len(c)>max_tensors or n>500 or len(c)>5000:raise ResourceLimitExceeded("double network tensor cap")
+        from .planner_a31 import enter
+        enter("tensors",n)
         # Preflight local gate tensor storage before allocating gate matrices.
         input_live=8*n
         for i in c:

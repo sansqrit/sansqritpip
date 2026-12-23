@@ -120,6 +120,8 @@ def execute(c,basis=0,*,contraction_plan=None,store=None,backend='cpu',max_eleme
         if cache:raise ValidationError("CPU expression cache unavailable on GPU")
     elif backend=='cpu':xp=np
     else:raise ValidationError("unknown tensor backend")
+    from .planner_a31 import enter
+    enter("tensors",c.n_qubits)
     net=_network(c,basis,max_elements,DEFAULT_MATRIX_ENGINE)
     nodes={i:(ls,xp.asarray(v)) for i,(ls,v) in enumerate(net)}
     if len(nodes)!=p.input_count:raise ValidationError("plan input count mismatch")

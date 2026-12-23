@@ -50,7 +50,7 @@ jobs:
           python-version: "3.12"
       - run: pip install ".[${{ matrix.name }}]" pytest hypothesis packaging ${{ matrix.packages }}
       - name: Compare with ${{ matrix.name }}
-        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a21_sdk.py tests/test_a21_coverage.py tests/test_a22_compiler.py tests/test_a22_gate_conventions.py tests/test_a22_qec.py tests/test_a23_controlflow.py tests/test_a23_formats.py tests/test_a23_braket.py tests/test_a24_stack.py tests/test_a24_device.py tests/test_a28_frameworks.py tests/test_a29_pulse.py tests/test_a29_structures.py tests/test_a30_board.py tests/test_a30_service.py
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a21_sdk.py tests/test_a21_coverage.py tests/test_a22_compiler.py tests/test_a22_gate_conventions.py tests/test_a22_qec.py tests/test_a23_controlflow.py tests/test_a23_formats.py tests/test_a23_braket.py tests/test_a24_stack.py tests/test_a24_device.py tests/test_a28_frameworks.py tests/test_a29_pulse.py tests/test_a29_structures.py tests/test_a30_board.py tests/test_a30_service.py tests/test_a31_circuits.py
   learning:
     runs-on: ubuntu-latest
     steps:
@@ -59,11 +59,56 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install ".[jax,sklearn]" pytest hypothesis packaging pytest-xdist
+      - run: pip install ".[jax,sklearn,mkl,zfp]" pytest hypothesis packaging pytest-xdist
       - name: Compare with PyTorch, JAX and scikit-learn
         env:
           OMP_NUM_THREADS: "1"
-        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -n auto tests/test_a28_frameworks.py tests/test_a28_train.py tests/test_a28_kernels.py tests/test_a28_release.py
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -n auto tests/test_a28_frameworks.py tests/test_a28_train.py tests/test_a28_kernels.py tests/test_a28_release.py tests/test_a31_learning.py tests/test_a31_matrix.py
+  versions:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [base, data, qiskit, cirq, pennylane, learning, compilers]
+        end: [oldest, newest]
+        include:
+          - {end: oldest, python: "3.10"}
+          - {end: newest, python: "3.13"}
+    env:
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install exactly the listed versions
+        run: |
+          pip install . $(python tools/tested_versions.py packages ${{ matrix.group }} ${{ matrix.end }}) pytest hypothesis packaging pytest-xdist
+          python tools/tested_versions.py check ${{ matrix.group }} ${{ matrix.end }}
+          rm -rf build src/*.egg-info
+      - name: Test ${{ matrix.group }} with the ${{ matrix.end }} versions
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -n auto $(python tools/tested_versions.py tests ${{ matrix.group }})
+  core:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [reference, check]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install . pytest hypothesis packaging pytest-xdist
+          rm -rf build src/*.egg-info
+      - name: The whole suite with the old core, and with both cores compared
+        env:
+          SANSQRIT_CORE: ${{ matrix.mode }}
+          OMP_NUM_THREADS: "1"
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -n auto
+      - run: python tools/core_report.py --check
+        if: matrix.mode == 'check'
   compilers:
     runs-on: ubuntu-latest
     strategy:

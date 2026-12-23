@@ -16,6 +16,8 @@ def trajectories(c,model,*,shots=1000,seed=0,max_qubits=12,max_work=50_000_000):
     if not isinstance(model,NoiseModel) or not c.is_bound():raise ValidationError("bound circuit and noise calibration required")
     if type(shots)!=int or not 1<=shots<=100000 or n>max_qubits or n>16 or c.n_clbits>64 or len(c)>10000:raise ResourceLimitExceeded("trajectory budget")
     if any(q>=n for q in model.readout):raise ValidationError("readout wire absent")
+    from .planner_a31 import enter
+    enter("noise",n)
     d=1<<n;ix=np.arange(d);work=0;gates={}
     for j,i in enumerate(c):
         if i.is_gate:

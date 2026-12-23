@@ -170,6 +170,8 @@ class LoweredCircuit:
 
     def run(self, parameters: Any = None, state: Mapping[int, complex] | None = None, *, max_support: int = 1 << 18, _keep: list | None = None) -> tuple[dict[int, complex], dict[str, Any]]:
         """The state after the circuit as {basis number: amplitude}, and what it took. Amplitudes that are exactly 0 are left out."""
+        from .planner_a31 import enter
+        enter("basis", self.width)
         keys, amps = self._start(state)
         per_step, total, peak, moved = [], 0, len(keys), 0
         for s, m in zip(self.steps, self.matrices(parameters)):

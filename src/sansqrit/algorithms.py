@@ -51,6 +51,7 @@ class HHLResult:
 
 
 def qft(engine: QuantumEngine, qubits=None, *, swaps: bool = True) -> QuantumEngine:
+    """Fourier transform in which the first listed qubit is the highest bit. ``qft_circuit`` takes qubit 0 as the lowest."""
     engine.qft(qubits, swaps=swaps)
     return engine
 
@@ -165,7 +166,8 @@ def quantum_phase_estimation(phase: float, n_counting_qubits: int = 4, *, shots:
         repetitions = 1 << q
         for _ in range(repetitions):
             e.CP(q, target, 2 * pi * phase)
-    e.iqft(list(range(n_counting_qubits)), swaps=True)
+    # iqft takes the highest bit first; until 2.0.0a30 the qubits were given the other way round and most phases came out wrong
+    e.iqft(list(reversed(range(n_counting_qubits))), swaps=True)
     counts = e.measure_all(shots)
     bit = max(counts, key=counts.get)[-n_counting_qubits:]
     return QPEResult(int(bit, 2) / (1 << n_counting_qubits), counts)
@@ -263,7 +265,7 @@ def superdense_coding(bit0: int, bit1: int, *, seed: int | None = None) -> tuple
     e.CNOT(0, 1); e.H(0)
     counts = e.measure_all(256)
     winner = max(counts, key=counts.get)
-    return int(winner[0]), int(winner[1])
+    return int(winner[1]), int(winner[0])  # qubit 0 is on the right; until 2.0.0a30 the two bits were exchanged
 
 
 def bb84_qkd(key_length: int = 16, *, eavesdropper: bool = False, seed: int | None = None) -> tuple[list[int], list[int], float]:

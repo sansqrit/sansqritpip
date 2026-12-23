@@ -47,6 +47,8 @@ class MPSEngine:
         _need_numpy()
         if self.n_qubits <= 0:
             raise QuantumError("MPSEngine requires at least one qubit")
+        from .planner_a31 import enter
+        enter("mps", self.n_qubits)
         self.rng = Random(self.seed)
         self.tensors = []
         for _ in range(self.n_qubits):

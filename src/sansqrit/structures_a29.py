@@ -108,6 +108,8 @@ class Train:
         c = _gates(circuit, 10_000)
         _settings(max_bond, tolerance)
         n = c.n_qubits
+        from .planner_a31 import enter
+        enter("train", n)
         cores = [np.array([1, 0], complex).reshape(1, 2, 1) for _ in range(n)]
         cores[0] = cores[0] * np.exp(1j * c.global_phase)
         center, error, peak, start = 0, 0.0, 1, time.perf_counter()
@@ -326,6 +328,34 @@ class Train:
         if not a or not b:
             raise ValidationError("a zero object has no fidelity")
         return min(1.0, abs(self.overlap(other)) ** 2 / (a * b) ** 2)
+
+    def sample(self, shots: int, *, seed: int | None = None) -> dict[str, int]:
+        """Counts of measuring all qubits of a state, qubit 0 on the right. Each shot is drawn independently and costs n small products."""
+        if self.is_matrix or type(shots) is not int or not 1 <= shots <= 10_000_000:
+            raise ValidationError("a state and a positive number of shots are needed")
+        cores = list(self.cores)
+        for k in range(len(cores) - 1, 0, -1):  # everything to the right of a cut becomes orthogonal
+            l, d, r = cores[k].shape
+            q, m = np.linalg.qr(cores[k].reshape(l, d * r).conj().T)
+            cores[k] = q.conj().T.reshape(-1, d, r)
+            cores[k - 1] = np.tensordot(cores[k - 1], m.conj().T, axes=1)
+        rng, counts = np.random.default_rng(seed), {}
+        for start in range(0, shots, 4096):
+            size = min(4096, shots - start)
+            v, bits = np.ones((size, 1), complex), np.empty((size, len(cores)), np.uint8)
+            for k, c in enumerate(cores):
+                w = np.einsum("sa,adb->sdb", v, c)
+                p = (np.abs(w) ** 2).sum(2)
+                total = p.sum(1)
+                if not (total > 0).all() or not np.isfinite(total).all():
+                    raise ValidationError("a state that is zero cannot be measured")
+                bits[:, k] = rng.random(size) * total >= p[:, 0]
+                v = w[np.arange(size), bits[:, k]]
+                v /= np.linalg.norm(v, axis=1, keepdims=True)
+            for row in bits:
+                key = "".join(map(str, row))
+                counts[key] = counts.get(key, 0) + 1
+        return dict(sorted(counts.items()))
 
     def expectation(self, state: "Train") -> complex:
         """<state| self |state> without forming the product."""

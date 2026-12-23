@@ -22,6 +22,8 @@ def trajectories(circuit, channels, *, shots=1000, seed=0, observable=None, max_
     _unitary(circuit); n=circuit.n_qubits
     if type(shots)!=int or not 1<=shots<=100000:raise ValidationError("invalid shot count")
     if n>max_qubits or n>24 or shots*(1<<n)*max(1,len(circuit.instructions))>100_000_000:raise ResourceLimitExceeded("trajectory work budget")
+    from .planner_a31 import enter
+    enter("noise",n)
     prepared={}
     for q,ks in channels.items():
         k=np.asarray(ks,complex)

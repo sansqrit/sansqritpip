@@ -61,6 +61,8 @@ class StabilizerState:
         c = _circuit(circuit)
         if c.n_qubits > max_qubits:
             raise ResourceLimitExceeded(f"the tableau is limited to {max_qubits} qubits")
+        from .planner_a31 import enter
+        enter("stabilizer", c.n_qubits)
         e = StabilizerEngine(c.n_qubits)
         for k, i in enumerate(c):
             if i.name == "barrier":

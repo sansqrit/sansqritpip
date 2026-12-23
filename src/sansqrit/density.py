@@ -58,6 +58,8 @@ class DensityMatrixEngine:
     def __post_init__(self) -> None:
         if self.n_qubits <= 0:
             raise QuantumError("DensityMatrixEngine requires at least one qubit")
+        from .planner_a31 import enter
+        enter("density", self.n_qubits)
         if not self.rho:
             self.rho = {(0, 0): 1+0j}
         self.rng = Random(self.seed)

@@ -34,7 +34,13 @@ def _guard(n_qubits: int, max_qubits: int, what: str = "dense statevector") -> N
 
 
 def apply_matrix(psi: np.ndarray, n: int, u: np.ndarray, qubits: tuple[int, ...]) -> np.ndarray:
-    """Apply a k-qubit matrix (first listed qubit = most significant matrix bit) to a flat state."""
+    """Apply a k-qubit matrix (first listed qubit = most significant matrix bit) to a flat state. The input stays as it is."""
+    from ..core_a31 import step
+    return step(psi, n, u, qubits)
+
+
+def plain_apply(psi: np.ndarray, n: int, u: np.ndarray, qubits: tuple[int, ...]) -> np.ndarray:
+    """The same without looking at the structure of the matrix: the reference for the core."""
     k = len(qubits)
     if k == 1:  # the two common cases avoid tensordot's axis bookkeeping
         t = psi.reshape(-1, 2, 1 << qubits[0])
@@ -65,6 +71,14 @@ def instruction_matrix(ins: Instruction) -> np.ndarray:
     return gate_matrix(ins.name, ins.numeric_params(), len(ins.qubits))
 
 
+def plain_evolution(circuit: CircuitIR, psi: np.ndarray) -> np.ndarray:
+    """Gate after gate without looking at their structure: the reference for every other way of calculating."""
+    for ins in circuit.instructions:
+        if ins.name not in {"barrier", "measure"}:
+            psi = plain_apply(psi, circuit.n_qubits, instruction_matrix(ins), ins.qubits)
+    return psi * np.exp(1j * circuit.global_phase) if circuit.global_phase else psi
+
+
 class StatevectorSimulator:
     """Exact dense simulator. ``max_qubits`` bounds memory (26 qubits = 1 GiB of complex128)."""
 
@@ -77,6 +91,8 @@ class StatevectorSimulator:
 
     def initial_state(self, n: int, initial: Any = None) -> np.ndarray:
         _guard(n, self.max_qubits)
+        from ..planner_a31 import enter
+        enter("dense", n)
         if initial is None:
             psi = np.zeros(1 << n, dtype=complex)
             psi[0] = 1.0
@@ -100,10 +116,8 @@ class StatevectorSimulator:
                 continue
             if ins.name == "reset" or ins.condition is not None:
                 raise ValidationError("statevector() cannot represent reset or conditioned gates; use run(shots=...)")
-            psi = apply_matrix(psi, n, instruction_matrix(ins), ins.qubits)
-        if circuit.global_phase:
-            psi = psi * np.exp(1j * circuit.global_phase)
-        return psi
+        from ..core_a31 import evolve
+        return evolve(circuit, psi, plain_evolution)
 
     def probabilities(self, circuit: CircuitIR) -> np.ndarray:
         return np.abs(self.statevector(circuit)) ** 2

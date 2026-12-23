@@ -251,6 +251,8 @@ def circuit_state(circuit,*,max_nodes=250000,max_work=2000000,compact_threshold=
         raise ValidationError("DD backend requires bound static circuit")
     if not 0<compact_threshold<1:raise ValidationError("invalid compaction threshold")
     engine=engine or DEFAULT_MATRIX_ENGINE
+    from .planner_a31 import enter
+    enter("diagram",circuit.n_qubits)
     mgr=DDManager(max_nodes=max_nodes,max_work=max_work);state=mgr.zero_state(circuit.n_qubits)
     for ins in circuit:
         if not ins.is_gate:continue

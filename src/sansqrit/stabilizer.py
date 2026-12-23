@@ -52,6 +52,8 @@ class StabilizerEngine:
     def __post_init__(self) -> None:
         if self.n_qubits <= 0:
             raise QuantumError("StabilizerEngine requires at least one qubit")
+        from .planner_a31 import enter
+        enter("tableau", self.n_qubits)
         self.rng = Random(self.seed)
         self.x = [0] * (2 * self.n_qubits)
         self.z = [0] * (2 * self.n_qubits)

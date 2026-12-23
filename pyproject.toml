@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sansqrit"
-version = "2.0.0a30"
+version = "2.0.0a31"
 description = "Sansqrit: quantum DSL and simulators plus verified decision functions (routing, rostering, job shop, portfolio, LP/MILP, DC power flow) with classical baselines, evidence passports and optional quantum comparison."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -51,8 +51,8 @@ tensor = ["numpy>=1.26"]
 diagrams = ["matplotlib>=3.7"]
 notebook = ["ipywidgets>=8", "ipykernel>=6", "nbclient>=0.9", "nbformat>=5"]
 gpu = ["cupy-cuda12x>=13"]
-qiskit = ["qiskit>=1", "qiskit-qasm3-import>=0.5"]
-aer = ["qiskit>=1", "qiskit-aer>=0.15"]
+qiskit = ["qiskit>=1.1", "qiskit-qasm3-import>=0.5"]
+aer = ["qiskit>=1.1", "qiskit-aer>=0.15"]
 qsim = ["qsimcirq>=0.21"]
 cirq = ["cirq-core>=1.4", "ply>=3.11"]
 braket = ["amazon-braket-sdk>=1.80"]
@@ -67,9 +67,11 @@ mlir = ["mqt.core>=4"]
 torch = ["torch>=2.4"]
 jax = ["jax>=0.4.35"]
 sklearn = ["scikit-learn>=1.6"]
+mkl = ["mkl>=2024"]
+zfp = ["zfpy>=1.0"]
 ml = ["torch>=2.4", "jax>=0.4.35", "scikit-learn>=1.6"]
-interop = ["qiskit>=1", "cirq-core>=1.4", "ply>=3.11", "amazon-braket-sdk>=1.80", "pennylane>=0.40"]
-all = ["numpy>=1.26", "scipy>=1.11", "ortools>=9.10", "openpyxl>=3.1", "pyarrow>=14", "pandas>=2", "qiskit>=1", "cirq-core>=1.4", "ply>=3.11", "amazon-braket-sdk>=1.80", "pennylane>=0.40", "stim>=1.13", "pymatching>=2.1", "ray>=2", "dask[distributed]>=2024", "mpi4py>=4"]
+interop = ["qiskit>=1.1", "cirq-core>=1.4", "ply>=3.11", "amazon-braket-sdk>=1.80", "pennylane>=0.40"]
+all = ["numpy>=1.26", "scipy>=1.11", "ortools>=9.10", "openpyxl>=3.1", "pyarrow>=14", "pandas>=2", "qiskit>=1.1", "cirq-core>=1.4", "ply>=3.11", "amazon-braket-sdk>=1.80", "pennylane>=0.40", "stim>=1.13", "pymatching>=2.1", "ray>=2", "dask[distributed]>=2024", "mpi4py>=4"]
 
 [project.urls]
 Homepage = "https://github.com/sansqrit/sansqritpip"

@@ -45,6 +45,8 @@ class QuantumEngine:
     def __post_init__(self) -> None:
         if self.n_qubits <= 0:
             raise QuantumError("QuantumEngine requires at least one qubit")
+        from .planner_a31 import enter
+        enter("sparse", self.n_qubits)
         self.state = SparseState(self.n_qubits, eps=self.config.eps)
         self.history: list[GateOp] = []
         self.profile = LookupProfile()

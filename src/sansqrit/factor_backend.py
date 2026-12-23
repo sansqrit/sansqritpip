@@ -14,6 +14,8 @@ class FactorState:
     def __init__(self,n,*,engine=None,max_block_qubits=14,max_bytes=128*1024**2):
         if not isinstance(n,int) or not 1<=n<=500 or not 1<=max_block_qubits<=24 or max_bytes<64*n:
             raise ResourceLimitExceeded("factor-state initialization exceeds budget")
+        from .planner_a31 import enter
+        enter("factor",n)
         self.n=n;self.engine=engine or DEFAULT_MATRIX_ENGINE
         self.limit=max_block_qubits;self.budget=max_bytes
         self.blocks={q:((q,),np.array([1,0],complex)) for q in range(n)}

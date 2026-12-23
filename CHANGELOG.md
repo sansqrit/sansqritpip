@@ -1,3 +1,17 @@
+## 2.0.0a31
+
+- `plan_execution` and `execute_circuit` choose among all engines, forecast the memory, and need permission before they approximate.
+- Structured gate kernels: 2.5 to 14 times faster in the measured circuits with 16 and 20 qubits. They are slower below 12 qubits, where the plain loop stays in use for small gates. `SANSQRIT_CORE=reference` brings the old loop back, `check` compares both on every gate.
+- `qnode` differentiates circuits with measurements, resets and conditions in the middle; `jit_a31` compiles whole training loops with JAX.
+- `compiled_sweep` runs many settings of one circuit; `partition_a31` cuts circuits into groups; `explain_forms` shows step by step why two circuits are equal.
+- `exact_a31` calculates gates and states without rounding; `template_a31` stores formulas as data.
+- Caches and lookup tables are kept only where a measurement shows a gain. `docs/CORE_REPORT.md` also shows where SciPy and MKL are faster.
+- Angles can use `tan` and `log`.
+- CI installs the oldest and the newest supported versions of Qiskit, Cirq, PennyLane and the other optional packages. Qiskit 1.1 is now the oldest supported version.
+- New extras: `sansqrit[mkl]`, `sansqrit[zfp]`.
+- Fixed: `quantum_phase_estimation` and `superdense_coding` from 0.3 returned wrong results.
+- 36 acceptance rows completed; 147 remain partial, 263 not available, 28 outside the package.
+
 ## 2.0.0a30
 
 - `compile_source` keeps the line of the `.sq` program for every output instruction; `explain_page` shows it on one page that contains the compiled artifact.

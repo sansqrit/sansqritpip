@@ -213,6 +213,8 @@ class HierarchicalTensorEngine:
             # The algorithm works for larger blocks, but this warning-as-error keeps
             # package memory realistic and aligned with packaged 10-qubit lookups.
             raise QuantumError("block_size > 10 is disabled by default; use <=10 for packaged lookup blocks")
+        from .planner_a31 import enter
+        enter("hierarchical", self.n_qubits)
         self.rng = Random(self.seed)
         self.blocks: list[TensorShard] = []
         self.vectors: list[Any] = []

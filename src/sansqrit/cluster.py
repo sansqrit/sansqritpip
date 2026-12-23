@@ -274,6 +274,8 @@ class DistributedSparseEngine:
         self.history = list(history or [])
         if not self.workers:
             raise QuantumError("DistributedSparseEngine requires at least one worker")
+        from .planner_a31 import enter
+        enter("cluster", self.n_qubits)
         self._set_global_state({0: 1+0j})
 
     @classmethod

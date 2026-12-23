@@ -51,6 +51,8 @@ def selected_amplitude(circuit, basis=0, *, max_elements=1<<20, max_tensors=2000
     if max_elements<2 or max_tensors<1: raise ValidationError("invalid tensor limits")
     if 2*circuit.n_qubits+len(circuit.instructions)>max_tensors: raise ResourceLimitExceeded("tensor count exceeds limit")
     from .matrix_engine import DEFAULT_MATRIX_ENGINE
+    from .planner_a31 import enter
+    enter("tensors",circuit.n_qubits)
     nodes=dict(enumerate(_network(circuit,basis,max_elements,engine or DEFAULT_MATRIX_ENGINE)))
     edges=defaultdict(set); heap=[]
     def enqueue(a,b):
@@ -103,6 +105,8 @@ def local_expectation(circuit, paulis, *, max_qubits=24):
     if any(p not in 'XYZI' or len(p)!=1 for p in paulis.values()): raise ValidationError("invalid Pauli")
     if not paulis: return 1.0
     reduced,mapping=lightcone(circuit,paulis)
+    from .planner_a31 import enter
+    enter("cone",reduced.n_qubits)
     psi=StatevectorSimulator(max_qubits=max_qubits).statevector(reduced); out=psi
     for q,p in paulis.items():
         from .quantum.matrices import gate_matrix

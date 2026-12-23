@@ -22,6 +22,8 @@ class QuditState:
         self.dimensions=tuple(dimensions)
         if not self.dimensions or any(type(d)!=int or d<2 for d in self.dimensions):raise ValidationError("invalid subsystem dimensions")
         if prod(self.dimensions)>max_elements or len(self.dimensions)>30:raise ResourceLimitExceeded("mixed-radix state budget")
+        from .planner_a31 import enter
+        enter("levels",len(self.dimensions),bytes_needed=16*prod(self.dimensions))
         self.state=np.zeros(prod(self.dimensions),complex);self.state[0]=1
     def apply(self,matrix,subsystems):
         qs=tuple(subsystems)

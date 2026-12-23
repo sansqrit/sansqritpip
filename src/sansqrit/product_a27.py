@@ -131,6 +131,13 @@ class ProductPlan:
             return products
         return np.add.reduceat(products, self._starts, axis=-1)
 
+    def with_left(self, left: Any) -> "FixedSide":
+        """For many right sides with the same left values. Then one sparse matrix-vector product per set of values is enough."""
+        return FixedSide(self, left, self.left_slots, self.right_slots, self.left_entries, self.right_entries)
+
+    def with_right(self, right: Any) -> "FixedSide":
+        return FixedSide(self, right, self.right_slots, self.left_slots, self.right_entries, self.left_entries)
+
     def matrix(self, left: Any, right: Any) -> SparseMatrix:
         return self._m.expand(self._r, self._c, self.values(left, right))
 
@@ -141,6 +148,28 @@ class ProductPlan:
                 end = self._starts[k + 1] if k + 1 < len(self._starts) else self.products
                 return [(int(x), int(y)) for x, y in zip(self.left_slots[self._starts[k]:end], self.right_slots[self._starts[k]:end])]
         return []
+
+
+class FixedSide:
+    """A plan in which the values of one factor are fixed. ``values`` returns the same numbers as ``ProductPlan.values``, up to rounding."""
+
+    def __init__(self, plan: ProductPlan, fixed: Any, fixed_slots: np.ndarray, open_slots: np.ndarray, fixed_entries: int, open_entries: int):
+        import scipy.sparse as sp
+        v = np.asarray(fixed, dtype=complex)
+        if v.shape != (fixed_entries,) or not np.isfinite(v).all():
+            raise ValidationError(f"{fixed_entries} finite values are needed")
+        self.plan, self.entries = plan, open_entries
+        self._m = sp.csr_matrix((v[fixed_slots], open_slots, np.append(plan._starts, plan.products)), shape=(len(plan._starts), open_entries))
+
+    @property
+    def bytes(self) -> int:
+        return self._m.data.nbytes + self._m.indices.nbytes + self._m.indptr.nbytes
+
+    def values(self, other: Any) -> np.ndarray:
+        b = np.asarray(other, dtype=complex)
+        if b.shape[-1:] != (self.entries,) or not np.isfinite(b).all():
+            raise ValidationError(f"{self.entries} finite values are needed")
+        return self._m @ b if b.ndim == 1 else (self._m @ b.reshape(-1, self.entries).T).T.reshape(*b.shape[:-1], -1)
 
 
 def _run(route: str, m: _Compact) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
