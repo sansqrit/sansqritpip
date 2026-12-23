@@ -680,6 +680,9 @@ def service(ibm, tmp_path):
     desk = IBMDesk(account=IBMAccount(tmp_path / "account.json"), **ibm.options(tmp_path))
     with CompileServer(tmp_path / "service", ibm=desk) as server:
         yield Caller(server)
+    from sansqrit.registry import REGISTRY
+    for name in ("compiler.compile_program", "devices.emulate"):  # other tests count the registered functions
+        REGISTRY._entries.pop(name, None)
 
 
 def compiled(call, name="bell.sq"):

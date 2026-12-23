@@ -353,6 +353,9 @@ def main() -> int:
         print("PROBLEM", x)
     for r in absent:
         print(f"not run {r['file']}:{r['line']} needs {r['missing']}")
+    if os.environ.get("GITHUB_ACTIONS"):  # annotations can be read without access to the job log
+        for text in [f"{r['file']}:{r['line']} {r['problem']}" for r in failed][:5] + report["problems"][:4]:
+            print("::error title=documentation::" + text[-1500:].replace("%", "%25").replace("\r", "").replace("\n", "%0A"))
     good = len(report["rows"]) - len(failed) - len(absent)
     print(f"{good} snippets and examples passed, {len(failed)} failed, {len(absent)} not run; {report['copies']} further snippets are copies of examples; "
           f"{len(report['web'])} web links {'requested' if a.online else 'listed, not requested'}; {len(report['problems'])} other problems")

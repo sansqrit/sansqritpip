@@ -554,16 +554,16 @@ Typed platform contracts (unified spec section 5, gap G-14).
 
 - `CostQuote(currency: 'str' = 'USD', amount: 'float' = 0.0, basis: 'str' = 'local execution', tariff_date: 'str | None' = None, tariff_source: 'str | None' = None, approval_required: 'bool' = False)`: Preflight cost quote (gap G-09).
 - `ErrorInfo(code: 'str', type: 'str', message: 'str', remediation: 'str' = '', details: 'dict[str, Any]' = factory)`
-- `EvidencePassport(function: 'str', function_version: 'str', requested_mode: 'str', executed_mode: 'str', solver: 'str', solver_status: 'str', baseline_solver: 'str | None' = None, baseline_objective: 'float | None' =  ...)`: Provenance attached to every Result (register GL-086, REV-023, FP-14).
+- `EvidencePassport(function: 'str', function_version: 'str', requested_mode: 'str', executed_mode: 'str', solver: 'str', solver_status: 'str', baseline_solver: 'str | None' = None, ...)`: Provenance attached to every Result (register GL-086, REV-023, FP-14).
 - `ExecutionMode(*values)`: Where a job actually runs.
-- `ExecutionRequest(function: 'str', inputs: 'dict[str, Any]' = factory, mode: 'ExecutionMode' = ExecutionMode.AUTO, solver: 'str | None' = None, seed: 'int | None' = None, time_limit: 'float | None' = None, max_cost: ' ...)`: What the caller asked for.
-- `FunctionManifest(name: 'str', version: 'str', title: 'str', description: 'str', domain: 'str', maturity: 'Maturity' = Maturity.BETA, modes: 'tuple[ExecutionMode, ...]' = (ExecutionMode.CLASSICAL,), default_mode: 'Exe ...)`: Versioned description of a registered function (register rows API-001, API-033).
+- `ExecutionRequest(function: 'str', inputs: 'dict[str, Any]' = factory, mode: 'ExecutionMode' = ExecutionMode.AUTO, solver: 'str | None' = None, seed: 'int | None' = None, time_limit: 'float | None' = None, ...)`: What the caller asked for.
+- `FunctionManifest(name: 'str', version: 'str', title: 'str', description: 'str', domain: 'str', maturity: 'Maturity' = Maturity.BETA, modes: 'tuple[ExecutionMode, ...]' = (ExecutionMode.CLASSICAL,), ...)`: Versioned description of a registered function (register rows API-001, API-033).
 - `JobState(*values)`: Job lifecycle (unified spec section 7, gap G-01).
 - `Maturity(*values)`: How much a function's output can be trusted.
 - `ParameterSpec(name: 'str', type: 'str', description: 'str' = '', required: 'bool' = True, default: 'Any' = None, unit: 'str | None' = None)`: One input of a function manifest.
-- `Plan(function: 'str', function_version: 'str', mode: 'ExecutionMode', solver: 'str', baseline_solver: 'str | None', reasons: 'list[str]' = factory, resources: 'ResourceEstimate' = factory, cost: 'CostQuot ...)`: What Sansqrit will do, shown before running (API-017 plan and dry run).
+- `Plan(function: 'str', function_version: 'str', mode: 'ExecutionMode', solver: 'str', baseline_solver: 'str | None', reasons: 'list[str]' = factory, resources: 'ResourceEstimate' = factory, ...)`: What Sansqrit will do, shown before running (API-017 plan and dry run).
 - `ResourceEstimate(qubits: 'int' = 0, variables: 'int' = 0, constraints: 'int' = 0, memory_bytes: 'int' = 0, representation: 'str' = '', exact: 'bool' = True, notes: 'str' = '')`: Preflight resource estimate (gap G-33).
-- `Result(function: 'str', status: 'str', solution: 'Any' = None, objective: 'float | None' = None, feasible: 'bool | None' = None, passport: 'EvidencePassport | None' = None, report: 'dict[str, Any]' = factor ...)`: Standard result object (register API-013, V2-004).
+- `Result(function: 'str', status: 'str', solution: 'Any' = None, objective: 'float | None' = None, feasible: 'bool | None' = None, passport: 'EvidencePassport | None' = None, report: 'dict[str, ...)`: Standard result object (register API-013, V2-004).
 - `environment_versions()`: Versions of Python, Sansqrit and the numeric/solver stack (for passports).
 - `stable_hash(obj: 'Any')`: SHA-256 of the canonical JSON form of ``obj`` (used for input and artifact ids).
 - `to_jsonable(value: 'Any')`: Convert dataclasses, enums, numpy values and complex numbers to JSON-ready values.
@@ -669,8 +669,8 @@ Replayable safe local data transformations, read-only SQLite, event-time windows
 
 Business data layer: load, map, validate and snapshot tabular inputs (FP-15; gap G-19; register DATA-001..DATA-005, DATA-018..DATA-025, GL-001, GL-003).
 
-- `Field(name: 'str', type: 'str' = 'float', required: 'bool' = True, default: 'Any' = None, aliases: 'tuple[str, ...]' = (), minimum: 'float | None' = None, maximum: 'float | None' = None, unit: 'str | None' ...)`
-- `QualityReport(schema: 'str', rows: 'int', errors: 'list[str]' = factory, warnings: 'list[str]' = factory, missing: 'dict[str, int]' = factory, duplicates: 'int' = 0, snapshot_id: 'str' = '', quarantined: 'list[dic ...)`
+- `Field(name: 'str', type: 'str' = 'float', required: 'bool' = True, default: 'Any' = None, aliases: 'tuple[str, ...]' = (), minimum: 'float | None' = None, maximum: 'float | None' = None, ...)`
+- `QualityReport(schema: 'str', rows: 'int', errors: 'list[str]' = factory, warnings: 'list[str]' = factory, missing: 'dict[str, int]' = factory, duplicates: 'int' = 0, snapshot_id: 'str' = '', ...)`
 - `Schema(name: 'str', fields: 'list[Field]')`
 - `apply_schema(rows: 'Sequence[Row]', schema: 'Schema', *, mapping: 'Mapping[str, str] | None' = None, strict: 'bool' = True)`: Map columns (explicit mapping, then aliases, then case-insensitive name), coerce types, check ranges.
 - `convert_units(value: 'float', from_unit: 'str', to_unit: 'str')`: Convert between units of the same dimension (distance, time, mass, power).
@@ -869,10 +869,10 @@ Sparse density-matrix simulator and noise channels.
 
 Device records with calibration age, a device emulator built from them, and filtering of backends by capability, price and queue.
 
-- `BackendOffer(provider: 'str', capability: 'ProviderCapability', price_per_task: 'float | None' = None, price_per_shot: 'float | None' = None, currency: 'str' = 'USD', queue_seconds: 'float | None' = None, observe ...)`: What a backend can run, what it costs and how long its queue is.
+- `BackendOffer(provider: 'str', capability: 'ProviderCapability', price_per_task: 'float | None' = None, price_per_shot: 'float | None' = None, currency: 'str' = 'USD', queue_seconds: 'float | None' = None, ...)`: What a backend can run, what it costs and how long its queue is.
 - `CalibrationWarning(...)`: Calibration data are older than the caller allows.
 - `DeviceRecord(provider: 'str', version: 'str', profile: 'DeviceProfile', readout: 'tuple[tuple[float, float], ...]')`: A device profile with its provider, version and readout errors.
-- `choose_backend(circuit: 'CircuitIR', offers: 'Iterable[BackendOffer]', *, shots: 'int' = 1024, max_cost: 'float | None' = 0.0, currency: 'str' = 'USD', max_wait_seconds: 'float | None' = None, max_age_seconds: 'flo ...)`: Split offers into those that can run the circuit within the limits, cheapest first, and those that cannot, each with every reason.
+- `choose_backend(circuit: 'CircuitIR', offers: 'Iterable[BackendOffer]', *, shots: 'int' = 1024, max_cost: 'float | None' = 0.0, currency: 'str' = 'USD', max_wait_seconds: 'float | None' = None, ...)`: Split offers into those that can run the circuit within the limits, cheapest first, and those that cannot, each with every reason.
 - `emulate_device(circuit: 'CircuitIR', device: 'DeviceRecord', *, max_age_seconds: 'float' = 86400.0, now: 'datetime | None' = None, on_stale: 'str' = 'refuse', compile: 'bool' = True)`: Exact density-matrix run with the device's gate errors, relaxation during gates and idle time, and readout errors.
 - `local_offers()`: The simulators of this package.
 
@@ -880,7 +880,7 @@ Device records with calibration age, a device emulator built from them, and filt
 
 Versioned device manifests with synthetic or dated measured calibration.
 
-- `DeviceProfile(name: str, qubits: int, basis: tuple[str, ...], coupling: tuple[tuple[int, int], ...], durations_seconds: dict[str, float], t1_seconds: tuple[float, ...], t2_seconds: tuple[float, ...], gate_errors:  ...)`
+- `DeviceProfile(name: str, qubits: int, basis: tuple[str, ...], coupling: tuple[tuple[int, int], ...], durations_seconds: dict[str, float], t1_seconds: tuple[float, ...], t2_seconds: tuple[float, ...], ...)`
 - `thermal_relaxation(t, t1, t2)`: Kraus model: zero-temperature amplitude damping plus pure dephasing.
 
 ## sansqrit.devices_a32
@@ -1024,7 +1024,7 @@ Sansqrit exception hierarchy.
 Resource estimates with ranges, shot budgets with a stated confidence, and a business case that counts every cost.
 
 - `business_case(incumbent: 'Mapping[str, float]', candidate: 'Mapping[str, float]', *, years: 'int' = 3, discount_rate: 'float' = 0.1, uncertainty: 'Mapping[str, tuple[float, float]] | None' = None)`: Compare a candidate with the solution in use over several years, with every cost item named.
-- `estimate_resources(circuit: 'CircuitIR', *, synthesis_error: 'float' = 0.001, failure_budget: 'float' = 0.01, physical_error: 'tuple[float, float, float]' = (0.0005, 0.001, 0.002), cycle_seconds: 'tuple[float, float, f ...)`: Logical counts and a low, nominal and high estimate of physical qubits and time on a surface code.
+- `estimate_resources(circuit: 'CircuitIR', *, synthesis_error: 'float' = 0.001, failure_budget: 'float' = 0.01, physical_error: 'tuple[float, float, float]' = (0.0005, 0.001, 0.002), cycle_seconds: 'tuple[float, float, ...)`: Logical counts and a low, nominal and high estimate of physical qubits and time on a surface code.
 - `logical_counts(circuit: 'CircuitIR')`: Qubits, T gates and arbitrary rotations of a bound program after rewriting other gates as CNOT and U3.
 - `shot_budget(precision: 'float', *, value_range: 'tuple[float, float]' = (-1.0, 1.0), variance: 'float | None' = None, failure_probability: 'float' = 0.05)`: Shots so that the mean of independent results is within ``precision`` except with ``failure_probability``.
 
@@ -1040,7 +1040,7 @@ Verification, baseline comparison, verdicts and evidence packs (gaps G-04, G-05,
 - `relative_gap(value: 'float | None', reference: 'float | None', sense: 'str' = 'min')`: Signed relative gap: >0 means ``value`` is worse than ``reference`` for this sense.
 - `replay(result: 'Result | dict', *, tol: 'float' = 1e-06)`: Re-run a result from its passport and inputs and compare objectives (API-031, GL-086).
 - `save_evidence_pack(result: 'Result', path: 'str', *, fmt: 'str | None' = None)`
-- `verdict(primary_name: 'str', primary_obj: 'float | None', baseline_name: 'str | None', baseline_obj: 'float | None', sense: 'str' = 'min', *, tol: 'float' = 1e-06, primary_is_quantum: 'bool' = False, primary ...)`: Plain-language comparison of a candidate against the baseline (equal-budget reporting).
+- `verdict(primary_name: 'str', primary_obj: 'float | None', baseline_name: 'str | None', baseline_obj: 'float | None', sense: 'str' = 'min', *, tol: 'float' = 1e-06, primary_is_quantum: 'bool' = False, ...)`: Plain-language comparison of a candidate against the baseline (equal-budget reporting).
 
 ## sansqrit.evolution_a22
 
@@ -1153,7 +1153,7 @@ Getting data in safely: checked addresses, checked files, paged web services, cr
 - `from_file(path)`: A file with the credential alone, as container platforms provide it.
 - `load_checked(path, *, sheet: 'str | int | None' = None, **limits: 'Any')`: ``check_file`` and then ``load_table``.
 - `offline()`: Block connections and name look-ups to other computers in this process, in all threads and libraries that use Python sockets.
-- `read_rest(url: 'str', *, hosts: 'Sequence[str]', key: 'str', rows: 'str' = 'items', next: 'str' = 'next', cursor: 'str | None' = None, secret: 'Secret | None' = None, on_conflict: 'str' = 'error', max_requests ...)`: Read all pages of a JSON service.
+- `read_rest(url: 'str', *, hosts: 'Sequence[str]', key: 'str', rows: 'str' = 'items', next: 'str' = 'next', cursor: 'str | None' = None, secret: 'Secret | None' = None, on_conflict: 'str' = 'error', ...)`: Read all pages of a JSON service.
 
 ## sansqrit.formats_a23
 
@@ -1175,7 +1175,7 @@ Two circuits that do the same: a proof in small steps, and what can and cannot b
 
 Rewrites that use what is known about measurements: Pauli frames, and removal of operations that no measurement can notice.
 
-- `FrameResult(source: 'CircuitIR', circuit: 'CircuitIR', outputs: 'tuple[tuple[int, tuple[int, ...]], ...]', final_frame: 'tuple[tuple[tuple[int, tuple[int, ...]], tuple[int, tuple[int, ...]]], ...]', report: 'dic ...)`: A circuit without the tracked Pauli gates, and how to compute the original bits from the recorded ones.
+- `FrameResult(source: 'CircuitIR', circuit: 'CircuitIR', outputs: 'tuple[tuple[int, tuple[int, ...]], ...]', final_frame: 'tuple[tuple[tuple[int, tuple[int, ...]], tuple[int, tuple[int, ...]]], ...]', ...)`: A circuit without the tracked Pauli gates, and how to compute the original bits from the recorded ones.
 - `simplify_for_measurement(circuit: 'CircuitIR', *, outputs: 'str', verify: 'bool | None' = None)`: Remove operations that cannot change any recorded bit.
 - `track_pauli_frame(circuit: 'CircuitIR')`: Remove X, Y and Z gates, also those that wait for a measured bit, by tracking them in software.
 
@@ -1188,7 +1188,7 @@ Typed one-line facade over the function registry (API-009).
 - `linear_program(c: 'Sequence[float]', *, A_ub=None, b_ub=None, A_eq=None, b_eq=None, bounds=None, integrality=None, sense: 'str' = 'min', names: 'Sequence[str] | None' = None, **options: 'Any')`: LP/MILP with HiGHS: min or max c.x s.t.
 - `maxcut(edges: 'Sequence[tuple]', *, n_nodes: 'int | None' = None, p: 'int' = 2, **options: 'Any')`: Maximum cut of a (weighted) graph; mode='simulator' runs QAOA.
 - `optimal_power_flow(buses, lines, generators, loads, *, slack_bus=None, base_mva: 'float' = 100.0, allow_load_shedding: 'bool' = False, value_of_lost_load: 'float' = 10000.0, **options: 'Any')`: DC optimal power flow with LMPs and congestion cost.
-- `portfolio_allocation(*, expected_returns=None, covariance=None, returns=None, risk_aversion: 'float' = 1.0, target_return=None, max_assets=None, min_weight: 'float' = 0.0, max_weight: 'float' = 1.0, min_position=None, bu ...)`: Mean-variance or MAD portfolio with optional cardinality.
+- `portfolio_allocation(*, expected_returns=None, covariance=None, returns=None, risk_aversion: 'float' = 1.0, target_return=None, max_assets=None, min_weight: 'float' = 0.0, max_weight: 'float' = 1.0, min_position=None, ...)`: Mean-variance or MAD portfolio with optional cardinality.
 - `solve_qubo(Q: 'Any', *, offset: 'float' = 0.0, method: 'str' = 'auto', **options: 'Any')`: Minimise x^T Q x + offset over binary x.
 - `staff_rostering(staff, days, shifts, demand, *, unavailable=None, preferences=None, forbidden_sequences=None, max_shifts=None, min_shifts=None, fairness_weight: 'float' = 1.0, **options: 'Any')`: Shift rostering with coverage, availability and rest rules.
 - `vehicle_routing(*, locations=None, distance_matrix=None, demands=None, vehicles=None, capacity=None, time_windows=None, service_times=None, max_route_distance=None, data=None, **options: 'Any')`: Capacitated vehicle routing with optional time windows (see sq.describe('logistics.vehicle_routing')).
@@ -1241,7 +1241,7 @@ A workspace for several tenants: signed-in access, runs with an audit record, ap
 - `Session(workspace: 'Workspace', id: 'str', tenant: 'str', name: 'str')`: What one actor may do in their own tenant.
 - `SqliteTarget(path, table: 'str', columns: 'Sequence[str]')`: Appends rows to a table of another SQLite database.
 - `Target(*args, **kwargs)`: Base class for protocol classes.
-- `Workspace(path, key: 'bytes', *, targets: 'Mapping[str, Target] | None' = None, high_stakes: 'Sequence[str]' = ('health.', 'insurance.', 'finance.credit_risk', 'finance.counterparty', 'finance.market_risk', 'a ...)`: One SQLite file with the data of all tenants.
+- `Workspace(path, key: 'bytes', *, targets: 'Mapping[str, Target] | None' = None, high_stakes: 'Sequence[str]' = ('health.', 'insurance.', 'finance.credit_risk', 'finance.counterparty', 'finance.market_risk', ...)`: One SQLite file with the data of all tenants.
 
 ## sansqrit.gpu
 
@@ -1298,7 +1298,7 @@ Run circuits on IBM Quantum computers with your own account.
 - `IBMDevice(name: 'str', qubits: 'int', pair: 'str', links: 'Mapping[tuple[int, int], float | None]', readout: 'Mapping[int, float | None]', directed: 'bool' = False, max_shots: 'int' = 100000, conditions: 'bool' = True)`: What a program for a device may contain: its two-qubit gate, the links that work, and measured error rates.
 - `IBMLimitError(message: 'str' = '', *, code: 'str | None' = None, remediation: 'str | None' = None, details: 'dict[str, Any] | None' = None)`: The account has used its quantum time, has too many jobs waiting, or asked too often.
 - `IBMProgramError(message: 'str' = '', *, code: 'str | None' = None, remediation: 'str | None' = None, details: 'dict[str, Any] | None' = None)`: The circuit does not fit the device, or IBM could not read or run it.
-- `IBMQuantum(api_key: 'str | None' = None, instance: 'str | None' = None, *, account: 'IBMAccount | None' = None, jobs: 'str | os.PathLike | None' = None, sign_in: 'str' = 'https://iam.cloud.ibm.com/identity/toke ...)`: A connection to one IBM Quantum instance.
+- `IBMQuantum(api_key: 'str | None' = None, instance: 'str | None' = None, *, account: 'IBMAccount | None' = None, jobs: 'str | os.PathLike | None' = None, ...)`: A connection to one IBM Quantum instance.
 - `IBMQuantumError(message: 'str' = '', *, code: 'str | None' = None, remediation: 'str | None' = None, details: 'dict[str, Any] | None' = None)`: IBM Quantum refused a request or answered in an unexpected way.
 - `IBMQueueTimeout(message: 'str' = '', *, code: 'str | None' = None, remediation: 'str | None' = None, details: 'dict[str, Any] | None' = None)`: The job did not finish in the time you gave it.
 - `IBMUnavailableError(message: 'str' = '', *, code: 'str | None' = None, remediation: 'str | None' = None, details: 'dict[str, Any] | None' = None)`: IBM Quantum could not be reached or is out of order.
@@ -1353,7 +1353,7 @@ Industry studies: a QUBO method against the established classical method, on ins
 
 - `Case(id: 'str', title: 'str', measures: 'tuple[str, ...]', better: 'str', baseline: 'str', generate: 'Callable[[np.random.Generator], Instance]', method: 'str' = 'QUBO')`
 - `Expr(c: 'Mapping[str, float] | None' = None, k: 'float' = 0.0)`: A linear expression over binary variables.
-- `Instance(data: 'dict[str, Any]', problem: 'ProblemIR', measure: 'Callable[[Mapping[str, float]], dict[str, float]]', baseline: 'Callable[[], tuple[dict[str, float], int]] | None' = None, polish: 'Callable[[Ma ...)`: One generated problem.
+- `Instance(data: 'dict[str, Any]', problem: 'ProblemIR', measure: 'Callable[[Mapping[str, float]], dict[str, float]]', baseline: 'Callable[[], tuple[dict[str, float], int]] | None' = None, ...)`: One generated problem.
 - `Model(sense: 'str' = 'min')`: Collects binary variables, constraints with whole coefficients and a linear or quadratic objective.
 - `Study(case: 'Case', rows: 'list[dict[str, Any]]', summary: 'dict[str, Any]', settings: 'dict[str, Any]' = factory)`
 - `anneal(Q: 'np.ndarray', *, sweeps: 'int' = 300, replicas: 'int' = 48, hot: 'float' = 1.0, cold: 'float' = 0.01, seed: 'int' = 0)`: Final states of independent annealing runs, one per row, for the energy x^T Q x with upper triangular Q.
@@ -1432,7 +1432,7 @@ Readers for the standard text files of routing, max-cut and job-shop benchmarks.
 
 - `GraphInstance(name: 'str', n: 'int', edges: 'tuple[tuple[int, int, float], ...]', kind: 'str' = 'MAXCUT')`: An undirected weighted graph with nodes numbered from 0.
 - `JobShopInstance(name: 'str', machines: 'int', jobs: 'tuple[tuple[tuple[int, float], ...], ...]', comment: 'str' = '')`: Jobs as ordered lists of (machine, duration); machines are numbered from 0 as in the file.
-- `RoutingInstance(name: 'str', kind: 'str', distances: 'np.ndarray', labels: 'tuple[int, ...]', depot: 'int' = 0, depots: 'tuple[int, ...]' = (0,), capacity: 'float | None' = None, demands: 'tuple[float, ...] | None'  ...)`: One routing problem.
+- `RoutingInstance(name: 'str', kind: 'str', distances: 'np.ndarray', labels: 'tuple[int, ...]', depot: 'int' = 0, depots: 'tuple[int, ...]' = (0,), capacity: 'float | None' = None, demands: 'tuple[float, ...)`: One routing problem.
 - `load_instance(path, format: 'str | None' = None, **options: 'Any')`: Read an instance file.
 - `parse_jobshop(text: 'str', name: 'str | None' = None)`: Read an OR-Library job shop: "jobs machines", then one line of machine/duration pairs per job.
 - `parse_maxcut(text: 'str', *, name: 'str' = '', max_nodes: 'int' = 100000, max_edges: 'int' = 2000000)`: Read a graph as "nodes edges" followed by one "i j weight" line per edge; nodes count from 1, weights may be negative.
@@ -1493,7 +1493,7 @@ Whole calculations compiled with JAX: a circuit, its derivative, and a complete 
 
 Job lifecycle (unified spec section 7; gaps G-01, G-12; register V2-155, GL-027, API-031).
 
-- `Job(id: 'str', function: 'str', state: 'JobState', request: 'dict[str, Any]', result: 'dict[str, Any] | None' = None, error: 'dict[str, Any] | None' = None, plan: 'dict[str, Any] | None' = None, history: ...)`
+- `Job(id: 'str', function: 'str', state: 'JobState', request: 'dict[str, Any]', result: 'dict[str, Any] | None' = None, error: 'dict[str, Any] | None' = None, plan: 'dict[str, Any] | None' = None, ...)`
 - `JobManager(state: 'StateStore | None' = None, artifacts: 'ArtifactStore | None' = None)`: Runs requests as tracked jobs with persistent state, artifacts and an audit trail.
 - `request_from_dict(d: 'dict[str, Any]')`: The stored request with every option it was made with.
 - `result_from_dict(d: 'dict[str, Any]', *, job_id: 'str | None' = None)`
@@ -1963,10 +1963,10 @@ Passes that share analyses, a compiler from source text that keeps line numbers,
 
 Adaptive backend planner and execution estimator for Sansqrit.
 
-- `BackendPlan(backend: 'str', n_qubits: 'int', gates: 'int', clifford_only: 'bool', non_clifford_gates: 'int', estimated_amplitudes: 'int | str', estimated_dense_bytes: 'int | str', reason: 'str', warnings: 'list[ ...)`
-- `CircuitFeatures(n_qubits: 'int', gates: 'int', single_qubit_gates: 'int', two_qubit_gates: 'int', multi_qubit_gates: 'int', h_gates: 'int', parameterized_gates: 'int', non_clifford_gates: 'int', clifford_only: 'bool ...)`
+- `BackendPlan(backend: 'str', n_qubits: 'int', gates: 'int', clifford_only: 'bool', non_clifford_gates: 'int', estimated_amplitudes: 'int | str', estimated_dense_bytes: 'int | str', reason: 'str', ...)`
+- `CircuitFeatures(n_qubits: 'int', gates: 'int', single_qubit_gates: 'int', two_qubit_gates: 'int', multi_qubit_gates: 'int', h_gates: 'int', parameterized_gates: 'int', non_clifford_gates: 'int', ...)`
 - `analyze_features(n_qubits: 'int', operations: 'Sequence[Any]')`
-- `analyze_operations(n_qubits: 'int', operations: 'Sequence[Any]', *, noise: 'bool' = False, shots: 'int | None' = None, prefer: 'str | None' = None, available_gpu: 'bool | None' = None, distributed_workers: 'int' = 0, f ...)`
+- `analyze_operations(n_qubits: 'int', operations: 'Sequence[Any]', *, noise: 'bool' = False, shots: 'int | None' = None, prefer: 'str | None' = None, available_gpu: 'bool | None' = None, distributed_workers: 'int' = 0, ...)`
 - `dense_memory_bytes(n_qubits: 'int', bytes_per_amplitude: 'int' = 16)`
 - `density_memory_bytes(n_qubits: 'int', bytes_per_entry: 'int' = 16)`
 - `enforce_backend_selection(plan: 'BackendPlan', *, max_dense_qubits: 'int' = 32)`
@@ -1980,7 +1980,7 @@ Adaptive backend planner and execution estimator for Sansqrit.
 One list of all ways to calculate, and one planner in front of them.
 
 - `Answer(value: 'Any', plan: 'ExecutionPlan', seconds: 'float', error_bound: 'float' = 0.0, details: 'Mapping[str, Any]' = factory)`
-- `Engine(name: 'str', form: 'str', entries: 'tuple[str, ...]', first_bytes: 'Callable[[int], int]', tasks: 'tuple[str, ...]' = (), exact: 'bool' = True, dynamic: 'bool' = False, needs: 'str' = '', max_qubits: ...)`: ``first_bytes`` is what the start of a calculation on n qubits allocates; ``tasks`` is empty for engines with an interface of their own.
+- `Engine(name: 'str', form: 'str', entries: 'tuple[str, ...]', first_bytes: 'Callable[[int], int]', tasks: 'tuple[str, ...]' = (), exact: 'bool' = True, dynamic: 'bool' = False, needs: 'str' = '', ...)`: ``first_bytes`` is what the start of a calculation on n qubits allocates; ``tasks`` is empty for engines with an interface of their own.
 - `ExecutionPlan(task: 'str', engine: 'str', reason: 'str', exact: 'bool', approximation: 'str', bytes: 'int', max_bytes: 'int', steps: 'float', refused: 'Mapping[str, str]', others: 'tuple[str, ...]', circuit_digest: 'str')`
 - `engine_table()`
 - `enter(name: 'str', n_qubits: 'int', *, bytes_needed: 'int | None' = None)`: Called by every engine before it allocates.
@@ -2068,7 +2068,7 @@ OpenQASM 3 for two readers with rules of their own: Amazon Braket, and pulse cal
 - `Frame(port: 'str', frequency: 'float', phase: 'float' = 0.0)`
 - `Linear(parameter: 'str', factor: 'float' = 1.0, offset: 'float' = 0.0)`: ``factor * parameter + offset`` for a gate with an angle.
 - `PulseEvent(start: 'int', duration: 'int', port: 'str', frame: 'str', operation: 'str', waveform: 'str', frequency: 'float', phase: 'float')`: A played or captured waveform: start in samples, frequency in Hz and phase in radians at the start.
-- `PulseProfile(name: 'str' = 'example', dt: 'float' = 1e-09, ports: 'frozenset[str] | None' = None, granularity: 'int' = 16, minimum: 'int' = 16, maximum: 'int' = 1048576, amplitude: 'float' = 1.0, frequencies: 'tu ...)`: Limits of the control electronics.
+- `PulseProfile(name: 'str' = 'example', dt: 'float' = 1e-09, ports: 'frozenset[str] | None' = None, granularity: 'int' = 16, minimum: 'int' = 16, maximum: 'int' = 1048576, amplitude: 'float' = 1.0, ...)`: Limits of the control electronics.
 - `PulseSet(frames: 'Mapping[str, Frame]', waveforms: 'Mapping[str, Waveform]', calibrations: 'tuple[Calibration, ...]')`: Frames, waveforms and calibrations of a device.
 - `Step(operation: 'str', frames: 'tuple[str, ...]', value: 'Any' = None)`: One instruction of a calibration: play, capture, delay, barrier, shift_phase, set_phase, shift_frequency or set_frequency.
 - `Waveform(shape: 'str', duration: 'int', amplitude: 'complex' = 1.0, values: 'tuple[float, ...]' = (), points: 'tuple[complex, ...]' = ())`: An envelope.
@@ -2085,7 +2085,7 @@ OpenQASM exporters.
 - `Qasm3Builder(n_qubits: 'int', n_bits: 'int | None' = None, *, include_std: 'bool' = True)`: Small OpenQASM 3 builder for classical control, delays, barriers and pragmas.
 - `export_qasm2(ops: 'Iterable[GateOp]', n_qubits: 'int', *, include_measure: 'bool' = False)`
 - `export_qasm3(ops: 'Iterable[GateOp]', n_qubits: 'int', *, include_measure: 'bool' = False)`
-- `export_qasm3_advanced(ops: 'Iterable[GateOp]', n_qubits: 'int', *, include_measure: 'bool' = False, delays: 'list[tuple[str, tuple[int, ...]]] | None' = None, pragmas: 'list[str] | None' = None, classical_controls: 'list[ ...)`
+- `export_qasm3_advanced(ops: 'Iterable[GateOp]', n_qubits: 'int', *, include_measure: 'bool' = False, delays: 'list[tuple[str, tuple[int, ...]]] | None' = None, pragmas: 'list[str] | None' = None, ...)`
 - `qasm3_mid_circuit_template(n_qubits: 'int' = 2)`
 
 ## sansqrit.qec
@@ -2158,7 +2158,7 @@ Reproducible small-code logical error benchmarks; ideal syndrome, not QPU.
 
 Bounded Steane transversal Clifford compiler and fault checks.
 
-- `SteaneProgram(logical: sansqrit.quantum.circuit_ir.CircuitIR, physical: sansqrit.quantum.circuit_ir.CircuitIR, gate_ranges: tuple, assumptions: str = 'encoded input; transversal Clifford; perfect recovery between  ...)`
+- `SteaneProgram(logical: sansqrit.quantum.circuit_ir.CircuitIR, physical: sansqrit.quantum.circuit_ir.CircuitIR, gate_ranges: tuple, ...)`
 - `compile_steane(logical, *, max_gates=512)`: Lower a static 1-2 logical-qubit Clifford program with explicit source-to-physical ranges and a bounded transversal physical circuit.
 - `steane_basis()`
 - `syndrome_extraction(code='steane7', *, max_faults=64)`: Actual ancilla H-controlled-P-H syndrome measurements on an encoded stabilizer eigenstate.
@@ -2203,10 +2203,10 @@ CSS and LDPC code families, detector error models, BP+OSD and union-find decoder
 - `hypergraph_code(h1, h2)`
 - `lifted_product(size: 'int', a, b)`: Lifted product of two protographs over circulants of the given size.
 - `logical_error_rate(model: 'DetectorModel', decoder, *, shots: 'int' = 1000, seed: 'int' = 0)`: Sample faults, decode each shot and count wrong logical outcomes; a missing or invalid correction is a failure.
-- `magic_state_plan(t_count: 'int', *, physical_error: 'float' = 0.001, injected_error: 'float | None' = None, failure_budget: 'float' = 0.01, runtime_cycles: 'int | None' = None, cycle_seconds: 'float' = 1e-06, thresho ...)`: Rounds, code distances, factory footprint and count needed to supply ``t_count`` T states.
+- `magic_state_plan(t_count: 'int', *, physical_error: 'float' = 0.001, injected_error: 'float | None' = None, failure_budget: 'float' = 0.01, runtime_cycles: 'int | None' = None, cycle_seconds: 'float' = 1e-06, ...)`: Rounds, code distances, factory footprint and count needed to supply ``t_count`` T states.
 - `phenomenological_model(code: 'CSSCode', rounds: 'int', p: 'float', q: 'float', *, errors: 'str' = 'X')`: ``rounds`` noisy check rounds (data rate p, readout rate q) followed by one perfect round.
 - `rotated_surface(distance: 'int')`: Rotated surface code from the package's own stabilizer table.
-- `threshold_experiment(distances=(3, 5, 7), rates=(0.07, 0.085, 0.1, 0.115, 0.13), *, family=rotated_surface, noise: 'str' = 'code-capacity', decoder=sansqrit.qec_a22.UnionFindDecoder, shots: 'int' = 2000, seed: 'int' = 0, ...)`: Logical error table and a finite-size-scaling fit p_L = A + B x + C x^2 with x = (p - p_c) d^(1/nu).
+- `threshold_experiment(distances=(3, 5, 7), rates=(0.07, 0.085, 0.1, 0.115, 0.13), *, family=rotated_surface, noise: 'str' = 'code-capacity', decoder=sansqrit.qec_a22.UnionFindDecoder, shots: 'int' = 2000, ...)`: Logical error table and a finite-size-scaling fit p_L = A + B x + C x^2 with x = (p - p_c) d^(1/nu).
 
 ## sansqrit.qec_a7
 
@@ -2272,7 +2272,7 @@ Needs Qiskit. Qiskit V2 primitives that execute on Sansqrit's reference simulato
 
 Bounded quantum ML evaluation against a leakage-controlled classical baseline.
 
-- `KernelExperiment(quantum_accuracy: 'float', classical_accuracy: 'float', quantum_confusion: 'list[list[int]]', classical_confusion: 'list[list[int]]', train_indices: 'list[int]', test_indices: 'list[int]', quantum_pr ...)`
+- `KernelExperiment(quantum_accuracy: 'float', classical_accuracy: 'float', quantum_confusion: 'list[list[int]]', classical_confusion: 'list[list[int]]', train_indices: 'list[int]', test_indices: 'list[int]', ...)`
 - `QuantumKernelModel(*, task='classification', reg=0.01, reps=1, max_samples=256, max_features=10)`: Bounded fidelity kernel ridge classifier or regressor with explicit train-only fitting.
 - `angle_map(values, *, reps=1)`: Reuploaded Ry angles interleaved with nearest-neighbor entanglement.
 - `kernel_experiment(X, y, *, test_fraction=0.25, seed=0, reg=0.01, reps=1, max_samples=256, max_features=10)`: Binary quantum fidelity kernel ridge vs RBF kernel ridge, one stratified holdout.
@@ -2482,7 +2482,7 @@ Classical optimisers for variational loops (register V2-029, V2-030, QML-020).
 
 - `OptimizerResult(x: 'np.ndarray', fun: 'float', nit: 'int', nfev: 'int', history: 'list[float]' = factory, method: 'str' = '', success: 'bool' = True, message: 'str' = '', state: 'dict[str, Any]' = factory)`
 - `OptimizerState(method: 'str', x: 'list[float]', iteration: 'int' = 0, m: 'list[float] | None' = None, v: 'list[float] | None' = None, rng_state: 'dict[str, Any] | None' = None, history: 'list[float]' = factory, nfev: 'int' = 0)`: Serializable optimiser state for checkpoint and resume.
-- `minimize(fun: 'Callable[[np.ndarray], float]', x0: 'Any', *, method: 'str' = 'COBYLA', jac: 'Callable[[np.ndarray], np.ndarray] | None' = None, maxiter: 'int' = 200, learning_rate: 'float' = 0.1, seed: 'int | ...)`: Minimise ``fun``.
+- `minimize(fun: 'Callable[[np.ndarray], float]', x0: 'Any', *, method: 'str' = 'COBYLA', jac: 'Callable[[np.ndarray], np.ndarray] | None' = None, maxiter: 'int' = 200, learning_rate: 'float' = 0.1, ...)`: Minimise ``fun``.
 
 ## sansqrit.quantum.parameters
 
@@ -2583,9 +2583,9 @@ Gate-level textbook algorithms whose answers are decoded only from measurement s
 
 Variational algorithms: ansatz registry, VQE, QAOA, quantum kernels and a VQC classifier.
 
-- `QAOAResult(best_bitstring: 'str', best_cost: 'float', expected_cost: 'float', gammas: 'list[float]', betas: 'list[float]', counts: 'dict[str, int]', exact_optimum: 'float | None', approximation_gap: 'float | No ...)`
+- `QAOAResult(best_bitstring: 'str', best_cost: 'float', expected_cost: 'float', gammas: 'list[float]', betas: 'list[float]', counts: 'dict[str, int]', exact_optimum: 'float | None', ...)`
 - `QuantumKernelClassifier(*, reg: 'float' = 0.001, feature_map: 'Callable[[Sequence[float]], CircuitIR] | None' = None)`: Kernel ridge classifier on a quantum fidelity kernel (binary labels -1/+1 or 0/1).
-- `VQEResult(energy: 'float', parameters: 'list[float]', iterations: 'int', evaluations: 'int', history: 'list[float]', exact_energy: 'float | None', error: 'float | None', converged: 'bool', optimizer: 'str', gr ...)`
+- `VQEResult(energy: 'float', parameters: 'list[float]', iterations: 'int', evaluations: 'int', history: 'list[float]', exact_energy: 'float | None', error: 'float | None', converged: 'bool', optimizer: 'str', ...)`
 - `VariationalClassifier(n_features: 'int', layers: 'int' = 2, *, optimizer: 'str' = 'adam', maxiter: 'int' = 60, learning_rate: 'float' = 0.1, seed: 'int | None' = 0)`: Angle-encoded variational quantum classifier trained with parameter-shift gradients (V2-040).
 - `get_ansatz(name: 'str', *args: 'Any', **kwargs: 'Any')`
 - `hardware_efficient_ansatz(n_qubits: 'int', layers: 'int' = 2, *, entanglement: 'str' = 'linear', rotations: 'Sequence[str]' = ('Ry', 'Rz'), name: 'str' = 'theta')`: Layers of single-qubit rotations followed by a CNOT entangler (linear, ring or full).
@@ -2595,7 +2595,7 @@ Variational algorithms: ansatz registry, VQE, QAOA, quantum kernels and a VQC cl
 - `quantum_kernel_matrix(X: 'Sequence[Sequence[float]]', Y: 'Sequence[Sequence[float]] | None' = None, *, feature_map: 'Callable[[Sequence[float]], CircuitIR] | None' = None)`: Fidelity kernel K_ij = \|<phi(x_i)\|phi(y_j)>\|^2 evaluated exactly (V2-041).
 - `real_amplitudes(n_qubits: 'int', layers: 'int' = 2, *, entanglement: 'str' = 'linear')`
 - `register_ansatz(name: 'str')`
-- `vqe(hamiltonian: 'PauliSum', ansatz: 'CircuitIR | None' = None, *, optimizer: 'str' = 'L-BFGS-B', initial_point: 'Sequence[float] | None' = None, maxiter: 'int' = 300, seed: 'int | None' = 0, tol: 'float ...)`: Variational quantum eigensolver on the exact statevector simulator.
+- `vqe(hamiltonian: 'PauliSum', ansatz: 'CircuitIR | None' = None, *, optimizer: 'str' = 'L-BFGS-B', initial_point: 'Sequence[float] | None' = None, maxiter: 'int' = 300, seed: 'int | None' = 0, ...)`: Variational quantum eigensolver on the exact statevector simulator.
 - `zz_feature_map(n_features: 'int', reps: 'int' = 2)`: Second-order Pauli-Z feature map builder: x -> circuit.
 
 ## sansqrit.qudit_a8
@@ -2642,7 +2642,7 @@ Function registry: ``sq.search``, ``sq.describe``, ``sq.plan``, ``sq.get``, ``sq
 - `generate_code(name: 'str', data: 'Any' = None, **kwargs: 'Any')`: Reproducible Python for a run (API-019).
 - `get(name: 'str')`: Callable for a function name (``route = sq.get("logistics.vehicle_routing")``).
 - `list_functions(*, include_unavailable: 'bool' = False)`
-- `make_passport(fn_name: 'str', plan: 'Plan', *, solver: 'str', status: 'str', executed_mode: 'ExecutionMode | str', objective: 'float | None' = None, baseline_solver: 'str | None' = None, baseline_objective: 'float ...)`
+- `make_passport(fn_name: 'str', plan: 'Plan', *, solver: 'str', status: 'str', executed_mode: 'ExecutionMode | str', objective: 'float | None' = None, baseline_solver: 'str | None' = None, ...)`
 - `plan(name: 'str', data: 'Any' = None, **kwargs: 'Any')`: Show what ``run`` would do (solver, mode, resources, cost) without executing.
 - `register(fn: 'DecisionFunction', **kwargs: 'Any')`
 - `run(name: 'str', data: 'Any' = None, **kwargs: 'Any')`: Run a registered function: ``sq.run("logistics.vehicle_routing", data, mode="auto")``.
@@ -2886,7 +2886,7 @@ Runtime helpers exposed to translated Sansqrit programs.
 - `sansqrit_doctor()`
 - `shard(name: 'str', start: 'int', end: 'int')`
 - `shards()`
-- `simulate(n_qubits: 'int | None' = None, *, engine: 'str' = 'sparse', backend: 'str | None' = None, qubits: 'int | None' = None, n_shards: 'int' = 1, workers: 'int' = 1, seed: 'int | None' = None, use_lookup:  ...)`: An abstract base class for context managers.
+- `simulate(n_qubits: 'int | None' = None, *, engine: 'str' = 'sparse', backend: 'str | None' = None, qubits: 'int | None' = None, n_shards: 'int' = 1, workers: 'int' = 1, seed: 'int | None' = None, ...)`: An abstract base class for context managers.
 - `sort(seq: 'Iterable[Any]', reverse: 'bool' = False)`
 - `sum(seq: 'Iterable[Any]')`
 - `to_braket(circuit)`
@@ -3104,7 +3104,7 @@ One versioned file format for matrices, read in parts, without loss, and with a 
 
 Solver adapter registry (register COM-006, NEW-007, NEW-008, G-03).
 
-- `SolveOutcome(solver: 'str', status: 'str', x: 'dict[str, float]' = factory, objective: 'float | None' = None, bound: 'float | None' = None, runtime: 'float' = 0.0, duals: 'dict[str, float]' = factory, message: 's ...)`: Raw solver output before domain decoding.
+- `SolveOutcome(solver: 'str', status: 'str', x: 'dict[str, float]' = factory, objective: 'float | None' = None, bound: 'float | None' = None, runtime: 'float' = 0.0, duals: 'dict[str, float]' = factory, ...)`: Raw solver output before domain decoding.
 - `SolverInfo(name: 'str', kind: 'str', exact: 'bool', requires: 'tuple[str, ...]' = (), extra: 'str | None' = None, description: 'str' = '', execution_mode: 'str' = 'classical')`
 - `Timer()`
 - `list_solvers()`
@@ -3160,7 +3160,7 @@ Compiler stack with source maps: circuit, dependency graph, mapped circuit, sche
 
 - `StackManager(passes: 'Iterable[StackPass]', *, seed: 'int' = 0, max_operations: 'int' = 100000)`: Runs passes in order and keeps a record of each.
 - `StackPass(name: 'str', stage: 'str', run: 'Callable[[Work, int], None]', needs: 'tuple[str, ...]' = (), gives: 'tuple[str, ...]' = (), breaks: 'tuple[str, ...]' = (), uses_seed: 'bool' = False)`
-- `TargetArtifact(source: 'CircuitIR', circuit: 'CircuitIR', source_map: 'tuple[tuple[int, ...], ...]', removed: 'dict[int, str]', initial_layout: 'tuple[int, ...]', final_layout: 'tuple[int, ...]', schedule: 'tuple[t ...)`: The result: program, layout, schedule, trace and the origin of every instruction.
+- `TargetArtifact(source: 'CircuitIR', circuit: 'CircuitIR', source_map: 'tuple[tuple[int, ...], ...]', removed: 'dict[int, str]', initial_layout: 'tuple[int, ...]', final_layout: 'tuple[int, ...]', ...)`: The result: program, layout, schedule, trace and the origin of every instruction.
 - `compile_stack(circuit: 'CircuitIR', device: 'DeviceProfile | None' = None, *, passes: 'Iterable[str | StackPass] | None' = None, seed: 'int' = 0)`: Run the stack.
 - `export_report(c: 'CircuitIR', format: 'str')`: Export with the constructs in use, how the format handles each, and every loss.
 
@@ -3218,7 +3218,7 @@ Fair comparisons: the same rows, the same number of trials, and test rows that a
 - `circuit_net(model: 'Model', *, readout: 'Sequence[int] | None' = None)`: Mean <Z> of the readout qubits, with a trained slope and offset: a variational classifier (VQC) or regressor (VQR).
 - `classical_families(features: 'int', task: 'str' = 'classification', *, trials: 'int' = 4, steps: 'int' = 150)`: Common classical methods with ``trials`` settings each.
 - `classification_metrics(y, probability)`
-- `compare(families: 'Mapping[str, Sequence[tuple[str, Fit]]]', x, y, *, task: 'str' = 'classification', metric: 'str | None' = None, seeds: 'Sequence[int]' = (0, 1, 2), groups=None, time_order: 'bool' = False, ...)`: Choose one candidate per family on validation rows and test it once, for each seed.
+- `compare(families: 'Mapping[str, Sequence[tuple[str, Fit]]]', x, y, *, task: 'str' = 'classification', metric: 'str | None' = None, seeds: 'Sequence[int]' = (0, 1, 2), groups=None, ...)`: Choose one candidate per family on validation rows and test it once, for each seed.
 - `constant(x, y, seed)`: Always the training mean: every useful method must be better.
 - `conv_net(length: 'int', *, width: 'int' = 3, channels: 'int' = 3)`: One convolution over neighbours, then the mean over places: the classical counterpart of ``learn_a24.convolutional``.
 - `dataset(kind: 'str', rows: 'int' = 120, *, seed: 'int' = 0, noise: 'float' = 0.1)`: Synthetic data.
@@ -3242,7 +3242,7 @@ Which compact form of a state suits which kind of circuit, measured, with the fa
 
 - `bond_growth(*, qubits: 'int' = 12, depths: 'Sequence[int]' = (1, 2, 4, 6, 8, 12, 16), limits: 'Sequence[int]' = (4, 8, 16, 32), seed: 'int' = 0)`: Random neighbour circuits of growing depth: bonds needed, largest tensor, and the error when bonds are cut.
 - `clifford_study(*, widths: 'Sequence[int]' = (4, 8, 12, 50, 200), layers: 'int' = 10, shots: 'int' = 4000, words: 'int' = 40, seed: 'int' = 0)`: Random Clifford circuits: time to build, memory, every asked Pauli mean, and shot statistics against exact probabilities.
-- `family_study(families: 'Sequence[str] | Mapping[str, tuple] | None' = None, *, forms: 'Sequence[str]' = ('dense', 'basis', 'factor', 'diagram', 'train', 'stabilizer'), widths: 'Sequence[int] | None' = None, max_b ...)`: One row for each family, width and form: forecast, measured memory and time, sizes, error, or the reason of the failure.
+- `family_study(families: 'Sequence[str] | Mapping[str, tuple] | None' = None, *, forms: 'Sequence[str]' = ('dense', 'basis', 'factor', 'diagram', 'train', 'stabilizer'), widths: 'Sequence[int] | None' = None, ...)`: One row for each family, width and form: forecast, measured memory and time, sizes, error, or the reason of the failure.
 - `schmidt_ranks(psi: 'np.ndarray', *, tolerance: 'float' = 1e-12)`: Number of terms needed between the lowest k qubits and the rest, for every k.
 
 ## sansqrit.supply_chain_a21
@@ -3256,7 +3256,7 @@ Transitive SBOM with licence exceptions, and a repository scan for secrets and b
 
 Reduce device errors in measured averages, and always show the uncorrected values next to the corrected ones.
 
-- `corrected_averages(circuit: 'CircuitIR', observables: 'Mapping[str, Mapping[int, str]]', run: 'Runner', *, shots: 'int' = 4000, scales: 'Sequence[int]' = (1, 3, 5), degree: 'int' = 1, readout: 'bool' = True, prepare: ' ...)`: Averages of Pauli products: ``raw``, after ``readout`` correction, and ``corrected`` with extrapolation, each ``{"value", "error"}``.
+- `corrected_averages(circuit: 'CircuitIR', observables: 'Mapping[str, Mapping[int, str]]', run: 'Runner', *, shots: 'int' = 4000, scales: 'Sequence[int]' = (1, 3, 5), degree: 'int' = 1, readout: 'bool' = True, ...)`: Averages of Pauli products: ``raw``, after ``readout`` correction, and ``corrected`` with extrapolation, each ``{"value", "error"}``.
 - `fold_pairs(circuit: 'CircuitIR', times: 'int')`: The same circuit with every two-qubit gate G replaced by G G† G ...
 - `ibm_runner(client: 'Any', backend: 'str', *, max_shots_total: 'int', timeout: 'float | None' = None, **options: 'Any')`: Sends all circuits as one job to an IBM Quantum device and waits.
 - `model_runner(device: 'DeviceRecord', *, seed: 'int' = 0, **options: 'Any')`: Runs circuits on the model of a device, exactly as they are written.
@@ -3299,8 +3299,8 @@ Unitary, state, Clifford and Clifford+T synthesis, and translation to native gat
 
 Formulas as data: a small language for sums of products, templates with versions, and plans that are reused for new values.
 
-- `Template(id: 'str', version: 'str', operands: 'Mapping[str, tuple[tuple, ...]]', output: 'tuple[tuple, ...]', parameters: 'tuple[str, ...]', tree: 'tuple', coefficients: 'str', precision: 'tuple[str, ...]', l ...)`: One checked formula.
-- `TemplatePlan(template: 'str', version: 'str', digest: 'str', shapes: 'Mapping[str, tuple[int, ...]]', shape: 'tuple[int, ...]', positions: 'np.ndarray | None', count: 'int', groups: 'tuple', patterns: 'Mapping[st ...)`: Positions of all products, without any value.
+- `Template(id: 'str', version: 'str', operands: 'Mapping[str, tuple[tuple, ...]]', output: 'tuple[tuple, ...]', parameters: 'tuple[str, ...]', tree: 'tuple', coefficients: 'str', precision: 'tuple[str, ...]', ...)`: One checked formula.
+- `TemplatePlan(template: 'str', version: 'str', digest: 'str', shapes: 'Mapping[str, tuple[int, ...]]', shape: 'tuple[int, ...]', positions: 'np.ndarray | None', count: 'int', groups: 'tuple', ...)`: Positions of all products, without any value.
 - `TemplateRegistry(templates: 'Iterable[Template]')`: Templates by name.
 - `format_formula(tree: 'tuple', level: 'int' = 0, right: 'bool' = False)`: Text of a formula.
 - `parse_formula(text: 'str')`: ``C[i,j] = sum(k<n; A[i,k]*B[k,j])`` as nested tuples ("set", "C", ("i", "j"), value).

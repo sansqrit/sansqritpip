@@ -30,7 +30,7 @@ def signature(obj) -> str:
     text = re.sub(r"<(?:function|class|object|module)? ?'?([\w.]+)[^>]*>", r"\1", text)
     text = re.sub(r"(frozenset|set)\(\{[^}]*\}\)", r"\1(...)", text)  # sets print in another order in every run
     text = re.sub(r"\s*->\s*.*$", "", text)
-    return text if len(text) <= 220 else text[:200] + " ...)"
+    return text if len(text) <= 220 else text[:200].rpartition(", ")[0] + ", ...)"  # never inside an argument, which could be an address
 
 
 def summary(obj) -> str:
