@@ -20,9 +20,18 @@ are imported lazily so commands such as ``sansqrit --help`` and
 """
 from __future__ import annotations
 
-__version__ = "2.0.0a28"
+__version__ = "2.0.0a29"
 
 _LAZY_EXPORTS = {
+    "to_qir": (".qir_a29", "to_qir"),
+    "from_qir": (".qir_a29", "from_qir"),
+    "zx_simplify": (".bridges_a29", "zx_simplify"),
+    "check_equivalence": (".bridges_a29", "check_equivalence"),
+    "circuit_diagram": (".structures_a29", "circuit_diagram"),
+    "compare_forms": (".structures_a29", "compare_forms"),
+    "TensorTrain": (".structures_a29", "Train"),
+    "frame_sample": (".sampler_a29", "frame_sample"),
+    "StabilizerState": (".sampler_a29", "StabilizerState"),
     "ParameterSweep": (".learned_a28", "ParameterSweep"),
     "Predictor": (".modelops_a28", "Predictor"),
     "ModelRegistry": (".modelops_a28", "ModelRegistry"),

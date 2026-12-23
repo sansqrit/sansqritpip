@@ -28,6 +28,7 @@ def signature(obj) -> str:
         return "(...)"
     text = re.sub(r" at 0x[0-9A-Fa-f]+", "", text)
     text = re.sub(r"<(?:function|class|object|module)? ?'?([\w.]+)[^>]*>", r"\1", text)
+    text = re.sub(r"(frozenset|set)\(\{[^}]*\}\)", r"\1(...)", text)  # sets print in another order in every run
     text = re.sub(r"\s*->\s*.*$", "", text)
     return text if len(text) <= 220 else text[:200] + " ...)"
 

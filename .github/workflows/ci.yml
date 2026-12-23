@@ -50,7 +50,7 @@ jobs:
           python-version: "3.12"
       - run: pip install ".[${{ matrix.name }}]" pytest hypothesis packaging ${{ matrix.packages }}
       - name: Compare with ${{ matrix.name }}
-        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a21_sdk.py tests/test_a21_coverage.py tests/test_a22_compiler.py tests/test_a22_gate_conventions.py tests/test_a22_qec.py tests/test_a23_controlflow.py tests/test_a23_formats.py tests/test_a23_braket.py tests/test_a24_stack.py tests/test_a24_device.py tests/test_a28_frameworks.py
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a21_sdk.py tests/test_a21_coverage.py tests/test_a22_compiler.py tests/test_a22_gate_conventions.py tests/test_a22_qec.py tests/test_a23_controlflow.py tests/test_a23_formats.py tests/test_a23_braket.py tests/test_a24_stack.py tests/test_a24_device.py tests/test_a28_frameworks.py tests/test_a29_pulse.py tests/test_a29_structures.py
   learning:
     runs-on: ubuntu-latest
     steps:
@@ -64,6 +64,23 @@ jobs:
         env:
           OMP_NUM_THREADS: "1"
         run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -n auto tests/test_a28_frameworks.py tests/test_a28_train.py tests/test_a28_kernels.py tests/test_a28_release.py
+  compilers:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        extras: ["qir,pytket,pyzx,qcec,qsharp,openpulse", "mlir"]
+    env:
+      QDK_PYTHON_TELEMETRY: "none"
+      QSHARP_PYTHON_TELEMETRY: "none"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[${{ matrix.extras }}]" pytest
+      - name: Compare with the tools that own these forms
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a29_exchange.py tests/test_a29_pulse.py
   docs:
     runs-on: ubuntu-latest
     steps:
@@ -71,11 +88,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install ".[ortools,data,cirq]" qiskit qiskit-aer pennylane amazon-braket-sdk stim pymatching
+      - run: pip install ".[ortools,data,cirq,pyzx,qcec]" qiskit qiskit-aer pennylane amazon-braket-sdk stim pymatching
       - name: Run every documented snippet, command and example, and request every link
         run: |
           rm -rf build src/*.egg-info
-          python tools/check_docs.py --online --jobs 4 --require qiskit --require qiskit_aer --require cirq --require pennylane --require braket --require openpyxl
+          python tools/check_docs.py --online --jobs 4 --require qiskit --require qiskit_aer --require cirq --require pennylane --require braket --require openpyxl --require pyzx --require qcec
       - run: python tools/build_api_index.py --check
   demos:
     runs-on: ubuntu-latest

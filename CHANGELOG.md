@@ -1,3 +1,17 @@
+## 2.0.0a29
+
+- QIR in the base and adaptive profiles: write, check, read, verify with LLVM and run on Microsoft's simulator.
+- MLIR text in the `qc` dialect of MQT Core 4, lowered by its compiler to QIR.
+- pytket and PyZX in both directions, simplification with the ZX calculus that checks every change, and equivalence checking with MQT QCEC.
+- Q# source with branches and bounded loops, compiled and run by Microsoft's compiler. Its usage statistics are switched off by default.
+- OpenQASM 3 for Amazon Braket with a check before submission, and pulse calibrations in the OpenPulse form.
+- `Train` stores states and matrices as tensor trains; `circuit_diagram` reorders the qubits of a decision diagram while a circuit runs.
+- `compare_forms` measures dense, sparse, diagram and train forms of a matrix and says for how many uses each pays.
+- Stored tableaus with expectations, and `frame_sample` for Clifford circuits with noise.
+- `docs/STRUCTURE_RESULTS.md` compares all of this with NumPy, SciPy, MQT DDSIM and Stim.
+- One test of the performance gate no longer depends on what else the computer is doing.
+- 20 acceptance rows completed; 174 remain partial, 286 not available, 28 outside the package.
+
 ## 2.0.0a28
 
 - Reverse derivatives through real and complex arrays and circuits; shift rule, natural gradient and shots that grow with the noise.

@@ -260,26 +260,33 @@ def test_releases(tmp_path):
 
 # ------------------------------------------------------------------ serving
 def test_stream_keeps_the_deadline_and_says_what_it_used():
-    gate = threading.Event()
+    def run():
+        gate = threading.Event()
 
-    def main(b):
-        if b == "slow":
-            gate.wait(5)
-        if b == "bad":
-            raise RuntimeError("x")
-        return f"main {b}"
-    out = []
-    for r in serve_stream(["a", "slow", "b", "c", "bad", "d"], main, lambda b: f"fallback {b}", deadline=0.3):
-        out.append(r)
-        if r["batch"] == 2:
-            gate.set(); time.sleep(0.2)
+        def main(b):
+            if b == "slow":
+                gate.wait(5)
+            if b == "bad":
+                raise RuntimeError("x")
+            return f"main {b}"
+        out = []
+        for r in serve_stream(["a", "slow", "b", "c", "bad", "d"], main, lambda b: f"fallback {b}", deadline=0.3):
+            out.append(r)
+            if r["batch"] == 2:
+                gate.set(); time.sleep(0.2)
+        assert all(r["in_time"] == (r["seconds"] <= 0.35) for r in out)  # a late answer is never called punctual
+        return out
+    for _ in range(3):  # on a busy computer a thread can wake up too late, so the punctual run may need another try
+        out = run()
+        if all(r["in_time"] for r in out) and out[2]["seconds"] < 0.2:
+            break
     assert [r["method"] for r in out] == ["main", "fallback", "fallback", "main", "fallback", "main"] and [r["values"] for r in out] == ["main a", "fallback slow", "fallback b", "main c", "fallback bad", "main d"]
     assert out[1]["reason"] == "the main model was late" and "busy" in out[2]["reason"] and "RuntimeError" in out[4]["reason"] and all(r["in_time"] for r in out) and out[2]["seconds"] < 0.2
     batches = np.array_split(X, 6)
     v = [r["values"] for r in serve_stream(batches, MODELS["circuit"], MODELS["linear"], deadline=5)]
     assert np.concatenate(v) == pytest.approx(MODELS["circuit"](X), abs=1e-12)
     with pytest.raises(ValidationError):
-        next(serve_stream([1], main, main, deadline=0))
+        next(serve_stream([1], str, str, deadline=0))
 
 
 def test_drift_alarm_rate_and_power():

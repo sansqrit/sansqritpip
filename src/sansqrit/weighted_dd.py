@@ -210,7 +210,7 @@ class DDManager:
 
     def compact(self,a):
         """Copy only reachable nodes into a fresh manager; old handles unaffected."""
-        self._check(a);new=DDManager(max_nodes=self.max_nodes,max_work=self.max_work)
+        self._check(a);new=type(self)(max_nodes=self.max_nodes,max_work=self.max_work)
         reachable=set();todo=[a.edge[0]]
         while todo:
             i=todo.pop()

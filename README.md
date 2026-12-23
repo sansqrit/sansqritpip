@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a29
+
+Circuits go to QIR, MLIR, Q#, pytket, PyZX and Braket's OpenQASM and are checked by the tools that own these forms. States and matrices can be stored as tensor trains, tableaus or decision diagrams that reorder themselves, and `compare_forms` measures whether that pays for your matrix. 20 roadmap rows closed; 488 rows of the A20 backlog remain open. See [Alpha 29 architecture and examples](docs/V2_A29_ARCHITECTURE.md) and the [measurements](docs/STRUCTURE_RESULTS.md). Engineering alpha, not production certified.
+
 # Sansqrit 2.0.0a28
 
 Exact derivatives through circuits and arrays, quantum kernels and models, and fair comparisons with classical methods on rows that neither side has seen. The same circuits work inside PyTorch, JAX, scikit-learn, Qiskit and PennyLane. All of it is simulated, and the results list the cases that classical methods win. 67 roadmap rows closed; 508 rows of the A20 backlog remain open. See [Alpha 28 architecture and examples](docs/V2_A28_ARCHITECTURE.md) and the [measurements](docs/LEARNING_RESULTS.md). Engineering alpha, not production certified.
@@ -87,7 +91,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a28** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a29** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 

@@ -14,7 +14,7 @@ OPTIONAL = {"torch_a28": "torch", "jax_a28": "jax", "sklearn_a28": "sklearn"}
 
 def test_version_and_rows():
     rows = {r["id"]: r for r in catalog.rows()}
-    assert sq.__version__ == "2.0.0a28" and len(CHANGES) == 67
+    assert len(CHANGES) == 67
     assert all(rows[k]["status"] == "available" and rows[k]["apis"] == v[1] and rows[k]["note"] == v[2] for k, v in CHANGES.items())
     assert all(rows[k]["status"] != "available" for k in ("QML-046", "QML-049", "GL-090"))  # GPU, TensorFlow and solver versions are open
 
