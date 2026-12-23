@@ -11,6 +11,7 @@ that recorded it, because compression libraries differ. Known reasons for differ
 from __future__ import annotations
 
 import argparse
+import base64
 import gzip
 import hashlib
 import io
@@ -91,14 +92,25 @@ def build(root: Path, out: Path) -> list[Path]:
         return made
 
 
+def _lines(name: str, data: bytes) -> bytes:
+    """setuptools writes these files with the line ends of the computer it runs on."""
+    return data.replace(b"\r\n", b"\n") if name.rsplit("/", 1)[-1] in {"METADATA", "PKG-INFO", "setup.cfg"} or ".egg-info/" in name else data
+
+
 def pack_wheel(source: Path, to: Path) -> None:
     with zipfile.ZipFile(source) as z, zipfile.ZipFile(to, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as new:
         names = [n for n in z.namelist() if not n.endswith("/")]
         last = lambda n: ".dist-info/" in n  # wheels keep their records at the end
+        record = []
         for n in sorted(names, key=lambda n: (last(n), n.endswith("/RECORD"), n)):
+            if n.endswith("/RECORD"):
+                body = "".join(f"{x}\n" for x in [*record, f"{n},,"]).encode()
+            else:
+                body = _lines(n, z.read(n))
+                record.append(f"{n},sha256={base64.urlsafe_b64encode(hashlib.sha256(body).digest()).rstrip(b'=').decode()},{len(body)}")
             info = zipfile.ZipInfo(n, (2025, 1, 1, 0, 0, 0))
             info.compress_type, info.create_system, info.external_attr = zipfile.ZIP_DEFLATED, 3, 0o100644 << 16
-            new.writestr(info, z.read(n))
+            new.writestr(info, body)
 
 
 def pack_sdist(source: Path, to: Path) -> None:
@@ -106,7 +118,7 @@ def pack_sdist(source: Path, to: Path) -> None:
     with tarfile.open(source) as t, tarfile.open(fileobj=data, mode="w", format=tarfile.PAX_FORMAT) as new:
         for m in sorted((m for m in t.getmembers() if m.isfile()), key=lambda m: m.name):
             info = tarfile.TarInfo(m.name)
-            body = t.extractfile(m).read()
+            body = _lines(m.name, t.extractfile(m).read())
             info.size, info.mtime, info.mode = len(body), EPOCH, 0o644
             new.addfile(info, io.BytesIO(body))
     with to.open("wb") as f, gzip.GzipFile(filename="", mode="wb", fileobj=f, compresslevel=9, mtime=EPOCH) as z:
@@ -168,12 +180,16 @@ def main(argv: list[str] | None = None) -> int:
         manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
         if now != manifest["source_sha256"]:
             print("the sources differ from the recorded ones; run `python tools/reproducible_build.py record` before a release", file=sys.stderr)
+            if os.environ.get("GITHUB_ACTIONS") and not a.allow_changed_source:
+                print("::error::the sources differ from the recorded ones")
             return 0 if a.allow_changed_source else 1
         problems, remarks = compare(one, manifest)
     for x in remarks:
         print("note:", x)
     for x in problems[:50]:
         print(x, file=sys.stderr)
+    if problems and os.environ.get("GITHUB_ACTIONS"):
+        print("::error::" + "%0A".join(problems[:20]))
     print(f"{sum(len(x['files']) for x in manifest['archives'].values())} files compared with the manifest, {len(problems)} differences")
     return 1 if problems else 0
 
