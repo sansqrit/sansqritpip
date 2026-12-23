@@ -1,3 +1,16 @@
+## 2.0.0a28
+
+- Reverse derivatives through real and complex arrays and circuits; shift rule, natural gradient and shots that grow with the noise.
+- `compare_models` gives every method the same trials, chooses on validation rows and tests once; series are tested forward in time.
+- Trained, projected and repaired quantum kernels, kernels with landmarks, and blocks that are kept when rows are added.
+- `ParameterSweep` evaluates one circuit for many settings with exact derivatives; `compile_model` shortens circuits and keeps the derivatives.
+- Learned choices of simulator, contraction order and cache, inside limits that are calculated and not learned.
+- Optional: a PyTorch layer, JAX functions and scikit-learn estimators (`pip install sansqrit[ml]`), and exchange of trainable circuits with Qiskit and PennyLane.
+- Task contract, data quality, experiment log, portable models, group reports, model registry with shadow and rollback, drift alarms, private training.
+- `docs/LEARNING_RESULTS.md` compares all of this with classical methods.
+- Fixed: when two processes shared a `PlanCache`, its index could keep an entry whose file was already removed. Results were right, but the entry used up space in the limit.
+- 67 acceptance rows completed; 181 remain partial, 299 not available, 28 outside the package.
+
 ## 2.0.0a27
 
 - SMX files for matrices in six layouts with a digest for each part, positions of up to 500 bits and exact values.

@@ -245,6 +245,24 @@ def test_many_threads_share_one_plan_cache(tmp_path):
     assert cache.store.size() <= 20_000 and {p.name for p in cache.store.files()} == {e["blob"] for e in json.loads((tmp_path / "plans.json").read_text()).values()} and not list(tmp_path.glob("**/*.tmp"))
 
 
+def test_an_entry_whose_file_another_process_removed_is_forgotten(tmp_path):
+    """The other process evicts between our reading and our writing of the index, so we write its entry back."""
+    a, b = (PlanCache(tmp_path, max_bytes=20_000, min_gain=0) for _ in range(2))
+    a.get("old", [], lambda: b"o" * 500)
+    lost = {e["blob"] for e in json.loads((tmp_path / "plans.json").read_text()).values()}
+
+    def build():
+        index = b._load()
+        for k in list(index):
+            b._drop(index, k)
+        b._save(index)
+        return b"n" * 500
+    a.get("new", [], build)
+    index = json.loads((tmp_path / "plans.json").read_text())
+    assert {e["blob"] for e in index.values()} == {p.name for p in a.store.files()} and not lost & {e["blob"] for e in index.values()} and len(index) == 1
+    assert a.get("old", [], lambda: b"o" * 500) == b"o" * 500 and a.stats["damaged"] == 0
+
+
 def test_two_processes_share_a_cache_folder(tmp_path):
     import os
     import subprocess

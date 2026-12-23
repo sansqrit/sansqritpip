@@ -8,7 +8,7 @@ from sansqrit.catalog.status_a27 import CHANGES
 
 def test_version_and_rows():
     rows = {r["id"]: r for r in catalog.rows()}
-    assert sq.__version__ == "2.0.0a27" and len(CHANGES) == 49
+    assert len(CHANGES) == 49
     assert all(rows[k]["status"] == "available" and rows[k]["apis"] == v[1] and rows[k]["note"] == v[2] for k, v in CHANGES.items())
 
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sansqrit"
-version = "2.0.0a27"
+version = "2.0.0a28"
 description = "Sansqrit: quantum DSL and simulators plus verified decision functions (routing, rostering, job shop, portfolio, LP/MILP, DC power flow) with classical baselines, evidence passports and optional quantum comparison."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -57,6 +57,10 @@ qsim = ["qsimcirq>=0.21"]
 cirq = ["cirq-core>=1.4", "ply>=3.11"]
 braket = ["amazon-braket-sdk>=1.80"]
 pennylane = ["pennylane>=0.40"]
+torch = ["torch>=2.4"]
+jax = ["jax>=0.4.35"]
+sklearn = ["scikit-learn>=1.6"]
+ml = ["torch>=2.4", "jax>=0.4.35", "scikit-learn>=1.6"]
 interop = ["qiskit>=1", "cirq-core>=1.4", "ply>=3.11", "amazon-braket-sdk>=1.80", "pennylane>=0.40"]
 all = ["numpy>=1.26", "scipy>=1.11", "ortools>=9.10", "openpyxl>=3.1", "pyarrow>=14", "pandas>=2", "qiskit>=1", "cirq-core>=1.4", "ply>=3.11", "amazon-braket-sdk>=1.80", "pennylane>=0.40", "stim>=1.13", "pymatching>=2.1", "ray>=2", "dask[distributed]>=2024", "mpi4py>=4"]
 

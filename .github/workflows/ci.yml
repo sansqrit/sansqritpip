@@ -50,7 +50,20 @@ jobs:
           python-version: "3.12"
       - run: pip install ".[${{ matrix.name }}]" pytest hypothesis packaging ${{ matrix.packages }}
       - name: Compare with ${{ matrix.name }}
-        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a21_sdk.py tests/test_a21_coverage.py tests/test_a22_compiler.py tests/test_a22_gate_conventions.py tests/test_a22_qec.py tests/test_a23_controlflow.py tests/test_a23_formats.py tests/test_a23_braket.py tests/test_a24_stack.py tests/test_a24_device.py
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a21_sdk.py tests/test_a21_coverage.py tests/test_a22_compiler.py tests/test_a22_gate_conventions.py tests/test_a22_qec.py tests/test_a23_controlflow.py tests/test_a23_formats.py tests/test_a23_braket.py tests/test_a24_stack.py tests/test_a24_device.py tests/test_a28_frameworks.py
+  learning:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install ".[jax,sklearn]" pytest hypothesis packaging pytest-xdist
+      - name: Compare with PyTorch, JAX and scikit-learn
+        env:
+          OMP_NUM_THREADS: "1"
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -n auto tests/test_a28_frameworks.py tests/test_a28_train.py tests/test_a28_kernels.py tests/test_a28_release.py
   docs:
     runs-on: ubuntu-latest
     steps:

@@ -17,7 +17,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SKIP = {"sansqrit.__main__"}
 # These need another SDK to import, so they are read from their source text. That keeps the file the same everywhere.
-READ_ONLY = {"sansqrit.pennylane_a21": "PennyLane", "sansqrit.qiskit_primitives_a21": "Qiskit"}
+READ_ONLY = {"sansqrit.pennylane_a21": "PennyLane", "sansqrit.qiskit_primitives_a21": "Qiskit", "sansqrit.torch_a28": "PyTorch",
+             "sansqrit.jax_a28": "JAX", "sansqrit.sklearn_a28": "scikit-learn"}
 
 
 def signature(obj) -> str:

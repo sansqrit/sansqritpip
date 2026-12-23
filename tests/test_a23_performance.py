@@ -42,7 +42,7 @@ def test_identical_code_passes_and_a_real_slowdown_fails(versions):
 
 def test_only_a_matching_approval_lets_a_slowdown_through(versions):
     make, path = versions
-    old, slow = make("old"), make("slow", loops=80000)
+    old, slow = make("old"), make("slow", loops=600000)  # 30 times the work, so that other programs on the computer cannot hide it
     ok = {"workload": "work", "max_ratio": 100, "version": "9", "reason": "test", "approved_by": "someone"}
     run = lambda **change: gate.compare(old, slow, path, limit=0.5, samples=3, inner=1, version="9", policy={"approvals": [{**ok, **change}]})
     report = run()

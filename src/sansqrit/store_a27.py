@@ -609,6 +609,9 @@ class PlanCache:
             return {}  # a lost index only costs time
 
     def _save(self, index: dict[str, Any]) -> None:
+        present = {p.name for p in self.store.files()}
+        for k in [k for k, e in index.items() if e["blob"] not in present]:  # removed by another process after we read the index
+            del index[k]
         temp = self._index.with_name(f"plans.{os.getpid()}.{threading.get_ident()}.tmp")
         temp.write_bytes(_json(index))
         try:

@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a28
+
+Exact derivatives through circuits and arrays, quantum kernels and models, and fair comparisons with classical methods on rows that neither side has seen. The same circuits work inside PyTorch, JAX, scikit-learn, Qiskit and PennyLane. All of it is simulated, and the results list the cases that classical methods win. 67 roadmap rows closed; 508 rows of the A20 backlog remain open. See [Alpha 28 architecture and examples](docs/V2_A28_ARCHITECTURE.md) and the [measurements](docs/LEARNING_RESULTS.md). Engineering alpha, not production certified.
+
 # Sansqrit 2.0.0a27
 
 A file format for matrices that keeps every bit and is read in parts, a store and short tokens, products that state their size before they start, and circuits of up to 500 qubits whose amplitudes can be traced to their gates. Measured next to SciPy, also where SciPy is better. 49 roadmap rows closed; 575 rows of the A20 backlog remain open. See [Alpha 27 architecture and examples](docs/V2_A27_ARCHITECTURE.md) and the [measurements](docs/MATRIX_STORAGE_RESULTS.md). Engineering alpha, not production certified.
@@ -83,7 +87,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a27** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a28** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 
