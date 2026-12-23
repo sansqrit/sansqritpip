@@ -33,7 +33,7 @@ jobs:
         env:
           SANSQRIT_SOURCE_TREE: ${{ github.workspace }}
           OMP_NUM_THREADS: "1"
-        run: python -m pytest -o addopts="" -o pythonpath="" -q -n auto
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -n auto
   sdk:
     runs-on: ubuntu-latest
     strategy:
@@ -50,7 +50,7 @@ jobs:
           python-version: "3.12"
       - run: pip install . pytest hypothesis packaging ${{ matrix.packages }}
       - name: Compare with ${{ matrix.name }}
-        run: python -m pytest -o addopts="" -o pythonpath="" -q -rs tests/test_a21_sdk.py tests/test_a21_coverage.py tests/test_a22_compiler.py tests/test_a22_gate_conventions.py tests/test_a22_qec.py tests/test_a23_controlflow.py tests/test_a23_formats.py tests/test_a23_braket.py
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a21_sdk.py tests/test_a21_coverage.py tests/test_a22_compiler.py tests/test_a22_gate_conventions.py tests/test_a22_qec.py tests/test_a23_controlflow.py tests/test_a23_formats.py tests/test_a23_braket.py
   docs:
     runs-on: ubuntu-latest
     steps:
@@ -76,7 +76,7 @@ jobs:
         run: |
           rm -rf build src/*.egg-info
           python tools/run_demos.py
-      - run: python -m pytest -o addopts="" -o pythonpath="" -q -rs tests/test_a23_notebook.py
+      - run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a23_notebook.py
   performance:
     runs-on: ubuntu-latest
     steps:
