@@ -103,7 +103,7 @@ from sansqrit.interop import to_cirq
 print(to_cirq(sq.CircuitIR(2, 2).h(0).cx(0, 1).measure([0, 1], [0, 1])))
 ```
 
-Python source for Cirq can be written without Cirq. Cirq's reader has no barrier, so barriers are left out and a comment says so.
+Python source for Cirq can be written without Cirq. To run it, install `cirq-core` and `ply`, or `sansqrit[cirq]`. Cirq's reader has no barrier, so barriers are left out and a comment says so.
 
 ```python
 import sansqrit as sq

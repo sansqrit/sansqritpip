@@ -40,15 +40,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: qiskit, packages: "qiskit qiskit-aer qiskit-qasm3-import"}
-          - {name: cirq, packages: "cirq-core qsimcirq stim pymatching"}
-          - {name: pennylane, packages: "pennylane amazon-braket-sdk"}
+          - {name: qiskit, packages: "qiskit-aer qiskit-qasm3-import"}
+          - {name: cirq, packages: "qsimcirq stim pymatching"}
+          - {name: pennylane, packages: "amazon-braket-sdk"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install . pytest hypothesis packaging ${{ matrix.packages }}
+      - run: pip install ".[${{ matrix.name }}]" pytest hypothesis packaging ${{ matrix.packages }}
       - name: Compare with ${{ matrix.name }}
         run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a21_sdk.py tests/test_a21_coverage.py tests/test_a22_compiler.py tests/test_a22_gate_conventions.py tests/test_a22_qec.py tests/test_a23_controlflow.py tests/test_a23_formats.py tests/test_a23_braket.py
   docs:
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install ".[ortools,data]" qiskit qiskit-aer cirq-core pennylane amazon-braket-sdk stim pymatching
+      - run: pip install ".[ortools,data,cirq]" qiskit qiskit-aer pennylane amazon-braket-sdk stim pymatching
       - name: Run every documented snippet, command and example, and request every link
         run: |
           rm -rf build src/*.egg-info

@@ -413,6 +413,18 @@ print(json.dumps([[complex(x).real, complex(x).imag] for x in Statevector(circui
     assert abs(np.vdot(v, c.statevector())) == pytest.approx(1, abs=1e-9)
 
 
+def test_the_cirq_extra_covers_what_the_script_needs():
+    """Up to 2.0.0a22 neither the extra nor the script named ``ply``, which Cirq's QASM reader imports."""
+    import re
+    from pathlib import Path
+    from sansqrit.compiler_exports import sdk_source
+    project = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8")
+    for extra in ("cirq", "interop", "all"):
+        [line] = re.findall(rf"^{extra} = (.*)$", project, re.M)
+        assert "cirq-core" in line and '"ply' in line
+    assert "pip install cirq-core ply" in sdk_source(exportable(), "cirq").splitlines()[0]
+
+
 def test_generated_cirq_script_runs_on_its_own():
     pytest.importorskip("cirq")
     from sansqrit.compiler_exports import sdk_source
