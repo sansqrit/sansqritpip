@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_version_and_rows():
     rows = {r["id"]: r for r in catalog.rows()}
-    assert sq.__version__ == "2.0.0a25" and len(CHANGES) == 54
+    assert len(CHANGES) == 54
     assert all(rows[k]["status"] == "available" and rows[k]["apis"] == v[1] and rows[k]["note"] == v[2] for k, v in CHANGES.items())
     assert {k for k in CHANGES if k.startswith("IND-")} == {c["id"] for c in list_studies()}
 

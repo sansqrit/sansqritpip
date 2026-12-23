@@ -9,7 +9,7 @@ What happens to each fenced block:
 
 * ``python``     run in order in one namespace per document, in a new process and an empty folder
 * ``sansqrit``   run on its own
-* ``bash``/``sh``  every ``sansqrit`` command is run; ``pip install`` extras, tools, modules and test patterns must exist;
+* ``bash``/``sh``  every ``sansqrit`` and ``python -m sansqrit...`` command is run; ``pip install`` extras, tools, modules and test patterns must exist;
                  the few remaining shell words are on a list, anything else fails
 * ``json``       parsed; ``mermaid`` must name a known diagram type; ``text`` is not code
 
@@ -166,6 +166,9 @@ def command(line: str, work: Path) -> str | None:
         return next((f"no file {w}" for w in words[1:] if w.startswith("tests/") and not (ROOT / w).exists()), None)
     if words[0] in {"build", "twine", "venv"}:
         return None
+    if words[0].startswith("sansqrit."):
+        r = subprocess.run([sys.executable, "-W", "ignore", "-m", *words], cwd=work, capture_output=True, text=True, timeout=300, env={**os.environ, "PYTHONPATH": str(ROOT / "src")})
+        return f"exit code {r.returncode}: {r.stderr[-300:]}" if r.returncode else None
     return f"unknown command {words[0]!r}"
 
 

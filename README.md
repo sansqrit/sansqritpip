@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a26
+
+Answers before a deadline, repair of plans that break rules, and daily operation: checked downloads, schema changes, triggers, workflows that survive a crash, monitoring, spending limits and data sets with a licence and digest. 32 roadmap rows closed; 624 rows of the A20 backlog remain open. See [Alpha 26 architecture and examples](docs/V2_A26_ARCHITECTURE.md). Engineering alpha, not production certified.
+
 # Sansqrit 2.0.0a25
 
 42 industry studies that compare a method with the established classical one on instances it was not tuned on, and a workspace with signed-in tenants, approval before writeback, an audit record and retention. 54 roadmap rows closed; 656 rows of the A20 backlog remain open. See [Alpha 25 architecture and examples](docs/V2_A25_ARCHITECTURE.md). Engineering alpha, not production certified.
@@ -75,7 +79,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a25** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a26** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 

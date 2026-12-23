@@ -1,3 +1,13 @@
+## 2.0.0a26
+
+- `solve_before` returns a checked answer before a deadline or says that there is none; `tournament` compares solvers on one problem; plans can be repaired, adapted and solved in parts.
+- Downloads with checks of address, size and digest; paged services; credentials that are removed from output; runs without a network.
+- Bounded queues, summaries of files larger than memory, schema changes, triggers, workflows that continue after a crash, monitoring, spending limits and rules for claims.
+- Data sets with licence and digest, time series without leakage, scenarios, a choice of encoding by measured cost, and job limits.
+- `tools/check_docs.py` also runs `python -m sansqrit.<module>` commands.
+- Fixed (also in 2.0.0a24 and 2.0.0a25): recipes failed on Python 3.10.
+- 32 acceptance rows completed; 195 remain partial, 401 not available, 28 outside the package.
+
 ## 2.0.0a25
 
 - 42 industry studies (`study("IND-062")`): business measures, broken rules, time, price and intervals next to MILP, CP-SAT, OR-Tools routing and others. All results are in docs/INDUSTRY_STUDIES.md, including the many in which the classical method wins.
