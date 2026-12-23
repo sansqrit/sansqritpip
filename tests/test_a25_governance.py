@@ -281,27 +281,27 @@ def test_no_restricted_values_reach_logs_or_the_audit_record(shop):
     log.addHandler(handler)
     token, web = shop.tokens["acme-admin"], ".".join(("eyJhbGciOiJIUzI1NiJ9", "eyJzdWIiOiIxIn0", "abcDEF123"))
     try:
-        log.info("loaded salary=%s for %s", 98765, {"diagnosis": "flu-x", "city": "Pune"})
-        log.info("body %s", json.dumps({"salary": [98765, 98766], "password": "hunter-2", "city": "Pune"}))
-        log.info("salary: '98765, or more' city=Pune")
+        log.info("loaded salary=%s for %s", 987654321, {"diagnosis": "flu-x", "city": "Pune"})
+        log.info("body %s", json.dumps({"salary": [987654321, 987654322], "password": "hunter-2", "city": "Pune"}))
+        log.info("salary: '987654321, or more' city=Pune")
         log.warning("Authorization: Bearer abcdefgh12345678 and %s and %s", token, web)
         log.info("%(diagnosis)s in %(city)s", {"diagnosis": "flu-x", "city": "Pune"})
-        log.info("wrong %d", "salary=98765")
+        log.info("wrong %d", "salary=987654321")
         try:
-            raise ValueError("salary=98765 is too high")
+            raise ValueError("salary=987654321 is too high")
         except ValueError:
             log.exception("failed")
     finally:
         log.removeHandler(handler)
     text = stream.getvalue()
-    for bad in ("98765", "98766", "flu-x", "hunter-2", "abcdefgh12345678", token, web):
+    for bad in ("987654321", "987654322", "flu-x", "hunter-2", "abcdefgh12345678", token, web):
         assert bad not in text, bad
     assert text.count("Pune") == 4 and "ValueError [details removed]" in text
     with pytest.raises(SansqritError):
-        shop.acme_planner.run(PACK, {"values": [98765], "weights": [98766, 1], "capacity": 1}, keep_days=1)
-    shop.acme_planner.run(PACK, {"values": [98765], "weights": [1], "capacity": 1}, keep_days=1)
-    record = json.dumps(shop.acme_auditor.audit())
-    assert "98765" not in record and "98766" not in record and "run failed" in record
+        shop.acme_planner.run(PACK, {"values": [987654321], "weights": [987654322, 1], "capacity": 1}, keep_days=1)
+    shop.acme_planner.run(PACK, {"values": [987654321], "weights": [1], "capacity": 1}, keep_days=1)
+    record = json.dumps(shop.acme_auditor.audit())  # nine digits: shorter numbers turn up in hashes by chance
+    assert "987654321" not in record and "987654322" not in record and "run failed" in record
 
 
 def test_wrong_requests(shop):
