@@ -20,6 +20,23 @@ from .errors import SecurityError
 MAX_WORKER_PAYLOAD_BYTES = int(os.environ.get("SANSQRIT_MAX_PAYLOAD", 64 * 1024 * 1024))
 
 
+def gunzip(data: bytes, max_bytes: int) -> bytes:
+    """Unpack gzip data, but never more than ``max_bytes``: a small message can otherwise expand to gigabytes."""
+    import zlib
+
+    from .errors import ResourceLimitExceeded, ValidationError
+    d = zlib.decompressobj(31)
+    try:
+        out = d.decompress(data, max_bytes + 1)
+    except zlib.error as exc:
+        raise ValidationError(f"the compressed data is damaged ({exc})") from None
+    if len(out) > max_bytes:
+        raise ResourceLimitExceeded(f"the data unpacks to more than {max_bytes} bytes")
+    if not d.eof or d.unused_data:
+        raise ValidationError("the compressed data is cut off or has extra content")
+    return out
+
+
 def workspace_root() -> Path:
     root = os.environ.get("SANSQRIT_WORKSPACE")
     return Path(root).expanduser().resolve() if root else Path.cwd().resolve()

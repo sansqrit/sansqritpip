@@ -1,3 +1,14 @@
+## 2.0.0a27
+
+- SMX files for matrices in six layouts with a digest for each part, positions of up to 500 bits and exact values.
+- A content-addressed store, texts for QR codes, sweeps stored as changes, rounded states with a stated loss, Parquet, and checked NPZ and Matrix Market files.
+- `product` forecasts size and memory, chooses a route and gives the reason; `ProductPlan` keeps the structure for other values; `exact_product` calculates with fractions.
+- `lower_circuit` turns circuits of up to 500 qubits into local matrices; `trace` names the gates behind an amplitude.
+- `docs/MATRIX_STORAGE_RESULTS.md` compares all of this with SciPy.
+- Security: cluster workers, their clients and the artifact store limit the size of unpacked data. Before, a small message could expand to gigabytes.
+- Fixed: `matrix_engine.decode_matrix`, `decode_expression` and `FormulaStore` raise `ValidationError` for deeply nested input instead of `RecursionError`.
+- 49 acceptance rows completed; 191 remain partial, 356 not available, 28 outside the package.
+
 ## 2.0.0a26
 
 - `solve_before` returns a checked answer before a deadline or says that there is none; `tournament` compares solvers on one problem; plans can be repaired, adapted and solved in parts.

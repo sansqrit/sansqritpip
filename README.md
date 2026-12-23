@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a27
+
+A file format for matrices that keeps every bit and is read in parts, a store and short tokens, products that state their size before they start, and circuits of up to 500 qubits whose amplitudes can be traced to their gates. Measured next to SciPy, also where SciPy is better. 49 roadmap rows closed; 575 rows of the A20 backlog remain open. See [Alpha 27 architecture and examples](docs/V2_A27_ARCHITECTURE.md) and the [measurements](docs/MATRIX_STORAGE_RESULTS.md). Engineering alpha, not production certified.
+
 # Sansqrit 2.0.0a26
 
 Answers before a deadline, repair of plans that break rules, and daily operation: checked downloads, schema changes, triggers, workflows that survive a crash, monitoring, spending limits and data sets with a licence and digest. 32 roadmap rows closed; 624 rows of the A20 backlog remain open. See [Alpha 26 architecture and examples](docs/V2_A26_ARCHITECTURE.md). Engineering alpha, not production certified.
@@ -79,7 +83,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a26** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a27** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 

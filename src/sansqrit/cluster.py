@@ -41,12 +41,19 @@ def encode_compressed_payload(payload: dict) -> dict:
     return {"cmd": "compressed", "codec": "gzip+base64", "payload": base64.b64encode(gzip.compress(_json_bytes(payload))).decode("ascii")}
 
 
-def decode_compressed_payload(envelope: dict) -> dict:
+def _unpacked_limit(max_payload: int | None = None) -> int:
+    from .security import MAX_WORKER_PAYLOAD_BYTES
+    return 4 * int(max_payload or MAX_WORKER_PAYLOAD_BYTES)
+
+
+def decode_compressed_payload(envelope: dict, *, max_bytes: int | None = None) -> dict:
+    """The message in a compressed envelope. Its unpacked size is limited to four times the largest payload."""
     if envelope.get("cmd") != "compressed":
         return envelope
     if envelope.get("codec") != "gzip+base64":
         raise QuantumError(f"unsupported compression codec {envelope.get('codec')!r}")
-    return json.loads(gzip.decompress(base64.b64decode(envelope["payload"])).decode("utf-8"))
+    from .security import gunzip
+    return json.loads(gunzip(base64.b64decode(envelope["payload"]), max_bytes or _unpacked_limit()).decode("utf-8"))
 
 
 class _ShardStore:
@@ -117,7 +124,7 @@ class _ThreadedWorker:
                     if not verify(self.token, body, req.get("sig")):
                         raise PermissionError("authentication failed")
                     req = req.get("payload") or {}
-                req = decode_compressed_payload(req)
+                req = decode_compressed_payload(req, max_bytes=_unpacked_limit(self.max_payload))
                 resp = self._dispatch(req)
             except Exception as exc:
                 resp = {"ok": False, "error": str(exc)}
@@ -151,8 +158,11 @@ class _ThreadedWorker:
             path.write_bytes(gzip.compress(_json_bytes(data)))
             return {"ok": True, "path": str(path), "nnz": len(data["state"])}
         if cmd == "restore":
-            from .security import safe_path
-            data = json.loads(gzip.decompress(safe_path(req["path"]).read_bytes()).decode("utf-8"))
+            from .security import gunzip, safe_path
+            path, limit = safe_path(req["path"]), _unpacked_limit(self.max_payload)
+            if path.stat().st_size > limit:
+                raise ValueError(f"the checkpoint is larger than {limit} bytes")
+            data = json.loads(gunzip(path.read_bytes(), limit).decode("utf-8"))
             with self.store.lock:
                 self.store.n_qubits = int(data["n_qubits"])
                 self.store.state = decode_state(data.get("state", {}))
@@ -226,7 +236,9 @@ class WorkerClient:
                 sock.shutdown(socket.SHUT_WR)
             except OSError:
                 pass
-            line = sock.makefile("rb").readline()
+            line = sock.makefile("rb").readline(_unpacked_limit() + 1)
+            if len(line) > _unpacked_limit():
+                raise QuantumError(f"the response of worker {self.host}:{self.port} is larger than {_unpacked_limit()} bytes")
         if not line:
             raise QuantumError(f"worker {self.host}:{self.port} returned no response")
         resp = json.loads(line.decode("utf-8"))

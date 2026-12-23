@@ -66,7 +66,7 @@ def decode_expression(raw,*,max_nodes=10000,max_bytes=16<<20):
         e=load(root)
         if len(cache)!=len(nodes):raise ValidationError("unreachable expression nodes")
         return e
-    except (ValueError,TypeError,KeyError,UnicodeError,AttributeError) as e:raise ValidationError("invalid expression encoding") from e
+    except (ValueError,TypeError,KeyError,UnicodeError,AttributeError,OverflowError,RecursionError) as e:raise ValidationError("invalid expression encoding") from e
 
 class ExpressionStore:
     def __init__(self,path,*,max_bytes=64<<20,max_payload=16<<20):

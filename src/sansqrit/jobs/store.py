@@ -241,15 +241,17 @@ class ArtifactStore:
         data = json.dumps(to_jsonable(obj), sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
         return self.put_bytes(data, kind=kind, job_id=job_id, meta=meta)
 
-    def get_bytes(self, artifact_id: str) -> bytes:
+    def get_bytes(self, artifact_id: str, *, max_bytes: int = 1 << 30) -> bytes:
         import hashlib
+
+        from ..security import gunzip
         p = self._path(artifact_id)
         if not p.exists():
             raise ValidationError(f"artifact {artifact_id} not found")
         from ..errors import VerificationError
         try:
-            data = gzip.decompress(p.read_bytes())
-        except (OSError, EOFError, gzip.BadGzipFile) as exc:
+            data = gunzip(p.read_bytes(), max_bytes)
+        except (OSError, ValidationError) as exc:
             raise VerificationError(f"artifact {artifact_id} is corrupted and cannot be read ({exc})",
                                     remediation="Re-run the job; do not use this artifact.") from None
         if hashlib.sha256(data).hexdigest() != artifact_id:

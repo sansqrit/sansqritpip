@@ -477,7 +477,7 @@ def decode_matrix(raw: bytes) -> SparseMatrix:
             if not _integer(k) or not 0<=k<len(values): raise ValueError("invalid dictionary index")
             entries.append((i,j,values[k]))
         return SparseMatrix(tuple(d["shape"]),tuple(entries))
-    except (TypeError,ValueError,KeyError,IndexError,struct.error) as e:
+    except (TypeError,ValueError,KeyError,IndexError,AttributeError,OverflowError,RecursionError,struct.error) as e:
         raise ValidationError("invalid matrix encoding") from e
 
 
@@ -580,4 +580,4 @@ class FormulaStore:
             p=FormulaPlan(aa,bb,a,b,terms)
             if p.fingerprint()!=key:raise ValueError("fingerprint")
             return p
-        except (ValueError,TypeError,KeyError,IndexError) as e:raise ValidationError("invalid formula plan") from e
+        except (ValueError,TypeError,KeyError,IndexError,AttributeError,OverflowError,RecursionError) as e:raise ValidationError("invalid formula plan") from e
