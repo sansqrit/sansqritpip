@@ -16,3 +16,4 @@ venv/
 .vscode/
 .DS_Store
 acceptance_report.json
+/checkpoint/
