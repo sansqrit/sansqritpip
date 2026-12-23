@@ -66,10 +66,24 @@ Optional compare_quantum=True for eligible all-binary integer-coefficient Indust
 The local Excel request template uses strict literal JSON cells. Formulas are not executed; workbook macros/external links and extreme expansion refused. No native Excel add-in or hosted execution. Python runtime and openpyxl extra still required.
 ```sh
 sansqrit workbook template request.xlsx --function optimization.knapsack
+```
+Fill the "JSON value" column in Excel and save. A list is written as `[6, 5, 4]`; a plain number may be typed as usual. The same step from Python:
+```python
+import openpyxl
+
+book = openpyxl.load_workbook("request.xlsx")
+answers = {"values": "[6, 5, 4]", "weights": "[3, 2, 2]", "capacity": 4}
+for row in book["Request"].iter_rows(min_row=3):
+    if row[0].value in answers:
+        row[1].value = answers[row[0].value]
+book.save("request.xlsx")
+```
+Then plan and run:
+```sh
 sansqrit workbook plan request.xlsx
 sansqrit workbook run request.xlsx
 ```
-Fill input JSON cells in Excel before planning. Dry-run is default in Python run_workbook.
+ Dry-run is default in Python run_workbook.
 
 ## Scope tracking and validation
 244 available, 408 partially implemented, 713 unavailable and 28 outside-package roadmap entries (1,393 total). 119 status transitions since Alpha 6, including 118 previously unavailable rows receiving bounded implementations or partial scope. Callable industry names do not mean completion of all acceptance criteria. See full catalog JSON and remaining rows; all prior statuses and acceptance criteria preserved with scoped notes. Detailed model cards, educational sample inputs, test logs and benchmark included. The package remains engineering alpha; do not publish or deploy as production-certified.

@@ -515,6 +515,15 @@ class CircuitIR:
             lines.append(f"{k:4d}  {ins.name}{'(' + ps + ')' if ps else ''} q{list(ins.qubits)}{extra}{cond}")
         return "\n".join(lines)
 
+    def _repr_svg_(self) -> str | None:
+        """Diagram for notebooks; larger circuits show their text form instead."""
+        from ..compiler_a7 import circuit_svg
+        from ..errors import ResourceLimitExceeded
+        try:
+            return circuit_svg(self)
+        except ResourceLimitExceeded:
+            return None
+
     def __repr__(self) -> str:
         return f"CircuitIR({self.name!r}, n_qubits={self.n_qubits}, n_clbits={self.n_clbits}, ops={len(self)}, params={self.num_parameters})"
 

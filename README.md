@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a23
+
+Signed third-party plugins, programs with branches and loops on measured bits, readers for standard routing and scheduling benchmark files, interactive notebooks, and documentation whose examples are all run in CI. 19 roadmap rows closed; 753 rows of the A20 backlog remain open. See [Alpha 23 architecture and examples](docs/V2_A23_ARCHITECTURE.md). Engineering alpha, not production certified.
+
 # Sansqrit 2.0.0a22
 
 Circuit synthesis and routing, algorithm circuits, small-molecule chemistry, and error-correcting codes with decoders. It also corrects the `ECR` and `DCX` gates, which were wrong in every earlier release, and closes a hole that let a crafted `.sq` file run commands on the host. 76 roadmap rows closed; 772 rows of the A20 backlog remain open. See [Alpha 22 architecture and examples](docs/V2_A22_ARCHITECTURE.md). Engineering alpha, not production certified.
@@ -63,7 +67,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a22** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a23** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 
@@ -180,7 +184,10 @@ Every row of the unified register (1,353 rows) and every architecture gap (G-01 
 ```python
 sq.catalog.summary()              # counts by status and priority
 sq.catalog.search("tomography")   # rows with status, release and the APIs that implement them
-sq.catalog.require("AR-001")      # raises FeatureNotAvailableError: never a fabricated result
+try:
+    sq.catalog.require("AR-001")  # a row that is not built raises an error: never a fabricated result
+except sq.errors.FeatureNotAvailableError as error:
+    print(error)
 ```
 
 All 110 industry names in the register run as small reference implementations (since Alpha 7); each one's

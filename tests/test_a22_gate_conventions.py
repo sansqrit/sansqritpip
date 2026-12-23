@@ -106,7 +106,7 @@ def test_release_closures_and_guide_examples():
     import sansqrit as sq
     from sansqrit import catalog
     from sansqrit.catalog.status_a22 import CHANGES
-    assert sq.__version__ == "2.0.0a22" and len(CHANGES) == 76
+    assert len(CHANGES) == 76
     for row, (status, apis, note) in CHANGES.items():
         assert catalog.get(row)["status"] == status == "available" and apis and note
     guide = pathlib.Path(sq.__file__).parent / "docs" / "V2_A22_ARCHITECTURE.md"

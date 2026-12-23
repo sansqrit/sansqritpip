@@ -53,7 +53,7 @@ def haversine_matrix(latlon: np.ndarray, radius_km: float = 6371.0088) -> np.nda
 
 
 class VehicleRouting(DecisionFunction):
-    extra_inputs = ("orders", "fleet", "mapping")
+    extra_inputs = ("orders", "fleet", "mapping", "ids")
     manifest = manifest(
         "logistics.vehicle_routing", "Vehicle routing (CVRP with optional time windows)",
         "Plan delivery routes from a depot for a fleet with capacities, optional time windows, service times and a "
@@ -140,6 +140,8 @@ class VehicleRouting(DecisionFunction):
             caps = [float(c) for c in veh]
         if not caps or any(c < 0 for c in caps):
             raise ValidationError("vehicle capacities must be non-negative and at least one vehicle is needed")
+        if inputs.get("ids") is not None and len(inputs["ids"]) != n:
+            raise ValidationError(f"ids has {len(inputs['ids'])} entries for {n} locations")
         if demands.max(initial=0) > max(caps):
             j = int(np.argmax(demands))
             raise InfeasibleProblemError(f"location {j} demand {demands[j]:g} exceeds the largest vehicle capacity {max(caps):g}",
@@ -158,10 +160,13 @@ class VehicleRouting(DecisionFunction):
         speed = float(inputs.get("speed", 1.0))
         if speed <= 0:
             raise ValidationError("speed must be positive")
+        max_route = None if inputs.get("max_route_distance") is None else float(inputs["max_route_distance"])
+        if max_route is not None and not max_route >= 0:
+            raise ValidationError("max_route_distance must not be negative")
         inputs.update(D=D, n=n, demands=demands, caps=caps, tw=tw, svc=svc, speed=speed,
                       ids=inputs.get("ids") or [str(i) for i in range(n)],
                       vehicle_names=inputs.get("vehicle_names") or [f"v{k}" for k in range(len(caps))],
-                      max_route=float(inputs["max_route_distance"]) if inputs.get("max_route_distance") else None)
+                      max_route=max_route)
         return inputs
 
     # -------------------------------------------------------------- plan
@@ -253,44 +258,74 @@ def _arrivals(route: list[int], inputs: dict[str, Any]) -> tuple[list[float], bo
     return arr, ok
 
 
+def _int_scale(n: int, *values: Any) -> float:
+    """Factor for a solver that counts in whole numbers: 1 if all values are whole, otherwise up to a billion."""
+    v = np.concatenate([np.asarray(x, dtype=float).ravel() for x in values])
+    v = np.abs(v[np.isfinite(v)])
+    if not v.size or np.array_equal(v, np.rint(v)):
+        return 1.0
+    return min(1e9, 10.0 ** math.floor(math.log10(9e15 / (4.0 * n * max(float(v.max()), 1.0)))))
+
+
 def _solve_ortools(inputs: dict[str, Any], time_limit: float | None) -> SolveOutcome:
     from ortools.constraint_solver import pywrapcp, routing_enums_pb2
     D, n, caps, demands, tw, svc, speed = (inputs[k] for k in ("D", "n", "caps", "demands", "tw", "svc", "speed"))
-    scale = 1000.0
     K = len(caps)
+    limits = [] if inputs["max_route"] is None else [inputs["max_route"]]
+    dscale, lscale = _int_scale(n, D, limits), _int_scale(n, demands, caps)
+    tscale = _int_scale(n, D / speed, svc, tw) if tw else 1.0
+    # Durations are rounded up, and limits get half of the verifier's tolerance, so exact fits are found and late routes are not.
+    up = lambda x, k: np.ceil(np.asarray(x, dtype=float) * k - 1e-6).astype(np.int64)
+    down = lambda x, k: int(math.floor((x + 5e-7) * k))
     mgr = pywrapcp.RoutingIndexManager(n, K, 0)
     model = pywrapcp.RoutingModel(mgr)
-    Di = np.rint(D * scale).astype(np.int64)
+    Di = np.rint(D * dscale).astype(np.int64)
 
     def dist_cb(i, j):
         return int(Di[mgr.IndexToNode(i), mgr.IndexToNode(j)])
     cb = model.RegisterTransitCallback(dist_cb)
     model.SetArcCostEvaluatorOfAllVehicles(cb)
-    dem = np.rint(demands * scale).astype(np.int64)
+    dem = np.rint(demands * lscale).astype(np.int64)
     dcb = model.RegisterUnaryTransitCallback(lambda i: int(dem[mgr.IndexToNode(i)]))
-    model.AddDimensionWithVehicleCapacity(dcb, 0, [int(round(c * scale)) for c in caps], True, "Load")
+    model.AddDimensionWithVehicleCapacity(dcb, 0, [down(c, lscale) for c in caps], True, "Load")
     if inputs["max_route"] is not None:
-        model.AddDimension(cb, 0, int(round(inputs["max_route"] * scale)), True, "Distance")
+        Li = up(D, dscale)
+        lcb = model.RegisterTransitCallback(lambda i, j: int(Li[mgr.IndexToNode(i), mgr.IndexToNode(j)]))
+        model.AddDimension(lcb, 0, down(inputs["max_route"], dscale), True, "Distance")
     if tw:
-        Ti = np.rint((D / speed + svc[:, None]) * scale).astype(np.int64)
+        Ti = up(D / speed + svc[:, None], tscale)
         tcb = model.RegisterTransitCallback(lambda i, j: int(Ti[mgr.IndexToNode(i), mgr.IndexToNode(j)]))
         finite_end = [b for a, b in tw if math.isfinite(b)]
-        horizon = int(round((max(finite_end) if finite_end else float(D.sum() / speed + svc.sum())) * scale)) + 1
+        horizon = int(round((max(finite_end) if finite_end else float(D.sum() / speed + svc.sum())) * tscale)) + 1
         model.AddDimension(tcb, horizon, horizon, False, "Time")
         td = model.GetDimensionOrDie("Time")
         for node in range(1, n):
             a, b = tw[node]
-            td.CumulVar(mgr.NodeToIndex(node)).SetRange(int(round(a * scale)), min(horizon, int(round(b * scale))) if math.isfinite(b) else horizon)
+            td.CumulVar(mgr.NodeToIndex(node)).SetRange(int(up(a, tscale)), min(horizon, down(b, tscale)) if math.isfinite(b) else horizon)
         for k in range(K):
             a, b = tw[0]
-            end = min(horizon, int(round(b * scale))) if math.isfinite(b) else horizon
-            td.CumulVar(model.Start(k)).SetRange(int(round(a * scale)), end)
-            td.CumulVar(model.End(k)).SetRange(int(round(a * scale)), end)
+            end = min(horizon, down(b, tscale)) if math.isfinite(b) else horizon
+            td.CumulVar(model.Start(k)).SetRange(int(up(a, tscale)), end)
+            td.CumulVar(model.End(k)).SetRange(int(up(a, tscale)), end)
     params = pywrapcp.DefaultRoutingSearchParameters()
-    params.first_solution_strategy = routing_enums_pb2.FirstSolutionStrategy.PATH_CHEAPEST_ARC
     params.local_search_metaheuristic = routing_enums_pb2.LocalSearchMetaheuristic.GUIDED_LOCAL_SEARCH
-    params.time_limit.FromMilliseconds(int(1000 * (time_limit or (1.0 if n <= 30 else 5.0))))
-    sol = model.SolveWithParameters(params)
+    first = routing_enums_pb2.FirstSolutionStrategy
+    end_at = time.perf_counter() + (time_limit or (1.0 if n <= 30 else 5.0))
+    left = lambda: max(1, int(1000 * (end_at - time.perf_counter())))
+    rules = (first.PATH_CHEAPEST_ARC, first.PARALLEL_CHEAPEST_INSERTION, first.LOCAL_CHEAPEST_INSERTION, first.FIRST_UNBOUND_MIN_VALUE)
+    # Find any feasible routes first. A rule that gets stuck may only use its share of the time, so the others get their turn.
+    sol, everything = None, params.solution_limit
+    params.solution_limit = 1
+    for k, rule in enumerate(rules):
+        params.first_solution_strategy = rule
+        params.time_limit.FromMilliseconds(max(1, left() // (len(rules) - k)))
+        sol = model.SolveWithParameters(params)
+        if sol is not None:
+            break
+    if sol is not None:
+        params.solution_limit = everything
+        params.time_limit.FromMilliseconds(left())
+        sol = model.SolveFromAssignmentWithParameters(sol, params) or sol
     if sol is None:
         return SolveOutcome("ortools-routing", "infeasible", message="no solution found within the time limit")
     routes = []

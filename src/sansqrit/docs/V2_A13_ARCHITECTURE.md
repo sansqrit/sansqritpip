@@ -33,7 +33,7 @@ N=1<<500
 a=SparseMatrix.from_entries((N,N),{(N-1,9):2})
 b=SparseMatrix.from_entries((N,N),{(9,N-1):3})
 cache=SelectedFormulaStore("plans.sqlite")
-plan=MatrixEngine().selected_cached(a,b,[(N-1,N-1)])
+plan=MatrixEngine().selected_cached(a,b,[(N-1,N-1)],cache)
 assert plan.evaluate(a,b)[(N-1,N-1)]==6
 ```
 Boolean support chain DP accounts for candidate products before numerical execution.

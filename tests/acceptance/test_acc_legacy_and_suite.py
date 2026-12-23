@@ -305,7 +305,9 @@ def test_differential_and_property_suites_pass():
 @covers("NEW-003", "API-040", "ME-068", "CMP-141")
 @pytest.mark.skipif(not SRC, reason="SANSQRIT_SOURCE_TREE not set")
 def test_legacy_0_3_suite_passes():
-    legacy = [p for p in glob.glob(os.path.join(SRC, "tests", "test_*.py")) if "test_v2_" not in p and "examples" not in p]
+    names = ["test_advanced_backends", "test_core", "test_dsl_translation", "test_hierarchical", "test_industry_v036", "test_packaged_lookup", "test_qec"]
+    legacy = [os.path.join(SRC, "tests", n + ".py") for n in names]  # later files run on their own in the main suite
+    assert all(map(os.path.isfile, legacy))
     r = _pytest(legacy)
     assert r.returncode == 0, r.stdout[-2000:]
 

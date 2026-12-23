@@ -295,15 +295,17 @@ simulate(10, engine="sparse", use_lookup=true) {
 Start workers:
 
 ```bash
-sansqrit worker --host 0.0.0.0 --port 8765
-sansqrit worker --host 0.0.0.0 --port 8766
+sansqrit worker --port 8765
+sansqrit worker --port 8766
 ```
+
+These listen on this computer only. To listen on a network address, add `--host 0.0.0.0 --token <shared secret>` and give the same token to the client.
 
 Use from Python:
 
 ```python
 from sansqrit import QuantumEngine
-engine = QuantumEngine.create(120, backend="distributed", addresses=[("10.0.0.1", 8765), ("10.0.0.2", 8766)])
+engine = QuantumEngine.create(120, backend="distributed", addresses=[("127.0.0.1", 8765), ("127.0.0.1", 8766)])
 ```
 
 The built-in distributed backend is correctness-first. It is useful for sparse shard orchestration and testing. For production HPC, a future backend should add MPI/Ray/Dask, compressed amplitude transfer, worker-local gate kernels and topology-aware shard exchange.
@@ -316,14 +318,8 @@ The built-in distributed backend is correctness-first. It is useful for sparse s
 pip install "sansqrit[gpu]"
 ```
 
-```sansqrit
-simulate(24, engine="gpu") {
-    q = quantum_register(24)
-    H(q[0])
-    CNOT(q[0], q[1])
-    print(measure_all(shots=100))
-}
-```
+Select the dense GPU engine with `engine="gpu"` in `simulate(...)`. It needs CuPy and a CUDA device and raises an error without them;
+it never falls back to the processor. No GPU was available to this project, so this engine has only been tested up to that error.
 
 GPU acceleration helps small/medium dense state vectors. It does not make arbitrary dense 120-qubit simulation feasible.
 
@@ -552,14 +548,20 @@ simulate(n_qubits, engine="sparse", n_shards=1, workers=1, seed=null, use_lookup
 ### Shard declarations
 
 ```sansqrit
-shard block_A [0..9]
-apply H on block_A
+simulate(20) {
+    shard block_A [0..9]
+    apply H on block_A
+}
 ```
 
 ### Bridge gate syntax
 
 ```sansqrit
-apply CNOT on q[9], q[10] bridge_mode=sparse
+simulate(20) {
+    q = quantum_register(20)
+    H(q[9])
+    apply CNOT on q[9], q[10] bridge_mode=sparse
+}
 ```
 
 The translator routes this to the engine while retaining the bridge-mode intention for hierarchical backends.

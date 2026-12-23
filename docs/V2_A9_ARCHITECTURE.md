@@ -37,7 +37,8 @@ for i in range(99): c.cz(i,i+1)
 store = PlanStore("plans.sqlite", max_entries=128)
 result = sq.Emulator().planned_amplitude(c, 0, store=store, cache=ExpressionCache())
 print(result.amplitude)
-r = sliced_amplitude(c, 0, workers=2)
+if __name__ == "__main__":  # worker processes import the script again
+    r = sliced_amplitude(c, 0, workers=2)
 ```
 
 Topology digest includes wire count and ordered gate support, not gate values, allowing angle sweeps to reuse an exact path. The persisted plan records version, steps, input count, peak single and live elements, estimated arithmetic. Plan lookup enforces version and limits, and execution rechecks each step and edge. Cache eviction is bounded by entry count. The numeric expression cache keys full operand bytes and contraction axes, returns immutable cached arrays and has an approximate byte accounting budget including operands and outputs. It does not replace numerical calculation on cache misses. The matrix expression module provides frozen nodes, deterministic content digests, bounded materialization and within-evaluation common-subexpression reuse. Identity/permutation/diagonal operations apply to vectors without constructing full matrices. Width catalog is mathematical metadata only, not 500-qubit formula enumeration.

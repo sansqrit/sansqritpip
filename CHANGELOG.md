@@ -1,3 +1,19 @@
+## 2.0.0a23
+
+- Third-party plugins: found without importing them, loaded only after a signed approval of the exact files, with contract tests and an audit log.
+- Programs with `if`, `while` and `for` on measured bits: exact interpreter, compiler, block graph and OpenQASM 3.
+- Readers for TSPLIB95, Solomon, G-set and OR-Library files that refuse anything they do not understand.
+- `explore(circuit)`: a circuit diagram with sliders for notebooks. Eight starter notebooks. New extra `notebook`.
+- `run_braket`: local runs by default; a paid cloud task needs a ticket for exactly that circuit, device and shot count.
+- `format_support()` and docs/FORMATS.md: what each circuit format can carry.
+- Fixed: the `.sq` language refused syntax that its reference describes.
+- Fixed: an idempotency key given with different inputs returned the older result; concurrent processes could run a job twice.
+- Fixed: `max_route_distance=0` was ignored, and tight time windows could be lost to rounding in vehicle routing.
+- Fixed: numbers typed in Excel were refused by business workbooks; Cirq source with barriers did not load in Cirq.
+- CI runs every documented snippet and link, all notebooks, and a speed comparison with the last release.
+- Translating `.sq` programs takes about 40 percent less time.
+- 19 acceptance rows completed; 266 remain partial, 459 not available, 28 outside the package.
+
 ## 2.0.0a22
 
 - **Security:** a crafted `.sq` program could run host commands and open any file in all earlier releases, even with

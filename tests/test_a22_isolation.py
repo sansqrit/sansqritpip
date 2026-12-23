@@ -106,10 +106,11 @@ def test_isolated_program_errors_keep_their_kind():
 
 def test_time_limit_covers_the_program_and_not_the_start():
     import time
-    assert run_isolated("x = 1", seconds=0.5)["values"] == {"x": 1}
     start = time.perf_counter()
     run_isolated("x = 1")
     startup = time.perf_counter() - start
+    # Half of the measured start would never be enough if the start were counted, however busy the computer is.
+    assert run_isolated("x = 1", seconds=max(0.1, startup / 2))["values"] == {"x": 1}
     start = time.perf_counter()
     with pytest.raises(ResourceLimitExceeded, match="time limit"):
         run_isolated("while true {\n    x = 1\n}", seconds=2)

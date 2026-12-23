@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sansqrit"
-version = "2.0.0a22"
+version = "2.0.0a23"
 description = "Sansqrit: quantum DSL and simulators plus verified decision functions (routing, rostering, job shop, portfolio, LP/MILP, DC power flow) with classical baselines, evidence passports and optional quantum comparison."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -49,6 +49,7 @@ decision = ["ortools>=9.10", "openpyxl>=3.1", "pandas>=2"]
 qec = ["stim>=1.13", "pymatching>=2.1"]
 tensor = ["numpy>=1.26"]
 diagrams = ["matplotlib>=3.7"]
+notebook = ["ipywidgets>=8", "ipykernel>=6", "nbclient>=0.9", "nbformat>=5"]
 gpu = ["cupy-cuda12x>=13"]
 qiskit = ["qiskit>=1", "qiskit-qasm3-import>=0.5"]
 aer = ["qiskit>=1", "qiskit-aer>=0.15"]

@@ -77,13 +77,8 @@ Noise functions:
 pip install sansqrit[gpu]
 ```
 
-```sansqrit
-simulate(20, engine="gpu") {
-    H(0)
-    CNOT(0, 1)
-    print(measure_all(shots=100))
-}
-```
+Select the dense GPU engine with `engine="gpu"` in `simulate(...)`. It needs CuPy and a CUDA device and raises an error without them;
+it never falls back to the processor. No GPU was available to this project, so this engine has only been tested up to that error.
 
 The GPU backend is dense. It accelerates moderate state vectors but cannot store arbitrary 150-qubit dense states.
 
@@ -92,16 +87,18 @@ The GPU backend is dense. It accelerates moderate state vectors but cannot store
 Start workers on machines reachable by TCP:
 
 ```bash
-sansqrit worker --host 0.0.0.0 --port 8765
-sansqrit worker --host 0.0.0.0 --port 8766
+sansqrit worker --port 8765
+sansqrit worker --port 8766
 ```
+
+These listen on this computer only. To listen on a network address, add `--host 0.0.0.0 --token <shared secret>` and give the same token to the client.
 
 Use from Python:
 
 ```python
 from sansqrit.cluster import DistributedSparseEngine
 
-engine = DistributedSparseEngine.from_addresses(150, ["worker-a:8765", "worker-b:8766"])
+engine = DistributedSparseEngine.from_addresses(150, ["127.0.0.1:8765", "127.0.0.1:8766"])
 engine.apply("H", 0)
 engine.apply("CNOT", 0, 149)
 print(engine.measure_all(100))
@@ -127,10 +124,31 @@ from sansqrit import Circuit
 from sansqrit.interop import to_qiskit, to_cirq, to_braket, apply_to_pennylane
 
 circuit = Circuit(2).H(0).CNOT(0, 1)
+```
+
+Each converter needs its own package:
+
+```python
 qc = to_qiskit(circuit)
+```
+
+```python
 cc = to_cirq(circuit)
+```
+
+```python
 braket_circuit = to_braket(circuit)
-qml_function = apply_to_pennylane(circuit)
+```
+
+```python
+import pennylane as qml
+
+@qml.qnode(qml.device("default.qubit", wires=2))
+def state():
+    apply_to_pennylane(circuit)
+    return qml.state()
+
+state()
 ```
 
 ## Formal verification helpers

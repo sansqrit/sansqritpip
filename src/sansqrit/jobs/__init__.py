@@ -23,5 +23,10 @@ def cancel(job_id):
     return JobManager.default().cancel(job_id)
 
 
+def abandon(job_id, *, note="its process ended"):
+    """Mark an unfinished job whose process is gone as failed, so that its key can be used again."""
+    return JobManager.default().abandon(job_id, note=note)
+
+
 def replay(job_id):
     return JobManager.default().replay(job_id)

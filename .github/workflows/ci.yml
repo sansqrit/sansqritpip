@@ -50,7 +50,47 @@ jobs:
           python-version: "3.12"
       - run: pip install . pytest hypothesis packaging ${{ matrix.packages }}
       - name: Compare with ${{ matrix.name }}
-        run: python -m pytest -o addopts="" -o pythonpath="" -q -rs tests/test_a21_sdk.py tests/test_a21_coverage.py
+        run: python -m pytest -o addopts="" -o pythonpath="" -q -rs tests/test_a21_sdk.py tests/test_a21_coverage.py tests/test_a22_compiler.py tests/test_a22_gate_conventions.py tests/test_a22_qec.py tests/test_a23_controlflow.py tests/test_a23_formats.py tests/test_a23_braket.py
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[ortools,data]" qiskit qiskit-aer cirq-core pennylane amazon-braket-sdk stim pymatching
+      - name: Run every documented snippet, command and example, and request every link
+        run: |
+          rm -rf build src/*.egg-info
+          python tools/check_docs.py --online --jobs 4 --require qiskit --require qiskit_aer --require cirq --require pennylane --require braket --require openpyxl
+      - run: python tools/build_api_index.py --check
+  demos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[notebook,ortools,data]" pytest
+      - name: Run every notebook and example in a new kernel
+        run: |
+          rm -rf build src/*.egg-info
+          python tools/run_demos.py
+      - run: python -m pytest -o addopts="" -o pythonpath="" -q -rs tests/test_a23_notebook.py
+  performance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy scipy ortools
+      - name: Compare the speed with the last release
+        env:
+          OMP_NUM_THREADS: "1"
+        run: python tools/performance_gate.py
   build:
     runs-on: ubuntu-latest
     steps:

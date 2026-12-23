@@ -62,14 +62,15 @@ Built-in TCP sparse workers support:
 Start workers:
 
 ```bash
-sansqrit worker --host 0.0.0.0 --port 8765
+sansqrit worker --port 8765
+sansqrit worker --port 8766
 ```
 
 Use from Python:
 
 ```python
 from sansqrit.cluster import DistributedSparseEngine
-eng = DistributedSparseEngine.from_addresses(120, [("worker1", 8765), ("worker2", 8765)])
+eng = DistributedSparseEngine.from_addresses(120, [("127.0.0.1", 8765), ("127.0.0.1", 8766)])
 eng.apply_batch([
     ("H", (0,), ()),
     ("CNOT", (0, 1), ()),

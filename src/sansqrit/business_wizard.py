@@ -47,6 +47,7 @@ def read_template(path,*,max_bytes=8<<20):
             seen.add(k)
             if cell.value is not None:
                 data=cell.value
+                if isinstance(data,(bool,int,float)):inputs[k]=data;continue  # a number or TRUE/FALSE typed in Excel
                 if not isinstance(data,str):raise ValidationError("JSON cells must contain literal text")
                 try:inputs[k]=json.loads(data,parse_constant=lambda x:(_ for _ in ()).throw(ValueError("nonfinite JSON")))
                 except (ValueError,RecursionError) as e:raise ValidationError("invalid JSON input cell") from e

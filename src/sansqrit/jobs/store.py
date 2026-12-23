@@ -13,11 +13,12 @@ import json
 import os
 import sqlite3
 import threading
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator
 
 from ..contracts import stable_hash, to_jsonable, utcnow
-from ..errors import ValidationError
+from ..errors import JobStateError, ValidationError
 
 
 def sansqrit_home() -> Path:
@@ -76,24 +77,34 @@ class StateStore:
     def __init__(self, path: str | os.PathLike | None = None) -> None:
         self.path = str(path) if path else str(sansqrit_home() / "state.db")
         self._lock = threading.RLock()
-        self._conn = sqlite3.connect(self.path, check_same_thread=False)
+        self._conn = sqlite3.connect(self.path, check_same_thread=False, isolation_level=None, timeout=30)
         self._conn.row_factory = sqlite3.Row
         with self._lock:
             self._conn.executescript(_SCHEMA)
-            self._conn.commit()
+
+    @contextmanager
+    def _write(self):
+        """One write transaction that also excludes other processes using the same file, from its first read on."""
+        with self._lock:
+            self._conn.execute("BEGIN IMMEDIATE")
+            try:
+                yield
+            except BaseException:
+                self._conn.execute("ROLLBACK")
+                raise
+            self._conn.execute("COMMIT")
 
     # ------------------------------------------------------------- jobs
     def insert_job(self, job_id: str, function: str, state: str, *, idempotency_key: str | None,
                    input_hash: str, request: Any) -> None:
         now = utcnow()
-        with self._lock:
+        with self._write():
             self._conn.execute(
                 "INSERT INTO jobs (id, function, state, idempotency_key, input_hash, request_json, created_at, updated_at)"
                 " VALUES (?,?,?,?,?,?,?,?)",
                 (job_id, function, state, idempotency_key, input_hash, json.dumps(to_jsonable(request), default=str), now, now))
             self._conn.execute("INSERT INTO transitions (job_id, from_state, to_state, note, at) VALUES (?,?,?,?,?)",
                                (job_id, None, state, "created", now))
-            self._conn.commit()
 
     def update_job(self, job_id: str, *, state: str | None = None, from_state: str | None = None, note: str = "",
                    **fields: Any) -> None:
@@ -105,12 +116,14 @@ class StateStore:
                 raise ValidationError(f"unknown job field {k}")
             sets.append(f"{k} = ?")
             vals.append(v if k == "attempts" else json.dumps(to_jsonable(v), default=str))
-        with self._lock:
+        with self._write():
+            row = self._conn.execute("SELECT state FROM jobs WHERE id = ?", (job_id,)).fetchone()
+            if row is None or (state and from_state and row["state"] != from_state):
+                raise JobStateError(f"job {job_id} is {row['state'] if row else 'missing'}, not {from_state}: another caller changed it")
             self._conn.execute(f"UPDATE jobs SET {', '.join(sets)} WHERE id = ?", (*vals, job_id))
             if state:
                 self._conn.execute("INSERT INTO transitions (job_id, from_state, to_state, note, at) VALUES (?,?,?,?,?)",
                                    (job_id, from_state, state, note, utcnow()))
-            self._conn.commit()
 
     def get_job(self, job_id: str) -> dict[str, Any] | None:
         with self._lock:
@@ -156,7 +169,7 @@ class StateStore:
     # ------------------------------------------------------------ audit
     def audit(self, action: str, *, subject: str = "", actor: str = "local-user", detail: Any = None) -> str:
         """Append a hash-chained audit record; returns its hash (tamper evident)."""
-        with self._lock:
+        with self._write():
             prev = self._conn.execute("SELECT hash FROM audit ORDER BY seq DESC LIMIT 1").fetchone()
             prev_hash = prev["hash"] if prev else ""
             at = utcnow()
@@ -164,7 +177,6 @@ class StateStore:
             h = stable_hash([prev_hash, at, actor, action, subject, detail_json])
             self._conn.execute("INSERT INTO audit (at, actor, action, subject, detail_json, prev_hash, hash) VALUES (?,?,?,?,?,?,?)",
                                (at, actor, action, subject, detail_json, prev_hash, h))
-            self._conn.commit()
         return h
 
     def audit_log(self, limit: int = 100) -> list[dict[str, Any]]:
@@ -185,10 +197,9 @@ class StateStore:
         return True
 
     def record_artifact(self, artifact_id: str, kind: str, size: int, job_id: str | None, meta: Any) -> None:
-        with self._lock:
+        with self._write():
             self._conn.execute("INSERT OR IGNORE INTO artifacts (id, kind, size, job_id, created_at, meta_json) VALUES (?,?,?,?,?,?)",
                                (artifact_id, kind, size, job_id, utcnow(), json.dumps(to_jsonable(meta), default=str)))
-            self._conn.commit()
 
     def artifacts_for(self, job_id: str) -> list[dict[str, Any]]:
         with self._lock:
@@ -219,7 +230,7 @@ class ArtifactStore:
         p = self._path(aid)
         if not p.exists():
             p.parent.mkdir(parents=True, exist_ok=True)
-            tmp = p.with_suffix(".tmp")
+            tmp = p.with_suffix(f".{os.getpid()}-{threading.get_ident()}.tmp")
             tmp.write_bytes(gzip.compress(data))
             tmp.replace(p)
         if self.state is not None:

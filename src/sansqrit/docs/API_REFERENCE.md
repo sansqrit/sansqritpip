@@ -1,5 +1,7 @@
 # Python API Reference
 
+For Sansqrit 2.0.0a23. `API_INDEX.md` lists every public function and class.
+
 ## QuantumEngine
 
 ```python
@@ -47,6 +49,8 @@ print(c.qasm3())
 
 ```python
 from sansqrit import run_code, run_file, translate
+from pathlib import Path
+Path("program.sq").write_text("simulate(2) {\n    H(0)\n    print(probabilities())\n}\n")
 run_file("program.sq")
 print(translate(open("program.sq").read()))
 ```

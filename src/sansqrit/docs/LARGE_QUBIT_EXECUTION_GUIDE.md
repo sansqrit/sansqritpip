@@ -30,5 +30,8 @@ Inside DSL:
 ```sansqrit
 print(estimate_qubits(120))
 print(explain_120_qubits_dense())
-print(lookup_profile())
+simulate(3) {
+    H_all()
+    print(lookup_profile())
+}
 ```
