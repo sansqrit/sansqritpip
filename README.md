@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a25
+
+42 industry studies that compare a method with the established classical one on instances it was not tuned on, and a workspace with signed-in tenants, approval before writeback, an audit record and retention. 54 roadmap rows closed; 656 rows of the A20 backlog remain open. See [Alpha 25 architecture and examples](docs/V2_A25_ARCHITECTURE.md). Engineering alpha, not production certified.
+
 # Sansqrit 2.0.0a24
 
 A staged compiler with source maps, more ways to shorten circuits, learning models next to classical baselines, resource and business estimates, and recipes that join several functions. 43 roadmap rows closed; 710 rows of the A20 backlog remain open. See [Alpha 24 architecture and examples](docs/V2_A24_ARCHITECTURE.md). Engineering alpha, not production certified.
@@ -71,7 +75,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a24** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a25** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 

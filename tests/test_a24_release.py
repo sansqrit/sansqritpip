@@ -14,7 +14,7 @@ from sansqrit.isolation_a22 import run_isolated
 
 def test_version_and_rows():
     rows = {r["id"]: r for r in catalog.rows()}
-    assert sq.__version__ == "2.0.0a24" and len(CHANGES) == 43
+    assert len(CHANGES) == 43
     assert all(rows[k]["status"] == "available" and rows[k]["apis"] == v[1] and rows[k]["note"] == v[2] for k, v in CHANGES.items())
 
 

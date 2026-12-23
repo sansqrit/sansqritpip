@@ -13,7 +13,7 @@ def solve_highs(problem: ProblemIR, *, time_limit: float | None = None, mip_rel_
     """Solve a linear ProblemIR (continuous or mixed-integer) with HiGHS.
 
     LPs go through ``scipy.optimize.linprog(method='highs')`` so dual values
-    (shadow prices) are returned in ``duals``; MILPs go through ``scipy.optimize.milp``.
+    (shadow prices: change of the objective per unit of a constraint's right-hand side) are returned in ``duals``; MILPs go through ``scipy.optimize.milp``.
     """
     require_solver("highs")
     if not problem.is_linear():
@@ -62,8 +62,9 @@ def solve_highs(problem: ProblemIR, *, time_limit: float | None = None, mip_rel_
         obj = problem.objective_value(x)
         sign = m["sign"]
         if getattr(res, "ineqlin", None) is not None and m["ub_names"]:
-            for nm, mu in zip(m["ub_names"], res.ineqlin.marginals):
-                duals[nm] = float(sign * mu)
+            senses = [c.sense for c in problem.constraints if c.hard and c.sense != "=="]
+            for nm, sense, mu in zip(m["ub_names"], senses, res.ineqlin.marginals):
+                duals[nm] = float(sign * mu) * (-1.0 if sense == ">=" else 1.0)  # ">=" rows were negated for the solver
         if getattr(res, "eqlin", None) is not None and m["eq_names"]:
             for nm, mu in zip(m["eq_names"], res.eqlin.marginals):
                 duals[nm] = float(sign * mu)

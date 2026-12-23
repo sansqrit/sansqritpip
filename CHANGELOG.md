@@ -1,3 +1,14 @@
+## 2.0.0a25
+
+- 42 industry studies (`study("IND-062")`): business measures, broken rules, time, price and intervals next to MILP, CP-SAT, OR-Tools routing and others. All results are in docs/INDUSTRY_STUDIES.md, including the many in which the classical method wins.
+- A workspace for several tenants: sign-in, roles, a reviewer inbox, approval before writeback, retries that write once, a signed audit record, replay and retention.
+- Results of functions for decisions with high stakes cannot be written before a review of the function was approved.
+- A log filter that removes named fields and credentials.
+- Fixed: the shadow prices of "at least" constraints had the wrong sign in `optimization.linear_program` and `solve_highs`.
+- Fixed: programs exported for Cirq failed without the package `ply`; `sansqrit[cirq]` now includes it.
+- CI shows failing tests as annotations.
+- 54 acceptance rows completed; 196 remain partial, 432 not available, 28 outside the package.
+
 ## 2.0.0a24
 
 - Compiler in stages (`compile_stack`): each pass states what it needs and breaks, a source map links every gate to its origin, and exports list what the format loses.
