@@ -206,7 +206,7 @@ def test_pennylane_exchange(model):
     f = to_pennylane(model)
     x, w = numbers(model, 2)
     assert [float(f(w, row)) for row in x] == pytest.approx(model.predict(x, w), abs=1e-10)
-    g = sum(np.asarray(qml.grad(f, argnums=0)(pnp.array(w, requires_grad=True), row)) for row in x)
+    g = sum(np.asarray(qml.grad(f)(pnp.array(w, requires_grad=True), row)) for row in x)
     assert model.gradient(x, w, np.tile(model._z, (2, 1))) == pytest.approx(g, abs=1e-9)
     tape = qml.workflow.construct_tape(f)(w, x[0])
     back, angles = from_pennylane(tape)

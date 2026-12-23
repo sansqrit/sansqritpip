@@ -122,7 +122,7 @@ def build_qiskit(circuit, after: Callable | None = None):
         elif ins.name == "CU": qc.cu(*ps, 0, *q)
         elif ins.name == "MCX": qc.mcx(q[:-1], q[-1])
         elif ins.name == "MCZ": qc.h(q[-1]); qc.mcx(q[:-1], q[-1]); qc.h(q[-1])
-        else: qc.unitary(_matrix(ins), q[::-1], label=ins.label or ins.name)
+        else: qc.unitary(_matrix(ins).copy(), q[::-1], label=ins.label or ins.name)
         if after: after(ins, qc)
     for ins in c:
         if ins.condition is None:

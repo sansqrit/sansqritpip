@@ -298,7 +298,7 @@ def test_pennylane_expectation_and_gradient(device):
     node = to_pennylane_qnode(c, OBS, device=dev, diff_method="parameter-shift")
     x = [VALUES[p.name] for p in c.parameters]
     assert float(node(*x)) == pytest.approx(expectation(c, OBS, x), abs=1e-8)
-    grad = qml.grad(node, argnums=[0, 1])(*[pnp.array(v, requires_grad=True) for v in x])
+    grad = qml.grad(node)(*[pnp.array(v, requires_grad=True) for v in x])
     e = 1e-5
     ref = [(expectation(c, OBS, [v + e * (j == k) for j, v in enumerate(x)]) - expectation(c, OBS, [v - e * (j == k) for j, v in enumerate(x)])) / (2 * e)
            for k in range(2)]
@@ -320,10 +320,12 @@ def test_pennylane_device_measurements_shots_and_policy():
     def sampled():
         qml.RY(1.0, wires=0); qml.CNOT([0, 1])
         return qml.expval(qml.PauliZ(0)), qml.counts(wires=[0, 1]), qml.expval(qml.PauliX(0) @ qml.PauliX(1))
-    z, counts, xx = qml.set_shots(qml.QNode(sampled, SansqritDevice(wires=2, seed=1)), shots=20000)()
+    def with_shots(node, shots):  # PennyLane before 0.42 takes the shots in the call
+        return qml.set_shots(node, shots=shots)() if hasattr(qml, "set_shots") else node(shots=shots)
+    z, counts, xx = with_shots(qml.QNode(sampled, SansqritDevice(wires=2, seed=1)), 20000)
     assert set(counts) == {"00", "11"} and sum(counts.values()) == 20000
     assert abs(z - math.cos(1)) < 0.04 and abs(xx - math.sin(1)) < 0.04
-    vec = qml.set_shots(qml.QNode(lambda: (qml.Hadamard(0), qml.expval(qml.PauliX(0)))[1], SansqritDevice(wires=1, seed=1)), shots=[10, 20])()
+    vec = with_shots(qml.QNode(lambda: (qml.Hadamard(0), qml.expval(qml.PauliX(0)))[1], SansqritDevice(wires=1, seed=1)), [10, 20])
     assert np.allclose(vec, 1) and len(vec) == 2
 
     def mid():

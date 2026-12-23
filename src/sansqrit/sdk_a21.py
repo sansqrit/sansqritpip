@@ -48,7 +48,8 @@ def _aer_build(c, model):
         if ks:
             if ks[0].shape != (1 << len(ins.qubits),) * 2:
                 raise ValidationError("calibrated gate channel dimension mismatch")
-            qc.append(Kraus(list(ks)).to_instruction(), list(ins.qubits)[::-1])
+            # Copies, because Aer before 0.17 reads matrices that are marked read-only in the wrong order and gives wrong results
+            qc.append(Kraus([np.array(k) for k in ks]).to_instruction(), list(ins.qubits)[::-1])
     noise = NoiseModel()
     for q, a in model.readout.items():
         noise.add_readout_error(ReadoutError(np.asarray(a).T.tolist()), [q])

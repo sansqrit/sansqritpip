@@ -859,7 +859,8 @@ def distill_enumeration(p: float) -> dict:
     index = np.arange(1 << 15)
     bits = (index[:, None] >> np.arange(15) & 1).astype(np.uint8)
     good = ~((bits.astype(int) @ _reed_muller_checks().T) % 2).any(1)
-    weight, odd = bits.sum(1), bits.sum(1) % 2 == 1
+    weight = bits.sum(1, dtype=np.int64)
+    odd = weight % 2 == 1
     chance = p ** weight * (1 - p) ** (15 - weight)
     accept = float(chance[good].sum())
     counts = np.bincount(weight[good & odd], minlength=16)

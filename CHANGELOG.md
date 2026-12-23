@@ -10,6 +10,9 @@
 - CI installs the oldest and the newest supported versions of Qiskit, Cirq, PennyLane and the other optional packages. Qiskit 1.1 is now the oldest supported version.
 - New extras: `sansqrit[mkl]`, `sansqrit[zfp]`.
 - Fixed: `quantum_phase_estimation` and `superdense_coding` from 0.3 returned wrong results.
+- Fixed: `run_aer` with a noise model gave wrong results for two-qubit noise with old versions of Aer, seen with 0.15 and 0.16. No error was shown.
+- Fixed: `SansqritDevice` did not work with PennyLane before 0.44, so not at all on Python 3.10. `distill_enumeration` failed with NumPy 1.26 on Linux.
+- `iterative_amplitude` starts again when its intervals exclude each other, instead of raising an error; `restarts` counts it.
 - 36 acceptance rows completed; 147 remain partial, 263 not available, 28 outside the package.
 
 ## 2.0.0a30

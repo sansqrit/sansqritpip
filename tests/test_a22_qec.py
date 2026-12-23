@@ -254,7 +254,11 @@ def test_detector_models_against_stim():
     circuits = [stim.Circuit.generated("surface_code:rotated_memory_x", distance=3, rounds=4, after_clifford_depolarization=0.004),
                 stim.Circuit.generated("repetition_code:memory", distance=5, rounds=300, before_measure_flip_probability=0.01),
                 memory_circuit("steane7", rounds=2, measure_error=0.01)]
-    models = [stim.DetectorErrorModel(DEM)] + [c.detector_error_model(decompose_errors=k < 2, flatten_loops=False) for k, c in enumerate(circuits)]
+    try:
+        first = stim.DetectorErrorModel(DEM)
+    except ValueError:
+        first = stim.DetectorErrorModel(DEM.replace("[tag]", ""))  # Stim before 1.15 has no tags
+    models = [first] + [c.detector_error_model(decompose_errors=k < 2, flatten_loops=False) for k, c in enumerate(circuits)]
     for dem in models:
         ours = DetectorModel.parse(str(dem))
         assert (ours.detectors, ours.observables) == (dem.num_detectors, dem.num_observables)

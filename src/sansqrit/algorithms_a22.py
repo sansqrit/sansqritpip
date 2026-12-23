@@ -588,13 +588,16 @@ def iterative_amplitude(problem: AmplitudeProblem, *, epsilon: float = 0.01, alp
     """Iterative amplitude estimation with Clopper-Pearson intervals; no Fourier transform or extra wires.
 
     ``oracle_queries`` counts Grover steps over all shots and ``preparations`` counts uses of A or its inverse.
+
+    With a chance of at most ``alpha`` some interval misses the angle. If two intervals then exclude each other, the estimation starts
+    again and ``restarts`` counts it. The confidence still holds, because this happens only after a miss.
     """
     if not 5e-4 <= epsilon <= 0.5 or not 0 < alpha < 1 or not 1 <= shots <= 100000:
         raise ValidationError("epsilon must be 0.0005..0.5, alpha in (0, 1), shots 1..100000")
     rng = np.random.default_rng(seed)
     low, high, k, up = 0.0, 0.25, 0, True  # the angle divided by 2 pi
     rounds = max(1, math.ceil(math.log2(math.pi / (8 * epsilon))))
-    history, queries, preparations = [], 0, 0
+    history, queries, preparations, restarts = [], 0, 0, 0
     pool: dict[int, list[int]] = {}
     while high - low > epsilon / math.pi:
         size = 4 * k + 2
@@ -619,11 +622,14 @@ def iterative_amplitude(problem: AmplitudeProblem, *, epsilon: float = 0.01, alp
         base = math.floor(size * low)
         low, high = max(low, (base + t[0]) / size), min(high, (base + t[1]) / size)
         history.append({"grover_power": k, "shots": shots, "interval": (low, high)})
-        if high < low or len(history) > 2000:
-            raise ValidationError("the angle interval became inconsistent; rerun with another seed or more shots")
+        if len(history) > 2000 or restarts > 20:
+            raise ValidationError("the angle intervals stayed inconsistent; rerun with a smaller alpha or more shots")
+        if high < low:
+            restarts += 1
+            low, high, k, up, pool = 0.0, 0.25, 0, True, {}
     bounds = math.sin(2 * math.pi * low) ** 2, math.sin(2 * math.pi * high) ** 2
     return {"estimate": sum(bounds) / 2, "interval": bounds, "confidence": 1 - alpha, "oracle_queries": queries,
-            "preparations": preparations, "rounds": len(history), "history": history, "seed": seed}
+            "preparations": preparations, "rounds": len(history), "restarts": restarts, "history": history, "seed": seed}
 
 
 def count_marked(n: int, marked, *, epsilon: float | None = None, alpha: float = 0.05, seed: int = 0) -> dict:

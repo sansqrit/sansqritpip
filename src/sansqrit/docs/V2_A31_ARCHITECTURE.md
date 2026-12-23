@@ -199,3 +199,5 @@ CI installs the oldest and the newest listed versions and runs the comparisons w
 - **`quantum_phase_estimation` of version 0.3 gave wrong phases** for most inputs, because the inverse transform received its qubits in the opposite order.
 - **`superdense_coding` of version 0.3 exchanged its two bits** when they differed.
 - The 0.3 transform `qft` and all other library algorithms were checked again with both cores: 39 algorithms, all right.
+- With Aer 0.15 and 0.16, `run_aer` with a noise model gave wrong counts for two-qubit noise without an error. These versions read matrices marked as read-only in the wrong order; they now receive copies.
+- The PennyLane device needed a class that only PennyLane 0.44 and later has. It now also works with 0.40, the oldest supported version.

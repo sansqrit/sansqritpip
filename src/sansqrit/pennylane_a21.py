@@ -53,7 +53,10 @@ class SansqritDevice(Device):
         self._rng = np.random.default_rng(seed)
 
     def preprocess_transforms(self, execution_config=None):
-        program = qml.CompilePipeline()
+        pipeline = getattr(qml, "CompilePipeline", None)
+        if pipeline is None:  # its name before PennyLane 0.44, the last versions for Python 3.10
+            from pennylane.transforms.core import TransformProgram as pipeline
+        program = pipeline()
         program.add_transform(qml.defer_measurements, allow_postselect=False)
         program.add_transform(validate_device_wires, self.wires, name=self.name)
         program.add_transform(decompose, stopping_condition=_supported, skip_initial_state_prep=False, name=self.name)

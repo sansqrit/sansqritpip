@@ -199,6 +199,17 @@ def test_iterative_estimation_precision_and_coverage():
     assert q[0] < q[1] < 40 * q[0]  # sampling would need 64 times as many
 
 
+def test_iterative_estimation_starts_again_after_a_miss():
+    problem = expectation_problem([0.1, 0.2, 0.3, 0.4], [0.0, 0.5, 1.0, 0.25])
+    runs = [iterative_amplitude(problem, epsilon=0.01, alpha=0.6, shots=20, seed=seed) for seed in range(200)]
+    again = [r for r in runs if r["restarts"]]
+    assert again and all(r["interval"][1] - r["interval"][0] <= 0.02 + 1e-9 for r in again)
+    for r in again:
+        assert sum(h["interval"][1] < h["interval"][0] for h in r["history"]) == r["restarts"]
+        assert r["preparations"] == r["rounds"] * 20 + 2 * r["oracle_queries"]
+    assert sum(r["interval"][0] <= 0.5 <= r["interval"][1] for r in runs) >= 0.4 * 200  # confidence 1 - alpha
+
+
 @pytest.mark.parametrize("marked", [[], [5], [0, 3, 9], list(range(16)), [1, 2, 4, 7, 8, 11, 13]])
 def test_counting(marked):
     hits = 0
