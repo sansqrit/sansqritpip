@@ -58,8 +58,8 @@ class JobQueue:
             self.state._conn.executescript(_SCHEMA)
 
     # ---- small helpers; the callers hold a write transaction
-    def _event(self, job: str, event: str, detail: Any = "") -> None:
-        self.state._conn.execute("INSERT INTO queue_events (id, at, event, detail) VALUES (?,?,?,?)", (job, time.time(), event, detail if isinstance(detail, str) else json.dumps(detail)))
+    def _event(self, job: str, event: str, detail: Any = "", at: float | None = None) -> None:
+        self.state._conn.execute("INSERT INTO queue_events (id, at, event, detail) VALUES (?,?,?,?)", (job, time.time() if at is None else at, event, detail if isinstance(detail, str) else json.dumps(detail)))
 
     def _row(self, job: str) -> dict[str, Any]:
         with self.state._lock:
@@ -77,9 +77,10 @@ class JobQueue:
             state, event = "waiting", "retry"
         else:
             state, event, wait = "dead", "dead", 0.0
+        now = time.time()
         self.state._conn.execute("UPDATE queue SET state = ?, token = NULL, lease_until = NULL, not_before = ?, error_json = ? WHERE id = ?",
-                                 (state, time.time() + wait, json.dumps(error), row["id"]))
-        self._event(row["id"], event, {"attempt": row["attempts"], "code": error["code"], "message": error["message"][:300], "wait": round(wait, 3)})
+                                 (state, now + wait, json.dumps(error), row["id"]))
+        self._event(row["id"], event, {"attempt": row["attempts"], "code": error["code"], "message": error["message"][:300], "wait": round(wait, 3)}, now)  # the same clock reading as not_before
         return state
 
     # ---- callers
