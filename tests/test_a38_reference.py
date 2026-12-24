@@ -20,7 +20,12 @@ MOLECULES = {
 
 def theirs(m, basis):
     from pyscf import gto
-    return gto.M(atom=[(s, r) for s, r in zip(m.symbols, m.places)], basis=basis, charge=m.charge, spin=m.unpaired, cart=basis == "6-31g*", verbose=0)
+    if basis == "cc-pvdz" and "Li" in m.symbols:
+        # PySCF holds the lithium set of 2014 (d exponent 0.1239); the Basis Set Exchange now has 0.1144. Both programs get ours.
+        from sansqrit.gaussian_a38 import _library
+        shells = _library()["sets"]["cc-pVDZ"]["elements"]
+        basis = {s: [[l, *map(list, zip(e, c))] for l, e, c in shells[s]] for s in set(m.symbols)}
+    return gto.M(atom=[(s, r) for s, r in zip(m.symbols, m.places)], basis=basis, charge=m.charge, spin=m.unpaired, cart=isinstance(basis, str) and basis == "6-31g*", verbose=0)
 
 
 @pytest.mark.parametrize("name", MOLECULES)

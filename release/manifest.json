@@ -3643,7 +3643,7 @@
     "sansqrit-2.0.0a38/tests/test_a38_cases.py": "af24f9e041decfb86bf3f08fd57bea4073c0ba1f886a0581a3e81bfaf8e37c75",
     "sansqrit-2.0.0a38/tests/test_a38_chemistry.py": "a8dfbb8184d8ede87119bf79792287afdafe2f9c4ca1132d7d2027d8836684f6",
     "sansqrit-2.0.0a38/tests/test_a38_quantum.py": "015934c7cf338a34091f34248c4c2ae48f87f5afc9e95bbc6e3b353e76347188",
-    "sansqrit-2.0.0a38/tests/test_a38_reference.py": "9d746285e776b02e43ab138528fc6b8cf280641ae673a52a4299b803caf0565d",
+    "sansqrit-2.0.0a38/tests/test_a38_reference.py": "6ebad2e524e525d3f97494c65f8bd6ea9506693aecc57cb0a3a38fe98862f0ce",
     "sansqrit-2.0.0a38/tests/test_a3_architecture.py": "1c3abd277f0f540bdb7da5bb2d065c666ed879f80ed37d81faf76bf9ee18f922",
     "sansqrit-2.0.0a38/tests/test_a4_development.py": "399c3c1d34452114991106e502abb403bacbfbd23ad8903e81fa037fec55a30d",
     "sansqrit-2.0.0a38/tests/test_a5_development.py": "9cb672727fae2fc2c7a39354238cd5bc0a602f74f3227f48e64392e087a959bb",
@@ -3677,7 +3677,7 @@
     "sansqrit-2.0.0a38/tools/benchmark_a6.py": "02015b2d7a1c21f82e7b814c5d8a5a56d78293272c75e82ded8a79bd52c7211f",
     "sansqrit-2.0.0a38/tools/benchmark_a7.py": "efdef4eba6ea081903805f674419224e189e38175a0ddd3a4e6e92fe79232b6f",
     "sansqrit-2.0.0a38/tools/benchmark_oneline.py": "1d4701f00c5fa3eb63c01b93efe2a6fa0cb9ef8638814ea1e0fee6991910ffa7",
-    "sansqrit-2.0.0a38/tools/build_api_index.py": "5c316b841dedf9d94fd9f9b0ea4761a8554e193db82a55f8548a59c1ad0f6d40",
+    "sansqrit-2.0.0a38/tools/build_api_index.py": "f6065d1760c0abb470f246d48df00b39199a8165e363f1c62b4baf5b5fa735b8",
     "sansqrit-2.0.0a38/tools/build_catalog.py": "84b74517b8a0582d7fa6798f231892700291ef17e1566753803773d415e34f76",
     "sansqrit-2.0.0a38/tools/check_a6_benchmark.py": "b1b69d11394b15d775880c2d85966a74fa86c1ca56c4eeba9d8bd1e073f1a5f8",
     "sansqrit-2.0.0a38/tools/check_docs.py": "29e3c8c1f667764f8540a0c2c10db152f4a39e5dce800a7de7b9a80affa8f59a",
@@ -3709,13 +3709,13 @@
     "sansqrit-2.0.0a38/tools/validate_a20.py": "c3e5795a044d1826a4cc72beaa6b0835b0388254d03205b2658aab7e5171d97f",
     "sansqrit-2.0.0a38/tools/validate_examples_a11.py": "fabc0ed46dcb4341b5795bd43a2bd0d66dab4af718c3eb07f433295e2a338cde"
    },
-   "sha256": "86b67464144c2bef99b769117f18540c5ef2a0e11b09e00789024f07841e9573"
+   "sha256": "5d5dd57eb1c1a727ae3680305abc836b2ded06396e21a5370afe759892cc69a0"
   }
  },
  "place": "Windows AMD64, Python 3.14.3",
  "schema": "sansqrit.release-manifest/1",
  "source_date_epoch": 1735689600,
- "source_sha256": "d373a27f589d9e071276f66a5311258266f5dc90e968f1c119d2485b53a7508d",
+ "source_sha256": "f603d71a4fc8e42d87696f3c730dfe032b3655cab756a56030cce1a437d3fd06",
  "tools": {
   "build": "1.6.1",
   "packaging": "26.4",
