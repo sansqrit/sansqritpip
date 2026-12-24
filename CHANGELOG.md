@@ -1,3 +1,11 @@
+## 2.0.0a41
+
+- `egraph_a41`, `certificate_a41`, `cost_a41`: equality saturation, compiled circuits with checkable steps, a fitted cost model.
+- `qir_a41`, `dynamic_a41`: QIR for a target with validators and round trips; dynamic circuits against a device description.
+- `tket_a41`: TKET compilation with connectivity and equivalence checks. `budget_a41`: error budgets with unknown terms.
+- `MPSEngine` counts the cuts that removed values (`dropped_cuts`, `dropped_weight`). New extra `sansqrit[helios]`.
+- 8 acceptance rows completed; 91 remain partial, 52 not available, 28 outside the package.
+
 ## 2.0.0a40
 
 - `pathsum_a40`, `smt_a40`: equality of circuits for all inputs, by sums over paths and by satisfiability with checked proofs.

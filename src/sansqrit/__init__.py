@@ -20,9 +20,22 @@ are imported lazily so commands such as ``sansqrit --help`` and
 """
 from __future__ import annotations
 
-__version__ = "2.0.0a40"
+__version__ = "2.0.0a41"
 
 _LAZY_EXPORTS = {
+    "saturate_optimize": (".egraph_a41", "saturate_optimize"),
+    "compile_with_proof": (".certificate_a41", "compile_with_proof"),
+    "check_certificate": (".certificate_a41", "check_certificate"),
+    "CostModel": (".cost_a41", "CostModel"),
+    "choose_circuit": (".cost_a41", "choose_circuit"),
+    "QirDevice": (".qir_a41", "QirDevice"),
+    "qir_adapt": (".qir_a41", "qir_adapt"),
+    "qir_round_trip": (".qir_a41", "qir_round_trip"),
+    "DynamicDevice": (".dynamic_a41", "DynamicDevice"),
+    "validate_dynamic": (".dynamic_a41", "validate_dynamic"),
+    "tket_compile": (".tket_a41", "tket_compile"),
+    "error_budget": (".budget_a41", "error_budget"),
+    "error_dashboard": (".budget_a41", "error_dashboard"),
     "prove_equal": (".pathsum_a40", "prove_equal"),
     "smt_equal": (".smt_a40", "smt_equal"),
     "zx_optimize": (".zx_a40", "zx_optimize"),

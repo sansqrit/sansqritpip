@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a41
+
+Compilers you can check: equality saturation, proof-carrying compilation, a cost model, QIR and TKET targets, dynamic-circuit validation and error budgets. 8 roadmap rows closed; 171 rows of the A20 backlog remain open. See [Alpha 41 architecture and examples](docs/V2_A41_ARCHITECTURE.md).
+
 # Sansqrit 2.0.0a40
 
 Verified compilation: proofs that two circuits are equal, ZX and ZH diagrams, stabilizer tensor networks, Hoare logic, a reversible language and oracles from formulas. 8 roadmap rows closed; 179 rows of the A20 backlog remain open. See [Alpha 40 architecture and examples](docs/V2_A40_ARCHITECTURE.md).
@@ -135,7 +139,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a40** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a41** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 

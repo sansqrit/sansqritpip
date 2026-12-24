@@ -42,6 +42,8 @@ class MPSEngine:
     seed: int | None = None
     tensors: list = field(init=False)
     history: list[GateOp] = field(default_factory=list)
+    dropped_cuts: int = field(init=False, default=0)  # cuts that removed more than rounding
+    dropped_weight: float = field(init=False, default=0.0)
 
     def __post_init__(self) -> None:
         _need_numpy()
@@ -96,6 +98,10 @@ class MPSEngine:
             keep = int(np.sum(S > self.cutoff)) or 1
         if self.max_bond_dim is not None:
             keep = min(keep, int(self.max_bond_dim))
+        lost = float(np.sum(S[keep:] ** 2))
+        if lost > 1e-20:
+            self.dropped_cuts += 1
+            self.dropped_weight += lost
         U = U[:, :keep]
         S = S[:keep]
         Vh = Vh[:keep, :]

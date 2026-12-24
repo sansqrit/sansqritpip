@@ -159,7 +159,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        extras: ["qir,pytket,pyzx,qcec,qsharp,openpulse", "mlir"]
+        extras: ["qir,helios,pytket,pyzx,qcec,qsharp,openpulse", "mlir"]
     env:
       QDK_PYTHON_TELEMETRY: "none"
       QSHARP_PYTHON_TELEMETRY: "none"
@@ -171,6 +171,9 @@ jobs:
       - run: pip install ".[${{ matrix.extras }}]" pytest
       - name: Compare with the tools that own these forms
         run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a29_exchange.py tests/test_a29_pulse.py tests/test_a30_board.py
+      - name: QIR validators, TKET and Q# programs
+        if: contains(matrix.extras, 'pyzx')
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a41_qir.py tests/test_a41_tket.py
       - name: Every compiler on every circuit
         if: contains(matrix.extras, 'pyzx')
         run: python tools/compiler_board.py --check
