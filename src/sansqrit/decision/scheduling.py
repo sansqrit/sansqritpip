@@ -39,7 +39,7 @@ class StaffRostering(DecisionFunction):
         inputs=[spec("staff", "list[str] | list[dict]", "names, or dicts with name, max_shifts, min_shifts, skills"),
                 spec("days", "int | list[str]", "number of days or day labels"),
                 spec("shifts", "list[str]", "shift names, e.g. ['morning', 'evening', 'night']"),
-                spec("demand", "dict[(day, shift)] -> int | dict[shift] -> int", "required staff"),
+                spec("demand", "int | dict[(day, shift)] -> int | dict[shift] -> int", "required staff"),
                 spec("unavailable", "list[(person, day[, shift])]", "hard unavailability", False),
                 spec("preferences", "dict[(person, day, shift)] -> float", "positive = wants, negative = avoid", False),
                 spec("forbidden_sequences", "list[(shift_today, shift_tomorrow)]", "rest rules", False, [("night", "morning")]),

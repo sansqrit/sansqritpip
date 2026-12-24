@@ -19,13 +19,15 @@ class ScienceExperiment(DecisionFunction):
         elif kind=="pricing":fields=["terminal_prices","probability","strike","discount","option_kind"]
         else:fields=["values","probability"]
         self.fields=fields
-        self.manifest=manifest(name,scope,scope,domain=name.split(".")[0],inputs=[spec(k,"array or scalar") for k in fields],
+        self.manifest=manifest(name,scope,scope,domain=name.split(".")[0],inputs=[spec(k,{"terms":"dict[pauli] -> float","option_kind":"str"}.get(k,"array or scalar")) for k in fields],
          outputs=["research_metric","baseline","diagnostics"],solvers=["local-statevector-experiment"],register_ids=[rid],keywords=name.replace(".","_").split("_"),
          example=f'sq.describe("{name}")',limitations="Educational, caller-supplied bounded data/Hamiltonian; comparison is local simulation, not hardware advantage or commercial or clinical certification.",maturity=Maturity.EDUCATIONAL,modes=(ExecutionMode.SIMULATOR,))
         self.manifest.default_mode=ExecutionMode.SIMULATOR
     def validate(self,d):
         if set(self.fields)-set(d):raise ValidationError("missing required experiment inputs")
         return d
+    def takes_time_limit(self,options):
+        return False
     def plan(self,inputs,request):
         # Fixed maximum working envelope for bounded kernels/simulation. No hardware submission.
         return make_plan(self.manifest,request,solver="local-statevector-experiment",baseline="classical-reference",resources=ResourceEstimate(memory_bytes=32<<20,representation="bounded dense reference",notes="modeled conservative numeric working envelope; not process RSS"),reasons=["explicit educational statevector experiment with independent classical comparison"])

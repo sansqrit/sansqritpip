@@ -113,6 +113,8 @@ class Special(DecisionFunction):
     def validate(self,d):
         if set(self.fields)!=set(d):raise ValidationError("required model fields differ")
         return d
+    def takes_time_limit(self,options):
+        return False
     def plan(self,d,request):
         if request.time_limit is not None:raise ValidationError("bounded reference model has no enforced wall time; omit time_limit")
         if request.compare_quantum and self.mode==ExecutionMode.CLASSICAL:raise ValidationError("quantum comparison unavailable for this classical reference")

@@ -1,3 +1,15 @@
+## 2.0.0a39
+
+- `contract_a39`: one description for REST, OpenAPI 3.1 and MCP, with a check for breaking changes. `gateway_a39`, `gateway_server_a39`, `client_a39`: the service, its network side and a client that repeats safely.
+- `identity_a39`, `usage_a39`: company accounts with scoped rights; budgets, charges, refunds and comparison with bills.
+- `operations_a39`: regions, service levels, backup and restore drills, releases and rollback, OpenTelemetry.
+- `hybrid_a39`: checkpoints, failover, deadlines and reuse of counts. `service_cases_a39`: five measured cases.
+- `admission_a39`: requests are planned in a process with limits on time and memory. `isolation_a22.cap_memory`: a process limits its own memory.
+- Before publication two reviews found 24 faults in the service; all are repaired and have tests.
+- `finance.derivative_pricing` and the functions with Pauli terms state the right type of their inputs in `describe`; so do `health.staff_rostering` and `retail.promotion_planning`.
+- `cache_a31.admission_study` lets the policies take turns, so that a disturbance meets all of them (also in the last commit of 2.0.0a38).
+- 20 acceptance rows completed; 98 remain partial, 61 not available, 28 outside the package.
+
 ## 2.0.0a38
 
 - `gaussian_a38`, `scf_a38`, `correlation_a38`: integrals, Hartree-Fock, three density functionals, MP2, CCSD(T), exact and excited energies for H to Ne.

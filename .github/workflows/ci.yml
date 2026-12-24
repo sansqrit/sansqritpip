@@ -83,6 +83,20 @@ jobs:
         run: |
           python -c "import qutip, cirq, braket.ahs, minorminer, dwave_networkx, dimod, pyroaring, mqt.ddsim, mqt.core.ir, pyarrow, stim, pymatching, pyscf"
           python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -n auto tests/test_a33_annealing.py tests/test_a33_atoms.py tests/test_a33_cancel.py tests/test_a33_codes.py tests/test_a33_lattice.py tests/test_a33_leakage.py tests/test_a33_light.py tests/test_a33_magic.py tests/test_a33_open.py tests/test_a34_calibration.py tests/test_a34_mlkem.py tests/test_a35_layouts.py tests/test_a35_diagrams.py tests/test_a35_adaptive.py tests/test_a36_patches.py tests/test_a38_reference.py
+  service:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install . "mcp>=2.4" httpx2 openapi-spec-validator jsonschema cryptography pyjwt opentelemetry-proto pytest hypothesis packaging pytest-xdist
+      - name: Compare with the official MCP client, the OpenAPI validator, PyJWT and the OpenTelemetry definition
+        env:
+          OMP_NUM_THREADS: "1"
+        run: |
+          python -c "import mcp, httpx2, openapi_spec_validator, jsonschema, cryptography, jwt, opentelemetry.proto.collector.trace.v1.trace_service_pb2"
+          python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -n auto tests/test_a39_accounts.py tests/test_a39_cases.py tests/test_a39_gateway.py tests/test_a39_hybrid.py tests/test_a39_operations.py tests/test_a39_server.py
   versions:
     runs-on: ubuntu-latest
     strategy:

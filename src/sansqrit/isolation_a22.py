@@ -44,31 +44,62 @@ class _Capped(io.StringIO):
         return super().write(text)
 
 
-def _limit_process(memory: int, seconds: float) -> str:
-    """Ask the operating system to cap this process. Returns the mechanism used."""
+def _windows_job(memory: int, *, alone: bool) -> None:
+    """Put this process into a job object with a memory limit; ``alone`` also forbids it to start others."""
+    import ctypes
+    from ctypes import wintypes
+
+    class Basic(ctypes.Structure):
+        _fields_ = [("a", ctypes.c_int64), ("b", ctypes.c_int64), ("LimitFlags", wintypes.DWORD), ("c", ctypes.c_size_t), ("d", ctypes.c_size_t),
+                    ("ActiveProcessLimit", wintypes.DWORD), ("e", ctypes.c_size_t), ("f", wintypes.DWORD), ("g", wintypes.DWORD)]
+
+    class Extended(ctypes.Structure):
+        _fields_ = [("Basic", Basic), ("io", ctypes.c_uint64 * 6), ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t),
+                    ("h", ctypes.c_size_t), ("i", ctypes.c_size_t)]
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.CreateJobObjectW.restype = kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    kernel.SetInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+    kernel.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+    job = kernel.CreateJobObjectW(None, None)
+    info = Extended()
+    info.Basic.LimitFlags = 0x100 | (0x8 if alone else 0)  # process memory, active process count
+    info.Basic.ActiveProcessLimit = int(alone)
+    info.ProcessMemoryLimit = memory
+    if not job or not kernel.SetInformationJobObject(job, 9, ctypes.byref(info), ctypes.sizeof(info)) \
+            or not kernel.AssignProcessToJobObject(job, kernel.GetCurrentProcess()):
+        raise SecurityError(f"the memory limit could not be applied (Windows error {ctypes.get_last_error()})")
+
+
+def cap_memory(more: int) -> bool:
+    """Let this process use at most ``more`` bytes in addition to what it has now. False where the system has no such limit (macOS)."""
     if os.name == "nt":
         import ctypes
         from ctypes import wintypes
 
-        class Basic(ctypes.Structure):
-            _fields_ = [("a", ctypes.c_int64), ("b", ctypes.c_int64), ("LimitFlags", wintypes.DWORD), ("c", ctypes.c_size_t), ("d", ctypes.c_size_t),
-                        ("ActiveProcessLimit", wintypes.DWORD), ("e", ctypes.c_size_t), ("f", wintypes.DWORD), ("g", wintypes.DWORD)]
+        class Counters(ctypes.Structure):
+            _fields_ = [("cb", wintypes.DWORD), ("faults", wintypes.DWORD), *((k, ctypes.c_size_t) for k in ("peak", "set", "a", "b", "c", "d", "commit", "peak_commit"))]
+        kernel, now = ctypes.WinDLL("kernel32", use_last_error=True), Counters()
+        kernel.GetCurrentProcess.restype = wintypes.HANDLE
+        kernel.K32GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD]
+        if not kernel.K32GetProcessMemoryInfo(kernel.GetCurrentProcess(), ctypes.byref(now), ctypes.sizeof(now)):
+            raise SecurityError("the memory of this process could not be read")
+        _windows_job(now.commit + more, alone=False)
+        return True
+    if not os.path.exists("/proc/self/statm"):
+        return False
+    import resource
+    with open("/proc/self/statm", encoding="ascii") as f:
+        size = int(f.read().split()[0]) * resource.getpagesize() + more
+    hard = resource.getrlimit(resource.RLIMIT_AS)[1]
+    size = size if hard == resource.RLIM_INFINITY else min(size, hard)
+    resource.setrlimit(resource.RLIMIT_AS, (size, size))
+    return True
 
-        class Extended(ctypes.Structure):
-            _fields_ = [("Basic", Basic), ("io", ctypes.c_uint64 * 6), ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t),
-                        ("h", ctypes.c_size_t), ("i", ctypes.c_size_t)]
-        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
-        kernel.CreateJobObjectW.restype = kernel.GetCurrentProcess.restype = wintypes.HANDLE
-        kernel.SetInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
-        kernel.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
-        job = kernel.CreateJobObjectW(None, None)
-        info = Extended()
-        info.Basic.LimitFlags = 0x100 | 0x8  # process memory, active process count
-        info.Basic.ActiveProcessLimit = 1
-        info.ProcessMemoryLimit = memory
-        if not job or not kernel.SetInformationJobObject(job, 9, ctypes.byref(info), ctypes.sizeof(info)) \
-                or not kernel.AssignProcessToJobObject(job, kernel.GetCurrentProcess()):
-            raise SecurityError(f"the memory limit could not be applied (Windows error {ctypes.get_last_error()})")
+
+def _limit_process(memory: int, seconds: float) -> str:
+    """Ask the operating system to cap this process. Returns the mechanism used."""
+    if os.name == "nt":
+        _windows_job(memory, alone=True)
         return "windows job object"
     import resource
     used = resource.getrusage(resource.RUSAGE_SELF)

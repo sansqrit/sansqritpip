@@ -44,6 +44,10 @@ class DecisionFunction:
                                   code="SQ-202", remediation=hint or f"Accepted inputs: {sorted(allowed)}",
                                   details={"unknown": unknown, "accepted": sorted(allowed)})
 
+    def takes_time_limit(self, options: Mapping[str, Any]) -> bool:
+        """Whether ``time_limit`` can be given together with these options. A service stops the others from outside."""
+        return True
+
     def plan(self, inputs: dict[str, Any], request: ExecutionRequest) -> Plan:  # pragma: no cover - abstract
         raise NotImplementedError
 
@@ -143,6 +147,9 @@ class FunctionRegistry:
         if version not in versions:
             raise UnknownFunctionError(f"{name} has no version {version!r}; available: {sorted(versions)}")
         return versions[version].fn
+
+    def takes_time_limit(self, name: str, options: Mapping[str, Any]) -> bool:
+        return self._resolve(name).takes_time_limit(options)
 
     # ------------------------------------------------------------ query
     def names(self, *, include_unavailable: bool = False) -> list[str]:

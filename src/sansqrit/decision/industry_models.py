@@ -121,12 +121,14 @@ class IndustryModel(DecisionFunction):
     def __init__(self,name,rid,summary,builder,fields):
         self.builder=builder
         self.manifest=manifest(name,summary,summary,domain=name.split(".")[0],
-           inputs=[spec(k,"number or array",required=k not in {"allowed","initial_inventory","efficiency"}) for k in fields],
+           inputs=[spec(k,"list[str] | list[int]" if k=="product_group" else "number or array",required=k not in {"allowed","initial_inventory","efficiency"}) for k in fields],
            outputs=["decision","objective","verification"],solvers=["highs"],register_ids=[rid],keywords=name.replace(".","_").split("_"),
            example=f'sq.describe("{name}")',limitations="Simplified deterministic LP/MILP; optional QAOA reference only for small bounded integer-coefficient binary models; not production-certified",modes=(ExecutionMode.CLASSICAL,))
     def validate(self,inputs):
         p,decode=self.builder(inputs)
         return {"problem":p,"decode":decode}
+    def takes_time_limit(self,options):
+        return not options.get("compare_quantum")
     def plan(self,inputs,request):
         p=inputs["problem"];resources=estimate_problem_resources(p);path=None
         if request.compare_quantum:
