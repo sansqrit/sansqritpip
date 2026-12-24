@@ -71,18 +71,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install ".[cirq]" qutip amazon-braket-sdk minorminer dwave-networkx dimod qiskit-ibm-runtime pyroaring mqt.ddsim==2.7.0 mqt.core==3.11.0 pyarrow pytest hypothesis packaging pytest-xdist
+      - run: pip install ".[cirq]" qutip amazon-braket-sdk minorminer dwave-networkx dimod qiskit-ibm-runtime pyroaring mqt.ddsim==2.7.0 mqt.core==3.11.0 pyarrow stim pymatching pytest hypothesis packaging pytest-xdist
       - name: Fetch the official test cases for ML-KEM
         run: |
           mkdir nist
           for n in ML-KEM-keyGen-FIPS203 ML-KEM-encapDecap-FIPS203; do curl -fsSL --retry 3 -o nist/$n.json https://raw.githubusercontent.com/usnistgov/ACVP-Server/master/gen-val/json-files/$n/internalProjection.json; done
-      - name: Compare with QuTiP, Cirq, the Amazon Braket simulator, the tools of D-Wave, real calibrations, NIST, Roaring and MQT DDSIM
+      - name: Compare with QuTiP, Cirq, the Amazon Braket simulator, the tools of D-Wave, real calibrations, NIST, Roaring, MQT DDSIM, Stim and PyMatching
         env:
           SANSQRIT_NIST_VECTORS: ${{ github.workspace }}/nist
           OMP_NUM_THREADS: "1"
         run: |
-          python -c "import qutip, cirq, braket.ahs, minorminer, dwave_networkx, dimod, pyroaring, mqt.ddsim, mqt.core.ir, pyarrow"
-          python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -n auto tests/test_a33_annealing.py tests/test_a33_atoms.py tests/test_a33_cancel.py tests/test_a33_codes.py tests/test_a33_lattice.py tests/test_a33_leakage.py tests/test_a33_light.py tests/test_a33_magic.py tests/test_a33_open.py tests/test_a34_calibration.py tests/test_a34_mlkem.py tests/test_a35_layouts.py tests/test_a35_diagrams.py tests/test_a35_adaptive.py
+          python -c "import qutip, cirq, braket.ahs, minorminer, dwave_networkx, dimod, pyroaring, mqt.ddsim, mqt.core.ir, pyarrow, stim, pymatching"
+          python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -n auto tests/test_a33_annealing.py tests/test_a33_atoms.py tests/test_a33_cancel.py tests/test_a33_codes.py tests/test_a33_lattice.py tests/test_a33_leakage.py tests/test_a33_light.py tests/test_a33_magic.py tests/test_a33_open.py tests/test_a34_calibration.py tests/test_a34_mlkem.py tests/test_a35_layouts.py tests/test_a35_diagrams.py tests/test_a35_adaptive.py tests/test_a36_patches.py
   versions:
     runs-on: ubuntu-latest
     strategy:

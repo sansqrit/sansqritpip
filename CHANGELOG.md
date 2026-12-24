@@ -1,3 +1,13 @@
+## 2.0.0a36
+
+- `faults_a36`: experiments from gates, joint measurements and noise; relations between results are found by following the state.
+- `patches_a36`: surface code memory with helper qubits, growing, moving, joint measurement, CNOT, injected states, honeycomb code.
+- `codes_a36`: gauge fixing, T states that check themselves, an exact and a learned decoder, a library of codes.
+- `logical_a36`: Clifford+T circuits as patch instructions, places and ways, T state factories, error budget.
+- `anyons_a36`: Fibonacci, Ising, toric code and SU(2) anyons, braids as gates, knots.
+- `algorithms_a36`: fast-forwarded walks, rejection sampling, thermal states, Metropolis, differential equations, all grids at once, principal components, singular values, recommendations, semidefinite programs, kernels.
+- 28 acceptance rows completed; 124 remain partial, 113 not available, 28 outside the package.
+
 ## 2.0.0a35
 
 - `lowrank_a35`: hierarchical and nested blocks, operators in two parts, Tucker form, sums of products, trees, and trains built from samples.

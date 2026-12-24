@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a36
+
+Fault-tolerant experiments that agree with Stim, circuits as instructions for surface code patches, T states that check themselves, anyons, and eleven algorithms next to their classical answers. 28 roadmap rows closed; 265 rows of the A20 backlog remain open. See [Alpha 36 architecture and examples](docs/V2_A36_ARCHITECTURE.md).
+
 # Sansqrit 2.0.0a35
 
 Smaller matrices, decision diagrams, forecasts of time and memory, and using results again without wrong ones. Each form is measured against the ordinary way; many are smaller but slower, and the tables say which. 56 roadmap rows closed; 293 rows of the A20 backlog remain open. See [Alpha 35 architecture and examples](docs/V2_A35_ARCHITECTURE.md).
@@ -115,7 +119,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a35** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a36** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 

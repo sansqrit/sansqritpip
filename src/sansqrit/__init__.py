@@ -20,9 +20,14 @@ are imported lazily so commands such as ``sansqrit --help`` and
 """
 from __future__ import annotations
 
-__version__ = "2.0.0a35"
+__version__ = "2.0.0a36"
 
 _LAZY_EXPORTS = {
+    "Cultivation": (".codes_a36", "Cultivation"),
+    "Experiment": (".faults_a36", "Experiment"),
+    "compile_logical": (".logical_a36", "compile_logical"),
+    "gibbs_state": (".algorithms_a36", "gibbs_state"),
+    "surface_memory": (".patches_a36", "surface_memory"),
     "AdaptiveState": (".adaptive_a35", "AdaptiveState"),
     "AngleMatrix": (".exactforms_a35", "AngleMatrix"),
     "Forecast": (".forecast_a35", "Forecast"),
