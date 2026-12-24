@@ -10,7 +10,7 @@ def test_version_and_rows():
     rows = {r["id"]: r for r in catalog.rows()}
     assert len(CHANGES) == 20
     assert all(rows[k]["status"] == "available" and rows[k]["apis"] == v[1] and rows[k]["note"] == v[2] for k, v in CHANGES.items())
-    assert all(rows[k]["status"] != "available" for k in ("CMP-120", "CMP-126"))  # Quil and CUDA-Q were not run
+    assert rows["CMP-126"]["status"] != "available"  # CUDA-Q was not run; Quil was first checked with pyQuil in Alpha 42 (test_a42_interop.py)
 
 
 def test_every_named_function_exists_without_other_packages():

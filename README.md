@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a42
+
+Plans you can check: proofs for optimisation answers, repair of manual changes, quantum lessons, split simulation with recovery, a bill of materials, units in data files and Quil export. 13 roadmap rows closed; 158 rows of the A20 backlog remain open. See [Alpha 42 architecture and examples](docs/V2_A42_ARCHITECTURE.md).
+
 # Sansqrit 2.0.0a41
 
 Compilers you can check: equality saturation, proof-carrying compilation, a cost model, QIR and TKET targets, dynamic-circuit validation and error budgets. 8 roadmap rows closed; 171 rows of the A20 backlog remain open. See [Alpha 41 architecture and examples](docs/V2_A41_ARCHITECTURE.md).
@@ -139,7 +143,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a41** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a42** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 

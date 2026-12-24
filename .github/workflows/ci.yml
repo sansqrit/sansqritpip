@@ -159,7 +159,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        extras: ["qir,helios,pytket,pyzx,qcec,qsharp,openpulse", "mlir"]
+        extras: ["qir,helios,pytket,pyzx,qcec,qsharp,openpulse,science,quil", "mlir"]
     env:
       QDK_PYTHON_TELEMETRY: "none"
       QSHARP_PYTHON_TELEMETRY: "none"
@@ -174,6 +174,9 @@ jobs:
       - name: QIR validators, TKET and Q# programs
         if: contains(matrix.extras, 'pyzx')
         run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a41_qir.py tests/test_a41_tket.py
+      - name: Quil parser and HDF5 files
+        if: contains(matrix.extras, 'pyzx')
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a42_interop.py tests/test_a42_business.py
       - name: Every compiler on every circuit
         if: contains(matrix.extras, 'pyzx')
         run: python tools/compiler_board.py --check

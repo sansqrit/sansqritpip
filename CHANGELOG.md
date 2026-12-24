@@ -1,3 +1,10 @@
+## 2.0.0a42
+
+- `proofs_a42`, `override_a42`: exact proofs of infeasibility and objective limits; repair of manual changes.
+- `drafting_a42`, `glossary_a42`, `workflow_a42`: problems from plain sentences, column mapping, a workflow builder page.
+- `lessons_a42`, `distributed_a42`, `sbom_a42`, `sciformat_a42`, `quil_a42`; `docs/MATRIX_FORMAT.md`. New extras `science`, `quil`.
+- 13 acceptance rows completed; 85 remain partial, 45 not available, 28 outside the package.
+
 ## 2.0.0a41
 
 - `egraph_a41`, `certificate_a41`, `cost_a41`: equality saturation, compiled circuits with checkable steps, a fitted cost model.
