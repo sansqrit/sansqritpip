@@ -3671,7 +3671,7 @@
     "sansqrit-2.0.0a39/tests/test_a38_reference.py": "6ebad2e524e525d3f97494c65f8bd6ea9506693aecc57cb0a3a38fe98862f0ce",
     "sansqrit-2.0.0a39/tests/test_a39_accounts.py": "9867ef5e31ace6abf875915c8d005b65adedd1473484404b679f25db3e81e7f2",
     "sansqrit-2.0.0a39/tests/test_a39_admission.py": "7d544c5cd386983d526ffc923ea8b069c8e5ba067625ae95e39f7055ac3df668",
-    "sansqrit-2.0.0a39/tests/test_a39_cases.py": "d54681d484cfd3cc962776f76e1104585479df5b3378757c8ff1a43c5a6c2d9f",
+    "sansqrit-2.0.0a39/tests/test_a39_cases.py": "061c673a687f7f8e25368687fa6c9464e0b1e6f8ddc16eefc92480a0f74dfe48",
     "sansqrit-2.0.0a39/tests/test_a39_gateway.py": "fb123f5d1d45cc6b117fe59f6eba000e46c37dd2a2299b79142f4dfdf87da9e4",
     "sansqrit-2.0.0a39/tests/test_a39_hybrid.py": "1774a7d038c0ab040266008691e647a00561b4e846b3b839a2cea1187a470d54",
     "sansqrit-2.0.0a39/tests/test_a39_operations.py": "a68fa84ccba2d67c821edc9ff9c841a80ad410fc80be03a3efa0791da701325d",
@@ -3741,13 +3741,13 @@
     "sansqrit-2.0.0a39/tools/validate_a20.py": "c3e5795a044d1826a4cc72beaa6b0835b0388254d03205b2658aab7e5171d97f",
     "sansqrit-2.0.0a39/tools/validate_examples_a11.py": "fabc0ed46dcb4341b5795bd43a2bd0d66dab4af718c3eb07f433295e2a338cde"
    },
-   "sha256": "0bdf5cdecc105b42df226141ca959a8fdc975baeb461f025992e97445a69da82"
+   "sha256": "f2a9d65758b604126a14ecc810b879a76bc0730a5d1abc1a7465ab072cece108"
   }
  },
  "place": "Windows AMD64, Python 3.14.3",
  "schema": "sansqrit.release-manifest/1",
  "source_date_epoch": 1735689600,
- "source_sha256": "a42637ccad20cce1c3a49aa2deaf46d6db24d714fb61f27fdd4df140ed5a65e7",
+ "source_sha256": "26f4ad26ca523f3ab4b5804aecc8057aafda9df1a73745b95d4bd22b448aa9e5",
  "tools": {
   "build": "1.6.1",
   "packaging": "26.4",

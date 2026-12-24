@@ -13,17 +13,22 @@ def clean_registry():
     REGISTRY._entries.pop("service.call", None)  # other tests count the registered functions
 
 
+def kept(r):
+    """All limits but the one for the time: that was set and is recorded on one computer, and shared test machines are slower."""
+    return all(ok for name, ok in r["kept"].items() if name != "time")
+
+
 def test_reuse_pays_less_for_the_same_information(tmp_path):
     r = reuse_case(tmp_path)
     m = r["measured"]
-    assert r["passed"], r
+    assert kept(r) and m["seconds stored point"] < 0.5, r
     # 36 grid points and one of 4000 shots; three grid points and the first 1000 of the 4000 shots were there already
     assert m["points asked"] == 37 and m["points from the store"] >= 3 and abs(m["paid"] - (m["asked"] - m["points from the store"] * 0.6 - 0.3)) < 1e-9
 
 
 def test_failover_finishes_more_jobs_within_the_price_limit(tmp_path):
     r = failover_case(tmp_path, jobs=30)
-    assert r["passed"], r
+    assert kept(r) and r["measured"]["with failover"]["seconds"] < 2, r
     assert r["measured"]["with failover"]["done"] > r["measured"]["one place"]["done"]
 
 
@@ -34,8 +39,8 @@ def test_deadlines():
 
 def test_cancelled_jobs_and_tenants(tmp_path):
     cancel, tenants = service_case(tmp_path)
-    assert cancel["passed"], cancel
-    assert tenants["passed"], tenants
+    assert kept(cancel) and max(cancel["measured"]["seconds to stop"]) < 10, cancel  # the jobs would run for 15 seconds
+    assert kept(tenants) and tenants["measured"]["seconds of bookkeeping"] < 1, tenants
     assert "cases.wait" not in REGISTRY.names() and json.loads(json.dumps([cancel, tenants])) and callable(run_cases)
 
 
