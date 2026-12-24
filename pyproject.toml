@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sansqrit"
-version = "2.0.0a36"
+version = "2.0.0a37"
 description = "Sansqrit: quantum DSL and simulators plus verified decision functions (routing, rostering, job shop, portfolio, LP/MILP, DC power flow) with classical baselines, evidence passports and optional quantum comparison."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -66,6 +66,7 @@ openpulse = ["openpulse[parser]>=1.0"]
 mlir = ["mqt.core>=4"]
 torch = ["torch>=2.4"]
 jax = ["jax>=0.4.35"]
+tensorflow = ["tensorflow>=2.16"]
 sklearn = ["scikit-learn>=1.6"]
 mkl = ["mkl>=2024"]
 zfp = ["zfpy>=1.0"]

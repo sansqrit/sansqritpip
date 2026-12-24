@@ -1,3 +1,13 @@
+## 2.0.0a37
+
+- `automl_a37`: training with one call, four ways to load rows, errors of measured kernels, a benchmark that reports losses, one circuit in four frameworks.
+- `quality_a37`: expressibility, entanglement and slopes, and whether they say anything about learning.
+- `design_a37`: circuits that are grown, made smaller or searched for, with records that can be made again.
+- `attention_a37`: attention from overlaps of states next to classical attention.
+- `traingrad_a37`: derivatives through tensor trains with a limit for the error. `structures_a29.MovingTrain`: a train that gates act on.
+- `pages_a37`: a circuit designer with named angles and a page of training runs. `keras_a37`: a TensorFlow function and a Keras layer (`pip install sansqrit[tensorflow]`).
+- 29 acceptance rows completed; 121 remain partial, 87 not available, 28 outside the package.
+
 ## 2.0.0a36
 
 - `faults_a36`: experiments from gates, joint measurements and noise; relations between results are found by following the state.

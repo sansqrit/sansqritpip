@@ -59,11 +59,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install ".[jax,sklearn,mkl,zfp]" pytest hypothesis packaging pytest-xdist
-      - name: Compare with PyTorch, JAX and scikit-learn
+      - run: pip install ".[jax,sklearn,mkl,zfp,tensorflow]" pennylane pytest hypothesis packaging pytest-xdist
+      - name: Compare with PyTorch, JAX, TensorFlow, PennyLane and scikit-learn
         env:
           OMP_NUM_THREADS: "1"
-        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -n auto tests/test_a28_frameworks.py tests/test_a28_train.py tests/test_a28_kernels.py tests/test_a28_release.py tests/test_a31_learning.py tests/test_a31_matrix.py
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -n auto tests/test_a28_frameworks.py tests/test_a28_train.py tests/test_a28_kernels.py tests/test_a28_release.py tests/test_a31_learning.py tests/test_a31_matrix.py tests/test_a37_learning.py
   physics:
     runs-on: ubuntu-latest
     steps:

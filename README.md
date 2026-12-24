@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a37
+
+Learning with one call that tests itself, circuits that are grown, made smaller or searched for, derivatives through tensor trains, a circuit designer, a page for training runs and a Keras layer. 29 roadmap rows closed; 236 rows of the A20 backlog remain open. See [Alpha 37 architecture and examples](docs/V2_A37_ARCHITECTURE.md).
+
 # Sansqrit 2.0.0a36
 
 Fault-tolerant experiments that agree with Stim, circuits as instructions for surface code patches, T states that check themselves, anyons, and eleven algorithms next to their classical answers. 28 roadmap rows closed; 265 rows of the A20 backlog remain open. See [Alpha 36 architecture and examples](docs/V2_A36_ARCHITECTURE.md).
@@ -119,7 +123,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a36** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a37** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 

@@ -110,54 +110,12 @@ class Train:
         n = c.n_qubits
         from .planner_a31 import enter
         enter("train", n)
-        cores = [np.array([1, 0], complex).reshape(1, 2, 1) for _ in range(n)]
-        cores[0] = cores[0] * np.exp(1j * c.global_phase)
-        center, error, peak, start = 0, 0.0, 1, time.perf_counter()
-
-        def right(k):  # move the centre from k to k+1
-            l, d, r = cores[k].shape
-            q, m = np.linalg.qr(cores[k].reshape(l * d, r))
-            cores[k] = q.reshape(l, d, -1)
-            cores[k + 1] = np.tensordot(m, cores[k + 1], axes=1)
-
-        def left(k):
-            l, d, r = cores[k].shape
-            q, m = np.linalg.qr(cores[k].reshape(l, d * r).conj().T)
-            cores[k] = q.conj().T.reshape(-1, d, r)
-            cores[k - 1] = np.tensordot(cores[k - 1], m.conj().T, axes=1)
+        chain, start = MovingTrain(n, max_bond=max_bond, tolerance=tolerance, exact=exact), time.perf_counter()
+        chain.cores[0] = chain.cores[0] * np.exp(1j * c.global_phase)
         for i in c:
-            if i.name == "barrier":
-                continue
-            sites, tensors = _gate_cores(n, instruction_matrix(i), i.qubits)
-            lo, hi = sites
-            while center < lo:
-                right(center)
-                center += 1
-            while center > hi:
-                left(center)
-                center -= 1
-            for k in range(lo, hi + 1):
-                g, m = tensors[k - lo], cores[k]
-                t = np.einsum("axyb,cyd->acxbd", g, m)
-                cores[k] = t.reshape(g.shape[0] * m.shape[0], 2, g.shape[3] * m.shape[2])
-            if lo == hi:
-                continue
-            # everything outside lo..hi is orthogonal, so cutting here changes the whole state by exactly what is cut
-            for k in range(lo, hi):
-                right(k)
-            for k in range(hi, lo, -1):
-                l, d, r = cores[k].shape
-                u, s, v = _svd(cores[k].reshape(l, d * r))
-                weight = float(s @ s)
-                keep, cut = _keep(s, tolerance ** 2 * weight, max_bond)
-                if exact and cut > tolerance ** 2 * weight:
-                    raise ResourceLimitExceeded(f"the state needs more than {max_bond} numbers per bond")
-                error += math.sqrt(cut)
-                peak = max(peak, keep)
-                cores[k] = v[:keep].reshape(keep, d, r)
-                cores[k - 1] = np.tensordot(cores[k - 1], u[:, :keep] * s[:keep], axes=1)
-            center = lo
-        return cls(tuple(cores), error, {"seconds": time.perf_counter() - start, "peak_bond": peak, "gates": len(c)})
+            if i.name != "barrier":
+                chain.apply(instruction_matrix(i), i.qubits)
+        return cls(tuple(chain.cores), chain.error, {"seconds": time.perf_counter() - start, "peak_bond": chain.peak, "gates": len(c)})
 
     # --------------------------------------------------------------- properties
     @property
@@ -368,6 +326,62 @@ class Train:
             t = np.tensordot(t, o, axes=((1, 2), (0, 2)))  # bra, ket', x, op'
             e = np.tensordot(s.conj(), t, axes=((0, 1), (0, 2))).transpose(0, 2, 1)
         return complex(e[0, 0, 0])
+
+
+class MovingTrain:
+    """A state as a chain that gates change one after the other. ``error`` bounds the distance to the state without cuts."""
+
+    def __init__(self, n: int, cores: Sequence[np.ndarray] | None = None, *, max_bond: int = 256, tolerance: float = 1e-12, exact: bool = False, error: float = 0.0):
+        _settings(max_bond, tolerance)
+        self.n, self.max_bond, self.tolerance, self.exact, self.error, self.peak = n, max_bond, tolerance, exact, error, 1
+        self.cores = [np.array([1, 0], complex).reshape(1, 2, 1) for _ in range(n)] if cores is None else list(cores)
+        self.center = 0
+        if cores is not None:  # everything right of the centre must be orthogonal
+            for k in range(n - 1, 0, -1):
+                self._left(k)
+
+    def _right(self, k):  # move the centre from k to k+1
+        l, d, r = self.cores[k].shape
+        q, m = np.linalg.qr(self.cores[k].reshape(l * d, r))
+        self.cores[k] = q.reshape(l, d, -1)
+        self.cores[k + 1] = np.tensordot(m, self.cores[k + 1], axes=1)
+
+    def _left(self, k):
+        l, d, r = self.cores[k].shape
+        q, m = np.linalg.qr(self.cores[k].reshape(l, d * r).conj().T)
+        self.cores[k] = q.conj().T.reshape(-1, d, r)
+        self.cores[k - 1] = np.tensordot(self.cores[k - 1], m.conj().T, axes=1)
+
+    def apply(self, matrix, qubits: Sequence[int]) -> None:
+        cores = self.cores
+        (lo, hi), tensors = _gate_cores(self.n, matrix, qubits)
+        while self.center < lo:
+            self._right(self.center)
+            self.center += 1
+        while self.center > hi:
+            self._left(self.center)
+            self.center -= 1
+        for k in range(lo, hi + 1):
+            g, m = tensors[k - lo], cores[k]
+            t = np.einsum("axyb,cyd->acxbd", g, m)
+            cores[k] = t.reshape(g.shape[0] * m.shape[0], 2, g.shape[3] * m.shape[2])
+        if lo == hi:
+            return
+        # everything outside lo..hi is orthogonal, so cutting here changes the whole state by exactly what is cut
+        for k in range(lo, hi):
+            self._right(k)
+        for k in range(hi, lo, -1):
+            l, d, r = cores[k].shape
+            u, s, v = _svd(cores[k].reshape(l, d * r))
+            weight = float(s @ s)
+            keep, cut = _keep(s, self.tolerance ** 2 * weight, self.max_bond)
+            if self.exact and cut > self.tolerance ** 2 * weight:
+                raise ResourceLimitExceeded(f"the state needs more than {self.max_bond} numbers per bond")
+            self.error += math.sqrt(cut)
+            self.peak = max(self.peak, keep)
+            cores[k] = v[:keep].reshape(keep, d, r)
+            cores[k - 1] = np.tensordot(cores[k - 1], u[:, :keep] * s[:keep], axes=1)
+        self.center = lo
 
 
 def _settings(max_bond, tolerance):
