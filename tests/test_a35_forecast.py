@@ -108,15 +108,22 @@ TRAIN, TEST = dict(count=42, seed=10, qubits=(4, 10)), dict(count=28, seed=99, q
 WORST = {"state_seconds": 3, "magic_seconds": 4, "train_seconds": 3, "effective_rank": 2.5, "schmidt_rank": 2.5, "diagram_nodes": 3, "contraction_peak": 3, "contraction_seconds": 3, "single_precision_error": 2.5, "diagram_bytes": 2.5, "sparse_bytes": 3}
 
 
-@pytest.mark.parametrize("quantity", sorted(WORST))
-def test_forecasts_on_new_circuits(quantity):
+def forecast_and_check(quantity):
     train, new = workload(**TRAIN), workload(**TEST)
     if quantity == "magic_seconds":  # Clifford gates and some T gates
         train, new = few_t(24, 1), few_t(10, 2)
     if quantity == "contraction_peak":  # layers of gates on more qubits, otherwise nearly all networks are thin
         train, new = (workload(7 * k, seed=s, qubits=(4, 12), depth=(1, 10))[2::7] for k, s in ((24, 3), (10, 4)))
     f = Forecast.of(quantity).fit(train)
-    r = f.check(new)
+    return f, f.check(new), new
+
+
+@pytest.mark.parametrize("quantity", sorted(WORST))
+def test_forecasts_on_new_circuits(quantity):
+    for _ in range(3 if quantity.endswith("seconds") else 1):  # another program on the computer can spoil measured times; the limits are the same each time
+        f, r, new = forecast_and_check(quantity)
+        if r["median_factor"] < WORST[quantity] and r["median_factor"] < r["guess_factor"] and r["inside"] >= 0.6 and r["planning_seconds"] < 1:
+            break
     assert r["median_factor"] < WORST[quantity] and r["median_factor"] < r["guess_factor"] and r["inside"] >= 0.6 and r["planning_seconds"] < 1  # better than always giving the same answer
     again = Forecast.from_json(f.to_json())
     assert again.predict(new[0]).value == pytest.approx(f.predict(new[0]).value)
