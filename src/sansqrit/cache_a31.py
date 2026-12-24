@@ -329,15 +329,21 @@ def admission_study(*, requests: int = 300, max_bytes: int = 1 << 20, seed: int 
     never = [(f"once {k}", k % len(tasks)) for k in range(min(requests, 5 * len(tasks)))]
     out: dict[str, Any] = {"model": json.loads(model.to_json()), "median_relative_error": float(np.median(error)), "runs": {}}
     for title, trace in (("repeats", often), ("no repeats", never)):
-        for policy in ("none", "recent", "value"):
-            box, start = WorkCache(max_bytes=max_bytes, model=model, policy=policy), time.perf_counter()
-            for name, k in trace:
-                t = tasks[k]
+        # the policies take turns at every request, so that whatever slows the computer down meets all of them
+        boxes = {policy: WorkCache(max_bytes=max_bytes, model=model, policy=policy) for policy in ("none", "recent", "value")}
+        spent, turns = dict.fromkeys(boxes, 0.0), list(boxes)
+        for name, k in trace:
+            t = tasks[k]
+            turns.append(turns.pop(0))
+            for policy in turns:
+                box, start = boxes[policy], time.perf_counter()
                 if policy == "none" or not box.wanted(t["kind"], t["work"], size_of(t["content"])):
                     t["make"]()
                 else:
                     box.get((name, _key(*t["content"])), t["make"], kind=t["kind"], work=t["work"])
-            out["runs"][title, policy] = {"seconds": time.perf_counter() - start, **box.stats}
+                spent[policy] += time.perf_counter() - start
+        for policy, box in boxes.items():
+            out["runs"][title, policy] = {"seconds": spent[policy], **box.stats}
     return out
 
 
