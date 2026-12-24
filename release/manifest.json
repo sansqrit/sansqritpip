@@ -3536,7 +3536,7 @@
     "sansqrit-2.0.0a35/tests/test_a31_circuits.py": "d45321a0af2734c1d39778bc4b3d4cea2c8a7a4158674440915eb9ce21ae7040",
     "sansqrit-2.0.0a35/tests/test_a31_core.py": "4d8135c14826135e1b0e2c82d9bcb80afb0f22be22f35ff6944761c13c3b299a",
     "sansqrit-2.0.0a35/tests/test_a31_learning.py": "a2c52dbbf77d5da95c48dd7b502cb2da7b99f53ceac82f15f1af483d7e949fef",
-    "sansqrit-2.0.0a35/tests/test_a31_matrix.py": "059f2a6cd2b2154e10918a42991eebb2ee5b63b81b1d5423c528f91185296838",
+    "sansqrit-2.0.0a35/tests/test_a31_matrix.py": "8f57d38fa0facfa66627a8d814335d3c50fa68e8d8e6e8a817ba59ce74bce62b",
     "sansqrit-2.0.0a35/tests/test_a32_devices.py": "4ab5b2cd71ad7ec6cd6fbf07a232372f9a1e3970d60c01027d8be45b8abfcb78",
     "sansqrit-2.0.0a35/tests/test_a32_ibm.py": "fee7d31ed97e78a288b6a02c9ec0c46e1439e6422eaf4a604c21391bc9234993",
     "sansqrit-2.0.0a35/tests/test_a33_annealing.py": "ceeddaae8278bfb4a71d683454c1326a0e4ffda8a0e7faeeb32fe95ee56470bb",
@@ -3631,13 +3631,13 @@
     "sansqrit-2.0.0a35/tools/validate_a20.py": "c3e5795a044d1826a4cc72beaa6b0835b0388254d03205b2658aab7e5171d97f",
     "sansqrit-2.0.0a35/tools/validate_examples_a11.py": "fabc0ed46dcb4341b5795bd43a2bd0d66dab4af718c3eb07f433295e2a338cde"
    },
-   "sha256": "058a83bb537c2702a4748a83126597600526e83172f3948462f22a6dda92b11f"
+   "sha256": "3bd3f3c978e62c12360a1dc457018bb12503f9a892e4e96662a809ebe07b19c2"
   }
  },
  "place": "Windows AMD64, Python 3.14.3",
  "schema": "sansqrit.release-manifest/1",
  "source_date_epoch": 1735689600,
- "source_sha256": "75f368948275146f95c03b21d4b48a4225837f9f30702b8827e9d96105dadcc6",
+ "source_sha256": "d572f5c6a5ff781f98c130df7d5ed82306d60fe41c74919c038d9ebe50107e64",
  "tools": {
   "build": "1.6.1",
   "packaging": "26.4",
