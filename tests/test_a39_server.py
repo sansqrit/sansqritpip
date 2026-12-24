@@ -274,7 +274,11 @@ def test_tools_of_the_current_protocol(server):
         if cursor is None:
             break
     assert tools == json.loads(json.dumps(mcp_tools())) and len(tools) == 116
-    r = rpc(server, "tools/call", {"name": "optimization-knapsack", "arguments": {"inputs": BAG}})[2]["result"]
+    r, end = rpc(server, "tools/call", {"name": "optimization-knapsack", "arguments": {"inputs": BAG}})[2]["result"], time.monotonic() + 120
+    while r["structuredContent"]["result"] is None and time.monotonic() < end:  # a busy computer: the job comes back unfinished, and one asks again
+        assert r["structuredContent"]["job"]["state"] in ("waiting", "running")
+        time.sleep(0.5)
+        r = rpc(server, "tools/call", {"name": "job_result", "arguments": {"job": r["structuredContent"]["job"]["id"]}})[2]["result"]
     assert r["isError"] is False and r["structuredContent"]["result"]["objective"] == sq.run("optimization.knapsack", **BAG).objective and json.loads(r["content"][0]["text"]) == r["structuredContent"]
     same = rpc(server, "tools/call", {"name": "job_result", "arguments": {"job": r["structuredContent"]["job"]["id"]}})[2]["result"]
     assert same["structuredContent"]["result"] == r["structuredContent"]["result"]
