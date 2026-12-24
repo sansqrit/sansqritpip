@@ -20,9 +20,13 @@ are imported lazily so commands such as ``sansqrit --help`` and
 """
 from __future__ import annotations
 
-__version__ = "2.0.0a37"
+__version__ = "2.0.0a38"
 
 _LAZY_EXPORTS = {
+    "Molecule": (".chemistry_a38", "Molecule"),
+    "chemistry_case": (".chemistry_cases_a38", "chemistry_case"),
+    "molecule_energy": (".chemistry_a38", "energy"),
+    "qubit_problem": (".chemistry_a38", "qubit_problem"),
     "AutoQML": (".automl_a37", "AutoQML"),
     "designer_page": (".pages_a37", "designer_page"),
     "embed": (".automl_a37", "embed"),

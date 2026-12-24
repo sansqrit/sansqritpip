@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a38
+
+A chemistry engine from integrals to coupled cluster, four mappings of electrons to qubits, circuits and phase estimation for molecules, tensor trains, models of materials, and fourteen industry questions with their classical answers. 29 roadmap rows closed; 207 rows of the A20 backlog remain open. See [Alpha 38 architecture and examples](docs/V2_A38_ARCHITECTURE.md).
+
 # Sansqrit 2.0.0a37
 
 Learning with one call that tests itself, circuits that are grown, made smaller or searched for, derivatives through tensor trains, a circuit designer, a page for training runs and a Keras layer. 29 roadmap rows closed; 236 rows of the A20 backlog remain open. See [Alpha 37 architecture and examples](docs/V2_A37_ARCHITECTURE.md).
@@ -123,7 +127,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a37** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a38** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 

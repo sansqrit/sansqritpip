@@ -1,3 +1,13 @@
+## 2.0.0a38
+
+- `gaussian_a38`, `scf_a38`, `correlation_a38`: integrals, Hartree-Fock, three density functionals, MP2, CCSD(T), exact and excited energies for H to Ne.
+- `chemistry_a38`: molecules, files, shapes, vibrations, saddle points, reactions, error propagation, active spaces.
+- `fermion_a38`: fermion algebra, four qubit mappings, swap networks, circuits of fermionic gates. `dmrg_a38`: ground states as tensor trains.
+- `quantum_chemistry_a38`: cluster circuits, excited states, phase estimation and its cost. `materials_a38`: bands, superconductors, Hubbard chain.
+- `chemistry_cases_a38`: fourteen questions from industry next to classical methods, and a lesson.
+- Data: five basis sets from the Basis Set Exchange (BSD-3-Clause, text included).
+- 29 acceptance rows completed; 98 remain partial, 81 not available, 28 outside the package.
+
 ## 2.0.0a37
 
 - `automl_a37`: training with one call, four ways to load rows, errors of measured kernels, a benchmark that reports losses, one circuit in four frameworks.

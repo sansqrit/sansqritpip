@@ -292,7 +292,7 @@ def test_version_and_rows():
     from sansqrit.catalog.status_a37 import CHANGES
     from sansqrit.errors import FeatureNotAvailableError
     rows = {r["id"]: r for r in catalog.rows()}
-    assert sq.__version__ == "2.0.0a37" and len(CHANGES) == 29
+    assert len(CHANGES) == 29
     assert all(rows[k]["status"] == v[0] == "available" and rows[k]["apis"] == v[1] and rows[k]["note"] == v[2] and len(v[2]) <= 240 for k, v in CHANGES.items())
     for _, apis, _ in CHANGES.values():
         for a in apis:
