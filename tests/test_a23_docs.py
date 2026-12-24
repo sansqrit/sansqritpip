@@ -109,3 +109,9 @@ def test_numbers_typed_in_excel_are_accepted(tmp_path):
             row[1].value = 4
     book.save(path)
     assert run_workbook(path, dry_run=False).objective == sansqrit.run("optimization.knapsack", values=[6, 5, 4], weights=[3, 2, 2], capacity=4).objective == 9
+
+
+def test_only_addresses_that_cannot_exist_are_not_requested():
+    never = ["https://login.example.com", "http://127.0.0.1:4318/v1/traces", "http://localhost:8080", "https://a.test/x", "https://EXAMPLE.org"]
+    real = ["https://example.company.com", "https://github.com/example", "https://notexample.com", "https://arxiv.org/abs/1403.2975", "https://latest"]
+    assert all(map(check_docs.nowhere, never)) and not any(map(check_docs.nowhere, real))

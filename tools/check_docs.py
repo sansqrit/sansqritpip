@@ -34,6 +34,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from fnmatch import fnmatch
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 FENCE = re.compile(r"^```([^\n]*)\n(.*?)^```[ \t]*$", re.S | re.M)
@@ -75,6 +76,12 @@ def anchors(text: str) -> set[str]:
         names.add(name if name not in out else f"{name}-{out[name]}")
         out[name] = out.get(name, 0) + 1
     return names
+
+
+def nowhere(url: str) -> bool:
+    """Names reserved for examples and tests (RFC 2606) and the reader's own computer: no page can be there."""
+    host = (urlsplit(url).hostname or "").lower()
+    return host == "localhost" or host.startswith("127.") or bool(re.search(r"(^|\.)(example|example\.(com|net|org)|test|invalid|localhost)$", host))
 
 
 def links(path: Path) -> tuple[list[str], set[str]]:
@@ -328,7 +335,7 @@ def check(paths=None, *, with_examples: bool = True, online: bool = False, jobs:
         rows = [r for f in parts for r in f.result()]
     if online:
         with ThreadPoolExecutor(4) as pool:
-            problems += [x for x in pool.map(request, sorted(web)) if x]
+            problems += [x for x in pool.map(request, sorted(u for u in web if not nowhere(u))) if x]
     return {"rows": rows, "problems": problems, "web": sorted(web), "copies": copies}
 
 
