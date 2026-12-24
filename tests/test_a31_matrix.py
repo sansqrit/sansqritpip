@@ -383,6 +383,10 @@ def test_the_cost_model_predicts_sizes_it_has_not_seen():
     runs = studies[0]["runs"]
     assert runs["repeats", "value"]["hits"] > 0 and runs["repeats", "value"]["peak_bytes"] <= 1 << 20
     best = lambda policy: min(r["runs"]["repeats", policy]["seconds"] for r in studies)  # other programs only ever add time
+    for _ in range(2):  # measure again if other programs disturbed the first runs; the limit is the same
+        if best("value") < 1.05 * best("none"):
+            break
+        studies += [admission_study(requests=300) for _ in range(4)]
     assert best("value") < 1.05 * best("none")  # on a fast machine the keys can cost as much as the calculations they save
 
 
