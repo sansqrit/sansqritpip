@@ -20,9 +20,17 @@ are imported lazily so commands such as ``sansqrit --help`` and
 """
 from __future__ import annotations
 
-__version__ = "2.0.0a39"
+__version__ = "2.0.0a40"
 
 _LAZY_EXPORTS = {
+    "prove_equal": (".pathsum_a40", "prove_equal"),
+    "smt_equal": (".smt_a40", "smt_equal"),
+    "zx_optimize": (".zx_a40", "zx_optimize"),
+    "ZHDiagram": (".zh_a40", "ZHDiagram"),
+    "StabilizerTrain": (".stabilizer_train_a40", "StabilizerTrain"),
+    "verify_triple": (".hoare_a40", "verify_triple"),
+    "ReversibleProgram": (".reversible_lang_a40", "ReversibleProgram"),
+    "Oracle": (".oracle_a40", "Oracle"),
     "ServiceClient": (".client_a39", "Client"),
     "run_hybrid": (".hybrid_a39", "run_hybrid"),
     "Molecule": (".chemistry_a38", "Molecule"),

@@ -97,6 +97,18 @@ jobs:
         run: |
           python -c "import mcp, httpx2, openapi_spec_validator, jsonschema, cryptography, jwt, opentelemetry.proto.collector.trace.v1.trace_service_pb2"
           python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -n auto tests/test_a39_accounts.py tests/test_a39_cases.py tests/test_a39_gateway.py tests/test_a39_hybrid.py tests/test_a39_operations.py tests/test_a39_server.py
+  proofs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[smt]" pytest
+      - name: Compare equality proofs with Z3
+        run: |
+          python -c "import z3"
+          python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a40_smt.py
   versions:
     runs-on: ubuntu-latest
     strategy:

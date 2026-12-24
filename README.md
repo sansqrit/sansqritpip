@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a40
+
+Verified compilation: proofs that two circuits are equal, ZX and ZH diagrams, stabilizer tensor networks, Hoare logic, a reversible language and oracles from formulas. 8 roadmap rows closed; 179 rows of the A20 backlog remain open. See [Alpha 40 architecture and examples](docs/V2_A40_ARCHITECTURE.md).
+
 # Sansqrit 2.0.0a39
 
 A service for several organisations: every registered function over REST and as a tool for AI assistants, with company accounts, budgets, audit, backup, rollback and traces, and hybrid runs that survive a crash without paying twice. 20 roadmap rows closed; 187 rows of the A20 backlog remain open. See [Alpha 39 architecture and examples](docs/V2_A39_ARCHITECTURE.md).
@@ -131,7 +135,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a39** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a40** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 

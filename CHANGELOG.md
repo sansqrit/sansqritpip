@@ -1,3 +1,12 @@
+## 2.0.0a40
+
+- `pathsum_a40`, `smt_a40`: equality of circuits for all inputs, by sums over paths and by satisfiability with checked proofs.
+- `zx_a40`, `zh_a40`: ZX simplification with circuit extraction, and ZH diagrams for exact amplitudes.
+- `stabilizer_train_a40`: states as a Clifford circuit applied to a tensor train (`structures_a29.MovingTrain` gained `move_to` and `apply_cores`).
+- `hoare_a40`, `reversible_lang_a40`, `oracle_a40`: Hoare logic, a reversible language, oracles from formulas.
+- New extra `sansqrit[smt]` (Z3).
+- 8 acceptance rows completed; 94 remain partial, 57 not available, 28 outside the package.
+
 ## 2.0.0a39
 
 - `contract_a39`: one description for REST, OpenAPI 3.1 and MCP, with a check for breaking changes. `gateway_a39`, `gateway_server_a39`, `client_a39`: the service, its network side and a client that repeats safely.

@@ -352,15 +352,22 @@ class MovingTrain:
         self.cores[k] = q.conj().T.reshape(-1, d, r)
         self.cores[k - 1] = np.tensordot(self.cores[k - 1], m.conj().T, axes=1)
 
-    def apply(self, matrix, qubits: Sequence[int]) -> None:
-        cores = self.cores
-        (lo, hi), tensors = _gate_cores(self.n, matrix, qubits)
-        while self.center < lo:
+    def move_to(self, site: int) -> None:
+        while self.center < site:
             self._right(self.center)
             self.center += 1
-        while self.center > hi:
+        while self.center > site:
             self._left(self.center)
             self.center -= 1
+
+    def apply(self, matrix, qubits: Sequence[int]) -> None:
+        (lo, hi), tensors = _gate_cores(self.n, matrix, qubits)
+        self.apply_cores(lo, hi, tensors)
+
+    def apply_cores(self, lo: int, hi: int, tensors: Sequence[np.ndarray]) -> None:
+        """Multiply the sites lo..hi by a chain of matrices with the shape (left bond, 2, 2, right bond)."""
+        cores = self.cores
+        self.move_to(min(max(self.center, lo), hi))
         for k in range(lo, hi + 1):
             g, m = tensors[k - lo], cores[k]
             t = np.einsum("axyb,cyd->acxbd", g, m)
