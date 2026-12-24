@@ -18,7 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SKIP = {"sansqrit.__main__"}
 # These need another SDK to import, so they are read from their source text. That keeps the file the same everywhere.
 READ_ONLY = {"sansqrit.pennylane_a21": "PennyLane", "sansqrit.qiskit_primitives_a21": "Qiskit", "sansqrit.torch_a28": "PyTorch",
-             "sansqrit.jax_a28": "JAX", "sansqrit.sklearn_a28": "scikit-learn"}
+             "sansqrit.jax_a28": "JAX", "sansqrit.sklearn_a28": "scikit-learn",
+             "sansqrit.keras_a37": "TensorFlow"}
 
 
 def signature(obj) -> str:
@@ -81,6 +82,11 @@ def build() -> str:
 
 
 def main() -> int:
+    import sansqrit
+    wanted = re.search(r'(?m)^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"))[1]
+    if sansqrit.__version__ != wanted:
+        print(f"version {sansqrit.__version__} is imported, but this folder holds {wanted}; set PYTHONPATH to its src folder")
+        return 2
     text = build()
     targets = [ROOT / "docs/API_INDEX.md", ROOT / "src/sansqrit/docs/API_INDEX.md"]
     if "--check" in sys.argv:

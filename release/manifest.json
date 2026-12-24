@@ -3,7 +3,7 @@
   "sansqrit-2.0.0a37-py3-none-any.whl": {
    "files": {
     "sansqrit-2.0.0a37.dist-info/METADATA": "93b331dc96170147b35e0286239a70cf4746925e07877146106220259724de33",
-    "sansqrit-2.0.0a37.dist-info/RECORD": "5d8e978e4105583712a6a57921eda14ac08d04f210cc732c48021472efea2a16",
+    "sansqrit-2.0.0a37.dist-info/RECORD": "b04a72c935cbe6e504dfce86c6cc741a5f93c64d6e5fc5cf93c000571efee5c6",
     "sansqrit-2.0.0a37.dist-info/WHEEL": "98e75747d0b7c0c568bfb71263c3d8f970b3a374a6996087bc642be5cb09a1aa",
     "sansqrit-2.0.0a37.dist-info/entry_points.txt": "ab23407186f79f223ee7f70dce1f5ec519347199464110d9fd81bb8df89b1163",
     "sansqrit-2.0.0a37.dist-info/licenses/LICENSE": "53d7883ab3b3543a8a18ba75f0ffdde0f50cad62e8a3cf33be439e2032cbc79c",
@@ -149,7 +149,7 @@
     "sansqrit/diagrams_a35.py": "a988a2780a4cc24aef2df3d64cb229c056642d5bbeb4cac5de1684159f36f7c3",
     "sansqrit/docs/ADVANCED_BACKENDS.md": "4176863fae45382c18379c6bd58ced848ba78a605e5029e3e0238a8a6ed834bb",
     "sansqrit/docs/AI_TRAINING_GUIDE.md": "012a4d3fb8fc691f2d0059472a968de86db51c91bbb4fa2bddcb79fab5f402ed",
-    "sansqrit/docs/API_INDEX.md": "eaede325aabc0c00fd38134c0adfea677caa54e3498c10bf0c00a922ae1fea7a",
+    "sansqrit/docs/API_INDEX.md": "7cd287e0d137eb4cec30b5432a4c02b54a341b0714fc030714b67980b08420a5",
     "sansqrit/docs/API_REFERENCE.md": "f72ef99239c0c9d663d87f223ce26408d3503735563ebaa1a29ea4adfb6b890f",
     "sansqrit/docs/COMPILER_BOARD.md": "39d21b250614196827741549bdd8aabb9abf1d78791ab5510675a73ff6c97cc0",
     "sansqrit/docs/COMPLETE_ARCHITECTURE_AND_DSL_REFERENCE.md": "2092f4845564fa5eeee46eb5a5117685e90d1289c56d65d0ac2d4ca36f4fee1b",
@@ -1285,7 +1285,7 @@
     "sansqrit/weighted_dd.py": "cf969e70b66576ba9e33678c11953e5b883ab428ebb3690da801c50185e800ef",
     "sansqrit/widths_a31.py": "67e1b427a0a19a315f88301f0915e30210597bb3503f6123e094e5347cc4817d"
    },
-   "sha256": "9c23e70b75efecd1bbd34cc888bd60e4a366084c3410be9a9828c878905edf6e"
+   "sha256": "6ea2b2be8d91e9a457a1bfdb9259a5ea7d816f039099a2af096c1056f72d3cc8"
   },
   "sansqrit-2.0.0a37.tar.gz": {
    "files": {
@@ -1297,7 +1297,7 @@
     "sansqrit-2.0.0a37/README.md": "c785c4513d0905ee2723c21ae950bec531e68a0ee2a9fc6a159f296a8add4651",
     "sansqrit-2.0.0a37/docs/ADVANCED_BACKENDS.md": "4176863fae45382c18379c6bd58ced848ba78a605e5029e3e0238a8a6ed834bb",
     "sansqrit-2.0.0a37/docs/AI_TRAINING_GUIDE.md": "012a4d3fb8fc691f2d0059472a968de86db51c91bbb4fa2bddcb79fab5f402ed",
-    "sansqrit-2.0.0a37/docs/API_INDEX.md": "eaede325aabc0c00fd38134c0adfea677caa54e3498c10bf0c00a922ae1fea7a",
+    "sansqrit-2.0.0a37/docs/API_INDEX.md": "7cd287e0d137eb4cec30b5432a4c02b54a341b0714fc030714b67980b08420a5",
     "sansqrit-2.0.0a37/docs/API_REFERENCE.md": "f72ef99239c0c9d663d87f223ce26408d3503735563ebaa1a29ea4adfb6b890f",
     "sansqrit-2.0.0a37/docs/COMPILER_BOARD.md": "39d21b250614196827741549bdd8aabb9abf1d78791ab5510675a73ff6c97cc0",
     "sansqrit-2.0.0a37/docs/COMPLETE_ARCHITECTURE_AND_DSL_REFERENCE.md": "2092f4845564fa5eeee46eb5a5117685e90d1289c56d65d0ac2d4ca36f4fee1b",
@@ -2352,7 +2352,7 @@
     "sansqrit-2.0.0a37/src/sansqrit/diagrams_a35.py": "a988a2780a4cc24aef2df3d64cb229c056642d5bbeb4cac5de1684159f36f7c3",
     "sansqrit-2.0.0a37/src/sansqrit/docs/ADVANCED_BACKENDS.md": "4176863fae45382c18379c6bd58ced848ba78a605e5029e3e0238a8a6ed834bb",
     "sansqrit-2.0.0a37/src/sansqrit/docs/AI_TRAINING_GUIDE.md": "012a4d3fb8fc691f2d0059472a968de86db51c91bbb4fa2bddcb79fab5f402ed",
-    "sansqrit-2.0.0a37/src/sansqrit/docs/API_INDEX.md": "eaede325aabc0c00fd38134c0adfea677caa54e3498c10bf0c00a922ae1fea7a",
+    "sansqrit-2.0.0a37/src/sansqrit/docs/API_INDEX.md": "7cd287e0d137eb4cec30b5432a4c02b54a341b0714fc030714b67980b08420a5",
     "sansqrit-2.0.0a37/src/sansqrit/docs/API_REFERENCE.md": "f72ef99239c0c9d663d87f223ce26408d3503735563ebaa1a29ea4adfb6b890f",
     "sansqrit-2.0.0a37/src/sansqrit/docs/COMPILER_BOARD.md": "39d21b250614196827741549bdd8aabb9abf1d78791ab5510675a73ff6c97cc0",
     "sansqrit-2.0.0a37/src/sansqrit/docs/COMPLETE_ARCHITECTURE_AND_DSL_REFERENCE.md": "2092f4845564fa5eeee46eb5a5117685e90d1289c56d65d0ac2d4ca36f4fee1b",
@@ -3646,7 +3646,7 @@
     "sansqrit-2.0.0a37/tools/benchmark_a6.py": "02015b2d7a1c21f82e7b814c5d8a5a56d78293272c75e82ded8a79bd52c7211f",
     "sansqrit-2.0.0a37/tools/benchmark_a7.py": "efdef4eba6ea081903805f674419224e189e38175a0ddd3a4e6e92fe79232b6f",
     "sansqrit-2.0.0a37/tools/benchmark_oneline.py": "1d4701f00c5fa3eb63c01b93efe2a6fa0cb9ef8638814ea1e0fee6991910ffa7",
-    "sansqrit-2.0.0a37/tools/build_api_index.py": "81ffd8e06b82597f2b1009d2a4454b4b86aeade4a99a25d2419227433c7aa604",
+    "sansqrit-2.0.0a37/tools/build_api_index.py": "5c316b841dedf9d94fd9f9b0ea4761a8554e193db82a55f8548a59c1ad0f6d40",
     "sansqrit-2.0.0a37/tools/build_catalog.py": "84b74517b8a0582d7fa6798f231892700291ef17e1566753803773d415e34f76",
     "sansqrit-2.0.0a37/tools/check_a6_benchmark.py": "b1b69d11394b15d775880c2d85966a74fa86c1ca56c4eeba9d8bd1e073f1a5f8",
     "sansqrit-2.0.0a37/tools/check_docs.py": "29e3c8c1f667764f8540a0c2c10db152f4a39e5dce800a7de7b9a80affa8f59a",
@@ -3678,13 +3678,13 @@
     "sansqrit-2.0.0a37/tools/validate_a20.py": "c3e5795a044d1826a4cc72beaa6b0835b0388254d03205b2658aab7e5171d97f",
     "sansqrit-2.0.0a37/tools/validate_examples_a11.py": "fabc0ed46dcb4341b5795bd43a2bd0d66dab4af718c3eb07f433295e2a338cde"
    },
-   "sha256": "6776f0739e238ef90ec8664c4c32b871038fbacf08a3570583f7babf62111db9"
+   "sha256": "0cce7447c1e666ce0450d852cfde684da07207e6f375a2f8edc2fa121ba5558a"
   }
  },
  "place": "Windows AMD64, Python 3.14.3",
  "schema": "sansqrit.release-manifest/1",
  "source_date_epoch": 1735689600,
- "source_sha256": "fe6ccd71affe5c68f23a615f7cf618f805199d5fe5f4c90eb22777a3628cde4d",
+ "source_sha256": "04f97fc45514fd2c1920600cd114348567156c99727d921f04d66415093ec2ab",
  "tools": {
   "build": "1.6.1",
   "packaging": "26.4",
