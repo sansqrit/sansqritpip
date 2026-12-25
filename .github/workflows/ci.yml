@@ -220,6 +220,18 @@ jobs:
         env:
           OMP_NUM_THREADS: "1"
         run: python tools/performance_gate.py
+  connectors:
+    runs-on: ubuntu-latest
+    env:
+      RAY_USAGE_STATS_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[symbolic,cluster,lakehouse,graph,sign,quil]" mpich pytest hypothesis packaging
+      - name: Workers, data sources, hardware forms and signed packages
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a43_cluster.py tests/test_a43_data.py tests/test_a43_lowering.py tests/test_a43_science.py
   build:
     runs-on: ubuntu-latest
     steps:

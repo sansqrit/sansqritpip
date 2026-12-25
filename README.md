@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a43
+
+More places to run, read and write: MPI, Dask and Ray workers, hardware forms checked against declared limits, Delta, Iceberg and graph data, signed packages and symbolic checks. 15 roadmap rows closed; 143 rows of the A20 backlog remain open. See [Alpha 43 architecture and examples](docs/V2_A43_ARCHITECTURE.md).
+
 # Sansqrit 2.0.0a42
 
 Plans you can check: proofs for optimisation answers, repair of manual changes, quantum lessons, split simulation with recovery, a bill of materials, units in data files and Quil export. 13 roadmap rows closed; 158 rows of the A20 backlog remain open. See [Alpha 42 architecture and examples](docs/V2_A42_ARCHITECTURE.md).
@@ -143,7 +147,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a42** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a43** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 

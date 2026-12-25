@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sansqrit"
-version = "2.0.0a42"
+version = "2.0.0a43"
 description = "Sansqrit: quantum DSL and simulators plus verified decision functions (routing, rostering, job shop, portfolio, LP/MILP, DC power flow) with classical baselines, evidence passports and optional quantum comparison."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -60,6 +60,11 @@ pennylane = ["pennylane>=0.40"]
 qir = ["pyqir>=0.12"]
 science = ["h5py>=3"]
 quil = ["pyquil>=4"]
+symbolic = ["sympy>=1.12"]
+cluster = ["mpi4py>=4", "dask[distributed]>=2024.1", "ray>=2.40"]
+lakehouse = ["deltalake>=1.0", "pyiceberg[sql-sqlite]>=0.9", "pyarrow"]
+graph = ["kuzu>=0.11"]
+sign = ["cryptography>=42"]
 helios = ["pyqir>=0.12", "qir-qis>=0.1.13"]
 pytket = ["pytket>=2"]
 pyzx = ["pyzx>=0.9"]

@@ -1,3 +1,10 @@
+## 2.0.0a43
+
+- `science_a43`, `symbolic_a43`: QUBO/Ising reports, a lattice gauge study, a robust pulse, sensing, symbolic matrices.
+- `cluster_a43`, `lowering_a43`: MPI, Dask and Ray; atom moves, waveforms and Quil-T against declared limits.
+- `sources_a43`, `market_a43`: Delta, Iceberg, Kuzu and text sources; signed packages. New extras `symbolic`, `cluster`, `lakehouse`, `graph`, `sign`.
+- 15 acceptance rows completed; 79 remain partial, 36 not available, 28 outside the package.
+
 ## 2.0.0a42
 
 - `proofs_a42`, `override_a42`: exact proofs of infeasibility and objective limits; repair of manual changes.

@@ -20,9 +20,24 @@ are imported lazily so commands such as ``sansqrit --help`` and
 """
 from __future__ import annotations
 
-__version__ = "2.0.0a42"
+__version__ = "2.0.0a43"
 
 _LAZY_EXPORTS = {
+    "model_report": (".science_a43", "model_report"),
+    "schwinger_study": (".science_a43", "schwinger_study"),
+    "sensing_study": (".science_a43", "sensing_study"),
+    "prove_equivalent": (".symbolic_a43", "prove_equivalent"),
+    "route_moves": (".lowering_a43", "route_moves"),
+    "lower_to_waveforms": (".lowering_a43", "lower_to_waveforms"),
+    "to_quilt": (".lowering_a43", "to_quilt"),
+    "plan_distribution": (".cluster_a43", "plan_distribution"),
+    "run_tasks": (".cluster_a43", "run_tasks"),
+    "read_delta": (".sources_a43", "read_delta"),
+    "read_iceberg": (".sources_a43", "read_iceberg"),
+    "read_kuzu": (".sources_a43", "read_kuzu"),
+    "extract_fields": (".sources_a43", "extract_fields"),
+    "build_package": (".market_a43", "build_package"),
+    "verify_package": (".market_a43", "verify_package"),
     "prove_infeasible": (".proofs_a42", "prove_infeasible"),
     "prove_bound": (".proofs_a42", "prove_bound"),
     "check_proof": (".proofs_a42", "check_proof"),
