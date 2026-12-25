@@ -19,7 +19,7 @@ assert r["result"]["success_probability"] > 0.99 and data_inventory()["undeclare
 | `MqttCollector` | kept session, reconnect, each event stored once | Mosquitto, restarted during the test |
 | `follow_sse`, `follow_websocket` | finds holes by sequence number and fetches them | local servers |
 | `consume_checkpointed` | continues at the saved position (at least once) | Redpanda and test sources |
-| `read_object` | one object version with its SHA-256 | MinIO |
+| `read_object` | one object version with its SHA-256 | SeaweedFS 4.59 |
 | `read_series` | exact times and sampling intervals, no resampling | InfluxDB 2.7 |
 
 No cloud service was used. A Kafka-compatible cloud stream uses the same code, but none was tried.
@@ -47,7 +47,7 @@ and router are greedy, not optimal. No circuit was run on a device.
 
 `cudaq_source` writes Python or C++ kernels; `run_cudaq` runs them on CUDA-Q's CPU target (Linux). The GPU target is
 refused when there is no NVIDIA GPU, and was never run. `submit_azure` sends to IonQ or Quantinuum targets of your own
-workspace; it was tested with a stand-in and against the SDK's signatures, never with an account.
+workspace; it was tested through the SDK's own target classes with the upload replaced, never with an account.
 `estimate_resources` uses Microsoft's estimator locally; the figures rest on its hardware and error-correction models.
 
 ## Native kernel (V2-073)

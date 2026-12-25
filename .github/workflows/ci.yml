@@ -262,24 +262,32 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Start Redpanda, MinIO, InfluxDB, Vault and get Mosquitto
+      - name: Start Redpanda, SeaweedFS, InfluxDB, Vault and get Mosquitto
         run: |
+          trap 'echo "::error::setup command failed: $BASH_COMMAND"' ERR
           secret() { openssl rand -hex 16; }
           KEY=$(secret); PASS=$(secret); TOKEN=$(secret); ROOT=$(secret)
+          for v in $KEY $PASS $TOKEN $ROOT; do echo "::add-mask::$v"; done
           { echo "AWS_ACCESS_KEY_ID=$KEY"; echo "AWS_SECRET_ACCESS_KEY=$PASS"; echo "INFLUXDB_TOKEN=$TOKEN"; echo "SANSQRIT_VAULT_ROOT_TOKEN=$ROOT"; } >> "$GITHUB_ENV"
           docker run -d --name kafka -p 9092:9092 docker.redpanda.com/redpandadata/redpanda:latest redpanda start --mode dev-container --smp 1 --kafka-addr PLAINTEXT://0.0.0.0:9092 --advertise-kafka-addr PLAINTEXT://localhost:9092
-          docker run -d --name s3 -p 9000:9000 -e MINIO_ROOT_USER=$KEY -e MINIO_ROOT_PASSWORD=$PASS minio/minio:RELEASE.2025-04-22T22-12-26Z server /data
+          docker run -d --name s3 -p 9000:9000 -e AWS_ACCESS_KEY_ID=$KEY -e AWS_SECRET_ACCESS_KEY=$PASS chrislusf/seaweedfs:4.59 server -dir=/data -s3 -s3.port=9000 -master.volumeSizeLimitMB=100
           docker run -d --name influx -p 8086:8086 -e DOCKER_INFLUXDB_INIT_MODE=setup -e DOCKER_INFLUXDB_INIT_USERNAME=ci -e DOCKER_INFLUXDB_INIT_PASSWORD=$(secret) -e DOCKER_INFLUXDB_INIT_ORG=lab -e DOCKER_INFLUXDB_INIT_BUCKET=data -e DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=$TOKEN influxdb:2.7
           docker run -d --name vault -p 8200:8200 --cap-add IPC_LOCK -e VAULT_DEV_ROOT_TOKEN_ID=$ROOT hashicorp/vault:latest
           sudo apt-get update && sudo apt-get install -y mosquitto
           sudo systemctl stop mosquitto
+          timeout 120 sh -c 'until curl -s -o /dev/null http://localhost:9000; do sleep 2; done'
+          sleep 15
       - run: pip install ".[streams,objects]" pytest hypothesis packaging
       - run: python -c "import kafka, paho.mqtt.client, websockets, boto3"
       - name: Streams, stores, secrets and workspace against real servers
         run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -k "not system_keyring" tests/test_a45_streams.py tests/test_a45_stores.py tests/test_a45_vault.py tests/test_a45_workspace.py
       - name: Server logs after a failure
         if: failure()
-        run: for n in kafka s3 influx vault; do echo "== $n"; docker logs --tail 40 $n; done
+        run: |
+          for n in kafka s3 influx vault; do
+            echo "== $n"; docker logs --tail 40 $n || true
+            echo "::error title=$n log::$(docker logs --tail 12 $n 2>&1 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+          done
   keyring:
     runs-on: windows-latest
     env:
@@ -297,7 +305,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: CUDA-Q kernels in Python and C++, in NVIDIA's image
         run: |
-          docker run --rm --user root -v "$PWD:/work" -w /work -e SANSQRIT_REQUIRE_CUDAQ=1 -e SANSQRIT_REQUIRE_NVQPP=1 nvcr.io/nvidia/quantum/cuda-quantum:cu12-0.16.0 bash -lc 'python3 -m pip install -q . pytest hypothesis packaging && python3 -c "import cudaq" && which nvq++ && python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a45_providers.py'
+          set -o pipefail
+          docker run --rm --user root --entrypoint bash -v "$PWD:/work" -w /work -e SANSQRIT_REQUIRE_CUDAQ=1 -e SANSQRIT_REQUIRE_NVQPP=1 nvcr.io/nvidia/quantum/cuda-quantum:cu12-0.16.0 -lc 'python3 -m pip install -q . pytest hypothesis packaging && python3 -c "import cudaq" && which nvq++ && python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a45_providers.py' 2>&1 | tee cudaq.log || { echo "::error title=cudaq log::$(tail -n 25 cudaq.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"; exit 1; }
   providers:
     runs-on: ubuntu-latest
     steps:

@@ -1,5 +1,6 @@
 """CMP-126, V2-153, V2-152, GL-109: CUDA-Q kernels, Azure submission and resource estimates."""
 import inspect
+import json
 import math
 import os
 import shutil
@@ -97,7 +98,7 @@ class Job:
 
 
 class Target:
-    """A stand-in for a target of a workspace; the real classes are compared by signature below."""
+    """A stand-in for a target of a workspace; the real SDK classes are used below."""
 
     def __init__(self, name, results, status="Succeeded"):
         self.name, self.sent, self._job = name, None, Job(results, status)
@@ -126,13 +127,36 @@ def test_azure_submission_with_a_stand_in():
         submit_azure(bell, ionq, shots=0)
 
 
-def test_the_call_matches_the_azure_sdk():
-    target = pytest.importorskip("azure.quantum.target.target")
+def test_submission_through_the_real_azure_sdk(monkeypatch):
+    """The SDK's own target classes and submit method; only the workspace and the upload of the job are replaced."""
+    ionq = pytest.importorskip("azure.quantum.target.ionq")
+    quantinuum = pytest.importorskip("azure.quantum.target.quantinuum")
     jobs = pytest.importorskip("azure.quantum.job.job")
-    parameters = inspect.signature(target.Target.submit).parameters
-    assert {"input_data", "name", "shots", "input_data_format", "output_data_format"} <= set(parameters)
-    assert "timeout_secs" in inspect.signature(jobs.Job.wait_until_completed).parameters and hasattr(jobs.Job, "get_results")
+    bell = Circuit(2).H(0).CNOT(0, 1)
 
+    class Workspace:
+        def append_user_agent(self, value):
+            pass
+
+    for cls, results, form in ((ionq.IonQ, {"histogram": {"0": 0.5, "3": 0.5}}, "ionq.circuit.v1"), (quantinuum.Quantinuum, {"c": ["00", "11"]}, "honeywell.openqasm.v1")):
+        sent = {}
+
+        class Upload:
+            @classmethod
+            def from_input_data(cls, **given):
+                sent.update(given)
+                return Job(results, "Succeeded")
+
+        target = cls(workspace=Workspace())
+        monkeypatch.setattr(cls, "_get_job_class", classmethod(lambda c: Upload))
+        got = submit_azure(bell, target, shots=2)
+        assert got["counts"] == {"00": 1, "11": 1} and sent["input_data_format"] == form and sent["input_params"]["shots"] == 2
+        assert sent["target"] == target.name and sent["name"] == "sansqrit"
+        if form == "ionq.circuit.v1":
+            assert json.loads(sent["input_data"]) == ionq_input(bell)
+        else:
+            assert sent["input_data"].decode().startswith("OPENQASM 2.0")
+    assert "timeout_secs" in inspect.signature(jobs.Job.wait_until_completed).parameters and hasattr(jobs.Job, "get_results")
 
 def test_resource_estimates_against_known_counts():
     try:
