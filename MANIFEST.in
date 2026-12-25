@@ -12,6 +12,7 @@ recursive-include src/sansqrit/catalog *.json.gz
 recursive-include src/sansqrit/data *.json *.json.gz *.jsonl.gz *.md
 include src/sansqrit/py.typed
 recursive-include src/sansqrit/web *.html *.js
+recursive-include src/sansqrit/vscode *.js *.json
 recursive-include examples/v2 *.py *.json *.csv *.xlsx
 recursive-include .github *.yml
 include setup.py

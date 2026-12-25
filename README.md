@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a44
+
+Editor support for `.sq` files: a VS Code extension that marks bad qubit indexes and unbound names and goes to definitions. 1 roadmap row closed; 142 rows of the A20 backlog remain open. See [Alpha 44: editor support](docs/V2_A44_ARCHITECTURE.md).
+
 # Sansqrit 2.0.0a43
 
 More places to run, read and write: MPI, Dask and Ray workers, hardware forms checked against declared limits, Delta, Iceberg and graph data, signed packages and symbolic checks. 15 roadmap rows closed; 143 rows of the A20 backlog remain open. See [Alpha 43 architecture and examples](docs/V2_A43_ARCHITECTURE.md).
@@ -147,7 +151,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a43** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a44** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 

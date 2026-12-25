@@ -1,0 +1,14 @@
+{
+  "scopeName": "source.sansqrit",
+  "patterns": [
+    { "match": "#.*$", "name": "comment.line.number-sign.sansqrit" },
+    { "begin": "\"", "end": "\"|$", "name": "string.quoted.double.sansqrit", "patterns": [{ "match": "\\\\.", "name": "constant.character.escape.sansqrit" }] },
+    { "begin": "'", "end": "'|$", "name": "string.quoted.single.sansqrit", "patterns": [{ "match": "\\\\.", "name": "constant.character.escape.sansqrit" }] },
+    { "match": "\\b(let|const|fn|return|if|else|for|while|in|simulate|shard|apply|on|and|or|not|break|continue)\\b", "name": "keyword.control.sansqrit" },
+    { "match": "\\b(true|false|null|None|PI|TAU|E)\\b", "name": "constant.language.sansqrit" },
+    { "match": "\\b(I|X|Y|Z|H|S|Sdg|T|Tdg|SX|SXdg|Rx|Ry|Rz|Phase|U1|U2|U3|CNOT|CX|CZ|CY|CH|CSX|SWAP|iSWAP|SqrtSWAP|fSWAP|DCX|CRx|CRy|CRz|CP|CU|RXX|RYY|RZZ|RZX|ECR|MS|Toffoli|CCX|Fredkin|CSWAP|CCZ|MCX|MCZ|C3X|C4X)\\b(?=\\s*\\()", "name": "support.function.gate.sansqrit" },
+    { "match": "\\b[A-Za-z_]\\w*(?=\\s*\\()", "name": "entity.name.function.sansqrit" },
+    { "match": "\\b\\d+(\\.\\d+)?([eE][+-]?\\d+)?\\b", "name": "constant.numeric.sansqrit" },
+    { "match": "\\|>|=>|==|!=|<=|>=|[+\\-*/%=<>]", "name": "keyword.operator.sansqrit" }
+  ]
+}

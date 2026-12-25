@@ -232,6 +232,21 @@ jobs:
       - run: pip install ".[symbolic,cluster,lakehouse,graph,sign,quil]" mpich pytest hypothesis packaging
       - name: Workers, data sources, hardware forms and signed packages
         run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a43_cluster.py tests/test_a43_data.py tests/test_a43_lowering.py tests/test_a43_science.py
+  editor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install . pytest hypothesis packaging
+      - name: Get VS Code from Microsoft
+        run: |
+          curl -sSL https://update.code.visualstudio.com/latest/linux-x64/stable -o vscode.tar.gz
+          tar -xzf vscode.tar.gz
+          sudo apt-get update && sudo apt-get install -y xvfb
+      - name: Checker and extension inside VS Code
+        run: SANSQRIT_VSCODE="$PWD/VSCode-linux-x64/code" xvfb-run -a python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -s tests/test_a44_editor.py
   build:
     runs-on: ubuntu-latest
     steps:

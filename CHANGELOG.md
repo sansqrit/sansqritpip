@@ -1,3 +1,8 @@
+## 2.0.0a44
+
+- `editor_a44`: check `.sq` programs without running them; VS Code extension in `sansqrit/vscode`.
+- 1 acceptance row completed; 79 remain partial, 35 not available, 28 outside the package.
+
 ## 2.0.0a43
 
 - `science_a43`, `symbolic_a43`: QUBO/Ising reports, a lattice gauge study, a robust pulse, sensing, symbolic matrices.

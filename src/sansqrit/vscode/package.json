@@ -1,0 +1,22 @@
+{
+  "name": "sansqrit-sq",
+  "displayName": "Sansqrit (.sq)",
+  "description": "Highlighting, problems and go to definition for Sansqrit programs. Needs the Python package sansqrit.",
+  "version": "0.1.0",
+  "publisher": "sansqrit",
+  "license": "MIT",
+  "engines": { "vscode": "^1.75.0" },
+  "main": "./extension.js",
+  "activationEvents": ["onLanguage:sansqrit"],
+  "capabilities": { "untrustedWorkspaces": { "supported": false, "description": "Starts the Python interpreter named in the settings." } },
+  "contributes": {
+    "languages": [{ "id": "sansqrit", "aliases": ["Sansqrit"], "extensions": [".sq"], "configuration": "./language-configuration.json" }],
+    "grammars": [{ "language": "sansqrit", "scopeName": "source.sansqrit", "path": "./syntaxes/sq.tmLanguage.json" }],
+    "configuration": {
+      "title": "Sansqrit",
+      "properties": {
+        "sansqrit.pythonPath": { "type": "string", "default": "python", "scope": "machine-overridable", "description": "Python interpreter that has the sansqrit package installed." }
+      }
+    }
+  }
+}
