@@ -247,6 +247,90 @@ jobs:
           sudo apt-get update && sudo apt-get install -y xvfb
       - name: Checker and extension inside VS Code
         run: SANSQRIT_VSCODE="$PWD/VSCode-linux-x64/code" xvfb-run -a python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -s tests/test_a44_editor.py
+  servers:
+    runs-on: ubuntu-latest
+    env:
+      SANSQRIT_REQUIRE_SERVERS: "1"
+      SANSQRIT_KAFKA: localhost:9092
+      SANSQRIT_S3: http://localhost:9000
+      SANSQRIT_INFLUX: http://localhost:8086
+      SANSQRIT_VAULT: http://localhost:8200
+      SANSQRIT_MOSQUITTO: /usr/sbin/mosquitto
+      AWS_DEFAULT_REGION: us-east-1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Start Redpanda, MinIO, InfluxDB, Vault and get Mosquitto
+        run: |
+          secret() { openssl rand -hex 16; }
+          KEY=$(secret); PASS=$(secret); TOKEN=$(secret); ROOT=$(secret)
+          { echo "AWS_ACCESS_KEY_ID=$KEY"; echo "AWS_SECRET_ACCESS_KEY=$PASS"; echo "INFLUXDB_TOKEN=$TOKEN"; echo "SANSQRIT_VAULT_ROOT_TOKEN=$ROOT"; } >> "$GITHUB_ENV"
+          docker run -d --name kafka -p 9092:9092 docker.redpanda.com/redpandadata/redpanda:latest redpanda start --mode dev-container --smp 1 --kafka-addr PLAINTEXT://0.0.0.0:9092 --advertise-kafka-addr PLAINTEXT://localhost:9092
+          docker run -d --name s3 -p 9000:9000 -e MINIO_ROOT_USER=$KEY -e MINIO_ROOT_PASSWORD=$PASS minio/minio:RELEASE.2025-04-22T22-12-26Z server /data
+          docker run -d --name influx -p 8086:8086 -e DOCKER_INFLUXDB_INIT_MODE=setup -e DOCKER_INFLUXDB_INIT_USERNAME=ci -e DOCKER_INFLUXDB_INIT_PASSWORD=$(secret) -e DOCKER_INFLUXDB_INIT_ORG=lab -e DOCKER_INFLUXDB_INIT_BUCKET=data -e DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=$TOKEN influxdb:2.7
+          docker run -d --name vault -p 8200:8200 --cap-add IPC_LOCK -e VAULT_DEV_ROOT_TOKEN_ID=$ROOT hashicorp/vault:latest
+          sudo apt-get update && sudo apt-get install -y mosquitto
+          sudo systemctl stop mosquitto
+      - run: pip install ".[streams,objects]" pytest hypothesis packaging
+      - run: python -c "import kafka, paho.mqtt.client, websockets, boto3"
+      - name: Streams, stores, secrets and workspace against real servers
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -k "not system_keyring" tests/test_a45_streams.py tests/test_a45_stores.py tests/test_a45_vault.py tests/test_a45_workspace.py
+      - name: Server logs after a failure
+        if: failure()
+        run: for n in kafka s3 influx vault; do echo "== $n"; docker logs --tail 40 $n; done
+  keyring:
+    runs-on: windows-latest
+    env:
+      SANSQRIT_KEYRING: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[vault]" pytest hypothesis packaging
+      - run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -k "system_keyring" tests/test_a45_vault.py
+  cudaq:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: CUDA-Q kernels in Python and C++, in NVIDIA's image
+        run: |
+          docker run --rm --user root -v "$PWD:/work" -w /work -e SANSQRIT_REQUIRE_CUDAQ=1 -e SANSQRIT_REQUIRE_NVQPP=1 nvcr.io/nvidia/quantum/cuda-quantum:cu12-0.16.0 bash -lc 'python3 -m pip install -q . pytest hypothesis packaging && python3 -c "import cudaq" && which nvq++ && python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a45_providers.py'
+  providers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[devices,azure]" pytest hypothesis packaging
+      - run: python -c "import qdk, qiskit_ibm_runtime, azure.quantum, packaging"
+      - name: Device snapshots, Azure and licence review
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a45_providers.py tests/test_a45_devices.py tests/test_a45_supply.py
+      - name: Release gate for the dependencies and the wheel
+        run: |
+          python -m sansqrit.supply_a45 review review.json
+          pip wheel . --no-deps -w dist
+          python -m sansqrit.supply_a45 wheel dist/sansqrit-*.whl
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      SANSQRIT_BUILD_NATIVE: "1"
+      SANSQRIT_REQUIRE_NATIVE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install . pytest hypothesis packaging
+      - run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a45_native.py
+      - run: python tools/native_benchmark.py
   build:
     runs-on: ubuntu-latest
     steps:

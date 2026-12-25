@@ -1,6 +1,6 @@
 # Python API Reference
 
-For Sansqrit 2.0.0a44. `API_INDEX.md` lists every public function and class.
+For Sansqrit 2.0.0a45. `API_INDEX.md` lists every public function and class.
 
 ## QuantumEngine
 

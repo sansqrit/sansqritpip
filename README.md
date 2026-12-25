@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a45
+
+Streams, object and time-series stores, secrets and a workspace; compilation for published device calibrations; CUDA-Q and Azure Quantum; a release review. 19 roadmap rows closed; 123 rows of the A20 backlog remain open. See [Alpha 45](docs/V2_A45_ARCHITECTURE.md).
+
 # Sansqrit 2.0.0a44
 
 Editor support for `.sq` files: a VS Code extension that marks bad qubit indexes and unbound names and goes to definitions. 1 roadmap row closed; 142 rows of the A20 backlog remain open. See [Alpha 44: editor support](docs/V2_A44_ARCHITECTURE.md).
@@ -151,7 +155,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a44** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a45** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 

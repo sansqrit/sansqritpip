@@ -1,3 +1,10 @@
+## 2.0.0a45
+
+- `streams_a45`, `stores_a45`, `vault_a45`, `workspace_a45`: Kafka, MQTT, WebSocket and SSE, checkpoints, S3, InfluxDB, secrets, a tenant workspace.
+- `devices_a45`, `providers_a45`: compile and replay on published IBM calibrations; CUDA-Q kernels; Azure Quantum; resource estimates.
+- `supply_a45`, `research_a45`: licence and data review, experiments with baselines. New extras `streams`, `objects`, `vault`, `devices`, `azure`, `cudaq`.
+- 19 acceptance rows completed; 72 remain partial, 23 not available, 28 outside the package.
+
 ## 2.0.0a44
 
 - `editor_a44`: check `.sq` programs without running them; VS Code extension in `sansqrit/vscode`.

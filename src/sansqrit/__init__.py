@@ -20,9 +20,30 @@ are imported lazily so commands such as ``sansqrit --help`` and
 """
 from __future__ import annotations
 
-__version__ = "2.0.0a44"
+__version__ = "2.0.0a45"
 
 _LAZY_EXPORTS = {
+    "replay_kafka": (".streams_a45", "replay_kafka"),
+    "MqttCollector": (".streams_a45", "MqttCollector"),
+    "follow_sse": (".streams_a45", "follow_sse"),
+    "follow_websocket": (".streams_a45", "follow_websocket"),
+    "consume_checkpointed": (".streams_a45", "consume_checkpointed"),
+    "read_object": (".stores_a45", "read_object"),
+    "read_series": (".stores_a45", "read_series"),
+    "SecretStore": (".vault_a45", "SecretStore"),
+    "VaultKV": (".vault_a45", "VaultKV"),
+    "verify_audit": (".vault_a45", "verify_audit"),
+    "cudaq_source": (".providers_a45", "cudaq_source"),
+    "run_cudaq": (".providers_a45", "run_cudaq"),
+    "submit_azure": (".providers_a45", "submit_azure"),
+    "snapshot": (".devices_a45", "snapshot"),
+    "compile_for": (".devices_a45", "compile_for"),
+    "run_snapshot": (".devices_a45", "run_snapshot"),
+    "release_review": (".supply_a45", "release_review"),
+    "review_wheel": (".supply_a45", "review_wheel"),
+    "data_inventory": (".supply_a45", "data_inventory"),
+    "run_experiment": (".research_a45", "run_experiment"),
+    "list_experiments": (".research_a45", "list_experiments"),
     "check_source": (".editor_a44", "check_source"),
     "find_definition": (".editor_a44", "find_definition"),
     "install_extension": (".editor_a44", "install_extension"),
