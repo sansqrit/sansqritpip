@@ -255,7 +255,6 @@ jobs:
       SANSQRIT_S3: http://localhost:9000
       SANSQRIT_INFLUX: http://localhost:8086
       SANSQRIT_VAULT: http://localhost:8200
-      SANSQRIT_MOSQUITTO: /usr/sbin/mosquitto
       AWS_DEFAULT_REGION: us-east-1
     steps:
       - uses: actions/checkout@v4
@@ -275,6 +274,8 @@ jobs:
           docker run -d --name vault -p 8200:8200 --cap-add IPC_LOCK -e VAULT_DEV_ROOT_TOKEN_ID=$ROOT hashicorp/vault:latest
           sudo apt-get update && sudo apt-get install -y mosquitto
           sudo systemctl stop mosquitto
+          cp /usr/sbin/mosquitto "$RUNNER_TEMP/mosquitto"
+          echo "SANSQRIT_MOSQUITTO=$RUNNER_TEMP/mosquitto" >> "$GITHUB_ENV"
           timeout 120 sh -c 'until curl -s -o /dev/null http://localhost:9000; do sleep 2; done'
           sleep 15
       - run: pip install ".[streams,objects]" pytest hypothesis packaging

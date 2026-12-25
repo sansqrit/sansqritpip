@@ -163,8 +163,13 @@ def test_mqtt_reconnects_and_stores_each_event_once(tmp_path):
     conf.write_text(f"listener {port} 127.0.0.1\nallow_anonymous true\npersistence true\npersistence_location {tmp_path.as_posix()}/\n")
 
     def broker():
-        process = subprocess.Popen([binary, "-c", str(conf)])
-        until(lambda: socket.create_connection(("127.0.0.1", port), 1).close(), 20)
+        with open(tmp_path / "broker.log", "ab") as log:
+            process = subprocess.Popen([binary, "-c", str(conf)], stdout=log, stderr=log)
+        try:
+            until(lambda: socket.create_connection(("127.0.0.1", port), 1).close(), 20)
+        except OSError:
+            process.kill()
+            pytest.fail(f"the broker did not start (exit {process.wait(10)}): {(tmp_path / 'broker.log').read_text(errors='replace')[-1500:]}")
         return process
 
     def publish(numbers):

@@ -9,7 +9,13 @@
 """
 from __future__ import annotations
 
+import importlib.util
 import math
+import sys
+import tempfile
+import uuid
+from contextlib import contextmanager
+from pathlib import Path
 from typing import Any
 
 from .circuit import Circuit
@@ -122,14 +128,29 @@ def run_cudaq(circuit: Circuit, *, shots: int | None = None, target: str = "qpp-
     cudaq.set_target(target)
     if seed is not None:
         cudaq.set_random_seed(seed)
-    space: dict[str, Any] = {"__name__": "sansqrit_cudaq_kernel"}
-    exec(compile(source, "<cudaq kernel>", "exec"), space)  # noqa: S102 - our own text: gate names and numbers
     n = circuit.n_qubits
-    if shots is None:
-        state = cudaq.get_state(space["circuit"])
-        return {"target": target, "amplitudes": [complex(state.amplitude([(i >> q) & 1 for q in range(n)])) for i in range(1 << n)]}
-    counts = cudaq.sample(space["circuit"], shots_count=shots)
-    return {"target": target, "shots": shots, "counts": {bits[::-1]: count for bits, count in counts.items()}}
+    with _kernel_module(source) as module:
+        if shots is None:
+            state = cudaq.get_state(module.circuit)
+            return {"target": target, "amplitudes": [complex(state.amplitude([(i >> q) & 1 for q in range(n)])) for i in range(1 << n)]}
+        counts = cudaq.sample(module.circuit, shots_count=shots)
+        return {"target": target, "shots": shots, "counts": {bits[::-1]: count for bits, count in counts.items()}}
+
+
+@contextmanager
+def _kernel_module(source: str):
+    """The generated text as a real module file: CUDA-Q reads a kernel's source back from its file."""
+    with tempfile.TemporaryDirectory(prefix="sansqrit-cudaq-") as folder:
+        path = Path(folder) / f"sansqrit_kernel_{uuid.uuid4().hex}.py"
+        path.write_text(source, encoding="utf-8")  # our own text: gate names and numbers
+        spec = importlib.util.spec_from_file_location(path.stem, path)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[path.stem] = module
+        try:
+            spec.loader.exec_module(module)
+            yield module
+        finally:
+            del sys.modules[path.stem]
 
 
 # ---------------------------------------------------------------- Azure Quantum

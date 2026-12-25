@@ -88,7 +88,7 @@ def test_a_real_time_series_database():
     name = "power" + uuid.uuid4().hex[:8]
     start = _nanoseconds("2026-03-01T00:00:00Z")
     times = [start + k * 1_000_000_000 + 7 for k in range(100) if not 40 <= k < 45]  # a hole of five seconds
-    lines = [f"{name},site=a kw={i}.5 {t}" for i, t in enumerate(times)] + [f"{name},site=b\\ 2 kw=1i {start + 1}"]
+    lines = [f"{name},site=a kw={i}.5 {t}" for i, t in enumerate(times)] + [f"{name},site=b\\ 2 kw=1 {start + 1}"]
 
     def write():
         request = urllib.request.Request(f"{url}/api/v2/write?org={org}&bucket={bucket}&precision=ns", data="\n".join(lines).encode(),
