@@ -341,6 +341,22 @@ jobs:
       - run: pip install . pytest hypothesis packaging
       - run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a45_native.py
       - run: python tools/native_benchmark.py
+  plugins:
+    runs-on: ubuntu-latest
+    env:
+      SANSQRIT_REQUIRE_WASM: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[plugins]" pytest hypothesis packaging
+      - name: WebAssembly sandbox, pilot gate, revocation, builder engine
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a46_wasm.py tests/test_a46_platform.py tests/test_a46_builder.py tests/test_a46_contribution.py
+      - name: The sample plugin passes the documented checks
+        run: |
+          pip install ./examples/external_plugin --no-deps
+          python tools/check_contribution.py acme.sum
   build:
     runs-on: ubuntu-latest
     steps:

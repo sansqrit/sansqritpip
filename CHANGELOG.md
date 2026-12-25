@@ -1,3 +1,11 @@
+## 2.0.0a46
+
+- `pilot_a46`: a pilot is promoted only with its owner, data rights, baseline, exit criteria and real evidence.
+- `assurance_a46`, `wasm_a46` (new extra `plugins`): split manifests, revocation, model cards; signed, sandboxed WebAssembly plugins.
+- `builder_a46`: the gate arithmetic the visual builder calls.
+- Architecture, runbook and pilot playbook; contributing guide with a sample plugin and its checks.
+- No roadmap row of the package changes status.
+
 ## 2.0.0a45
 
 - `streams_a45`, `stores_a45`, `vault_a45`, `workspace_a45`: Kafka, MQTT, WebSocket and SSE, checkpoints, S3, InfluxDB, secrets, a tenant workspace.

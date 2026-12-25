@@ -18,3 +18,5 @@ recursive-include .github *.yml
 include setup.py
 recursive-include native *.cpp
 recursive-include examples/v2 *.ipynb
+include CONTRIBUTING.md
+recursive-include examples/external_plugin *.py *.toml *.json

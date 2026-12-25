@@ -30,7 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST, PINS = ROOT / "release/manifest.json", ROOT / "release/build-requirements.txt"
-SOURCES = ("src", "docs", "examples", "tests", "tools", "native", ".github", "pyproject.toml", "setup.py", "MANIFEST.in", "README.md", "LICENSE", "CHANGELOG.md")
+SOURCES = ("src", "docs", "examples", "tests", "tools", "native", ".github", "pyproject.toml", "setup.py", "MANIFEST.in", "README.md", "LICENSE", "CHANGELOG.md", "CONTRIBUTING.md")
 # scripts/ holds tools of version 0.3 and is not packed
 EPOCH = 1735689600  # 2025-01-01, the time stamp of every packed file
 _SKIP = {"__pycache__", ".pytest_cache", ".hypothesis"}

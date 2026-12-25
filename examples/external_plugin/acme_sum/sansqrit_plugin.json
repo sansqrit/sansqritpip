@@ -1,0 +1,9 @@
+{
+  "schema": "sansqrit.plugin/2",
+  "id": "acme.sum",
+  "version": "1.0",
+  "api": 1,
+  "functions": ["acme.sum"],
+  "passes": [],
+  "contracts": {"acme.sum": {"inputs": {"values": [2, 3, 5]}, "solution": {"total": 10}}}
+}

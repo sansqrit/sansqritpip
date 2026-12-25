@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a46
+
+A pilot gate, model cards with revocation, sandboxed WebAssembly plugins and the engine the visual builder calls. See the [architecture](docs/ARCHITECTURE.md), the [runbook](docs/RUNBOOK.md), the [pilot playbook](docs/PILOT_PLAYBOOK.md) and [contributing](CONTRIBUTING.md).
+
 # Sansqrit 2.0.0a45
 
 Streams, object and time-series stores, secrets and a workspace; compilation for published device calibrations; CUDA-Q and Azure Quantum; a release review. 19 roadmap rows closed; 123 rows of the A20 backlog remain open. See [Alpha 45](docs/V2_A45_ARCHITECTURE.md).
@@ -155,7 +159,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a45** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a46** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 
