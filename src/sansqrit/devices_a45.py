@@ -100,15 +100,13 @@ def _device(snap):
     return basis, native, two, edges, figures
 
 
-def _region(n: int, edges: Mapping[tuple, float], figures) -> list[int]:
-    """A connected set of ``n`` qubits with small errors, grown greedily from every starting point."""
+def _regions(n: int, edges: Mapping[tuple, float], figures) -> tuple[list[tuple[float, list[int]]], dict[int, dict[int, float]]]:
+    """Connected sets of ``n`` qubits with small errors, grown greedily from every starting point, best first."""
     link: dict[int, dict[int, float]] = {}
     for (a, b), e in edges.items():
         for x, y in ((a, b), (b, a)):
             link.setdefault(x, {})[y] = min(e, link.get(x, {}).get(y, 1.0))
-    if n == 1:
-        return [min(link or {0: {}}, key=lambda q: figures.get((_MEASURE_ERROR, (q,)), (0.0,))[0])]
-    best: tuple[float, list[int]] | None = None
+    found: dict[frozenset, tuple[float, list[int]]] = {}
     for start in sorted(link):
         chosen, cost = [start], figures.get((_MEASURE_ERROR, (start,)), (0.0,))[0]
         while len(chosen) < n:
@@ -119,12 +117,68 @@ def _region(n: int, edges: Mapping[tuple, float], figures) -> list[int]:
             extra, qubit = min(options)
             chosen.append(qubit)
             cost += extra
-        if len(chosen) == n and (best is None or cost < best[0]):
-            best = (cost, chosen)
-    if best is None:
+        key = frozenset(chosen)
+        if len(chosen) == n and (key not in found or cost < found[key][0]):
+            found[key] = (cost, chosen)
+    if not found:
         raise ResourceLimitExceeded(f"the device has no connected group of {n} working qubits")
-    return best[1]
+    return sorted(found.values()), link
 
+
+def _place(circuit: CircuitIR, n: int, edges: Mapping[tuple, float], figures) -> list[int]:
+    """Device qubit of each logical qubit: low errors, and qubits that share gates close together.
+
+    A greedy search over the best regions, not an optimum. The score is the error of the region plus, for every gate
+    between qubits that are not neighbours, the error of the swaps that bring them together and back.
+    """
+    if n == 1:
+        working = sorted({q for e in edges for q in e}) or [0]
+        return [min(working, key=lambda q: figures.get((_MEASURE_ERROR, (q,)), (0.0,))[0])]
+    weight: list[dict[int, int]] = [{} for _ in range(n)]
+    for i in circuit:
+        if len(i.qubits) == 2:
+            a, b = i.qubits
+            weight[a][b] = weight[b][a] = weight[a].get(b, 0) + 1
+    regions, link = _regions(n, edges, figures)
+    best: tuple[float, list[int]] | None = None
+    for cost, region in regions[:20 if n <= 16 else 3]:
+        inside = set(region)
+        distance = {}
+        for source in region:
+            seen, front, steps = {source: 0}, [source], 0
+            while front:
+                steps += 1
+                front = [y for x in front for y in link[x] if y in inside and y not in seen]
+                seen.update(dict.fromkeys(front, steps))
+            distance[source] = seen
+        typical = float(np.median([e for x in region for y, e in link[x].items() if y in inside]))
+        for first in region if n <= 12 else region[:1]:
+            busiest = max(range(n), key=lambda a: (sum(weight[a].values()), -a))
+            at = {busiest: first}
+            while len(at) < n:
+                a = max((x for x in range(n) if x not in at), key=lambda x: (sum(w for b, w in weight[x].items() if b in at), sum(weight[x].values()), -x))
+                at[a] = min((q for q in region if q not in at.values()), key=lambda q: (sum(w * distance[q][at[b]] for b, w in weight[a].items() if b in at), region.index(q)))
+            layout = [at[a] for a in range(n)]
+
+            def near(a: int) -> int:
+                return sum(w * (distance[layout[a]][layout[b]] - 1) for b, w in weight[a].items())
+
+            for _ in range(3):  # exchange two qubits while that brings partners closer
+                changed = False
+                for a in range(n):
+                    for b in range(a + 1, n):
+                        old = near(a) + near(b)
+                        layout[a], layout[b] = layout[b], layout[a]
+                        if near(a) + near(b) < old:
+                            changed = True
+                        else:
+                            layout[a], layout[b] = layout[b], layout[a]
+                if not changed:
+                    break
+            score = cost + 6 * typical * sum(near(a) for a in range(n)) / 2  # each pair is counted from both ends
+            if best is None or score < best[0]:
+                best = (score, list(layout))
+    return best[1]
 
 def _stats(c: CircuitIR) -> dict[str, int]:
     return {"gates": len(c), "two_qubit_gates": sum(len(i.qubits) == 2 for i in c), "depth": c.depth()}
@@ -145,11 +199,11 @@ def compile_for(circuit: CircuitIR, snap: Mapping[str, Any], *, verify: bool = T
     n = circuit.n_qubits
     if n > snap["qubits"]:
         raise ResourceLimitExceeded(f"the device has {snap['qubits']} qubits")
-    physical = _region(n, edges, figures)
+    lowered = compile_circuit(circuit, target=CompilerTarget(basis=frozenset({"Rz", "SX", "X", "CNOT"})), optimize=True).circuit
+    physical = _place(lowered, n, edges, figures)
     local = {q: i for i, q in enumerate(physical)}
     directed = {(local[a], local[b]) for a, b in edges if a in local and b in local}
     links = {tuple(sorted((local[a], local[b]))): min(e, 0.999) for (a, b), e in edges.items() if a in local and b in local}
-    lowered = compile_circuit(circuit, target=CompilerTarget(basis=frozenset({"Rz", "SX", "X", "CNOT"})), optimize=True).circuit
     routed = route_candidates(lowered, sorted(links), link_errors=links, verify=False, max_ops=20000)["selected"]["circuit"] if n > 1 else lowered
     result, _ = translate_basis(routed, native, directed_edges=directed)
     check = "not checked: more than 10 qubits"

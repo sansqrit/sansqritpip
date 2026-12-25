@@ -118,7 +118,17 @@ class SecretStore:
         if not actor or isinstance(allow, str) or not allow:
             raise ValidationError("name the actor and the patterns of the secrets it may read")
         self._backend, self._audit, self._actor, self._allow = backend, Path(audit), actor, tuple(allow)
-        self.head = verify_audit(self._audit)["head"] if self._audit.exists() else _START
+        self._seen: tuple[str, str] | None = None  # SHA-256 of the log as last checked, and its last hash
+        self.head = self._checked_head()
+
+    def _checked_head(self) -> str:
+        """The last hash of a log whose every link holds. A log with the same bytes as last time is not replayed again."""
+        if not self._audit.exists():
+            return _START
+        digest = hashlib.sha256(self._audit.read_bytes()).hexdigest()
+        if self._seen is None or self._seen[0] != digest:
+            self._seen = (digest, verify_audit(self._audit)["head"])
+        return self._seen[1]
 
     def _log(self, name: str, outcome: str, version: int | None = None) -> None:
         lock = self._audit.with_name(self._audit.name + ".lock")
@@ -131,7 +141,7 @@ class SecretStore:
         else:
             raise SecurityError(f"the audit log is locked; remove {lock} if no program is writing")
         try:
-            previous = verify_audit(self._audit)["head"] if self._audit.exists() else _START
+            previous = self._checked_head()
             record = {"at": time.time(), "actor": self._actor, "name": name, "version": version, "outcome": outcome, "previous": previous}
             record["hash"] = _digest(record)
             with open(self._audit, "a", encoding="utf-8", newline="\n") as f:
@@ -139,6 +149,7 @@ class SecretStore:
                 f.flush()
                 os.fsync(f.fileno())
             self.head = record["hash"]
+            self._seen = (hashlib.sha256(self._audit.read_bytes()).hexdigest(), self.head)
         finally:
             os.close(handle)
             os.unlink(lock)
