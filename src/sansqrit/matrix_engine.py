@@ -259,17 +259,20 @@ class MatrixEngine:
 
     def fold(self, matrix, *, exact=None):
         """A folded matrix of any shape. ``exact=None`` is exact for whole numbers, fractions and Cyclo values, else rounded."""
-        from .weighted_dd import DDMatrix
         if exact is None:
-            if isinstance(matrix, DDMatrix):
-                exact = matrix.manager.exact
-            elif isinstance(matrix, SparseMatrix):
-                exact = False
-            else:
-                from .exactforms_a35 import Cyclo
-                a = np.asarray(matrix)
-                exact = a.dtype.kind in "iub" or a.dtype == object and all(isinstance(x, (int, Fraction, Cyclo)) for x in a.reshape(-1))
+            exact = self._is_exact(matrix)
         return self.folds(exact=exact).fold(matrix)
+
+    @staticmethod
+    def _is_exact(matrix):
+        from .weighted_dd import DDMatrix
+        if isinstance(matrix, DDMatrix):
+            return matrix.manager.exact
+        if isinstance(matrix, SparseMatrix):
+            return False
+        from .exactforms_a35 import Cyclo
+        a = np.asarray(matrix)
+        return bool(a.dtype.kind in "iub" or a.dtype == object and all(isinstance(x, (int, Fraction, Cyclo)) for x in a.reshape(-1)))
 
     def fold_circuit(self, circuit, *, exact=False):
         """The matrix of a circuit of gates, folded."""
@@ -283,7 +286,8 @@ class MatrixEngine:
     def _fold_operands(self, operands):
         from .weighted_dd import DDMatrix
         folded = [x for x in operands if isinstance(x, DDMatrix)]
-        exact = bool(folded) and folded[0].manager.exact
+        # with no folded operand, the same rule as fold(): exact when every operand is whole numbers or fractions
+        exact = folded[0].manager.exact if folded else all(self._is_exact(x) for x in operands)
         if any(x.manager.exact != exact for x in folded):
             raise ValidationError("exact and rounded folded matrices cannot be combined; make both the same way")
         if folded and all(isinstance(x, DDMatrix) and x.manager is folded[0].manager for x in operands):

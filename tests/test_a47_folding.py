@@ -114,6 +114,15 @@ def test_deferred_product_answers_entries_without_building_it():
         e.deferred(folded[0])
 
 
+def test_plain_whole_numbers_stay_exact_in_every_route():
+    e, rng = MatrixEngine(), np.random.default_rng(5)
+    a, b, c = (rng.integers(-3, 4, (4, 4)) for _ in range(3))
+    later = e.deferred(a, b, c)
+    assert later.factors[0].manager.exact and all(later.entry(i, j) == int((a @ b @ c)[i, j]) for i in range(4) for j in range(4))
+    out, how = e.multiply_adaptive(SparseMatrix.from_dense(a), SparseMatrix.from_dense(b), method="folded")
+    assert how == "folded" and not out.manager.exact
+
+
 def test_exact_clifford_t_folds_back_to_the_identity():
     e = MatrixEngine()
     c = CircuitIR(3).h(0).t(0).cx(0, 1).s(1).h(2).cz(2, 0).t(2).h(1).ccx(0, 1, 2).sx(1)

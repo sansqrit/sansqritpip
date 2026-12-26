@@ -5,6 +5,9 @@
 - Fixed: decision diagram products were forgotten after each call, also in `SubgraphCache`.
 - Changed: Python plugins need `unsandboxed_python=True`; matrix tokens need a store and old self-contained matrix tokens are refused; every job record carries its tenant.
 - `ibm_a47`: device snapshots, job seconds and a suppression comparison. Tested against a local stand-in, not on IBM hardware.
+- `examples/python`: 525 self-checking programs in five areas, with `tools/run_examples.py` and a test that runs each of them.
+- README rewritten to describe the current package.
+- Known defect, older than this release: the `shor9` and `steane7` encoders of `sansqrit.qec` do not produce the code state, and `five_qubit` syndromes are wrong.
 
 ## 2.0.0a46
 
