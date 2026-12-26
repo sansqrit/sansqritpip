@@ -8,6 +8,7 @@ from __future__ import annotations
 from contextlib import closing
 from collections import OrderedDict, defaultdict
 from dataclasses import dataclass
+from fractions import Fraction
 from functools import cached_property
 from hashlib import sha256
 import json
@@ -184,7 +185,7 @@ class FormulaPlan:
 
 class MatrixEngine:
     """Reusable bounded LRU plans and local blocks, with explicit hit counters."""
-    def __init__(self, *, max_plans=64, max_terms=250000, max_block_entries=1024, max_blocks=128, max_cached_terms=500000, plan_store=None, block_store=None):
+    def __init__(self, *, max_plans=64, max_terms=250000, max_block_entries=1024, max_blocks=128, max_cached_terms=500000, plan_store=None, block_store=None, max_fold_nodes=250000, max_fold_work=2000000):
         if min(max_plans,max_terms,max_block_entries,max_blocks,max_cached_terms)<1:
             raise ValidationError("cache budgets must be positive")
         self.max_plans=max_plans; self.max_terms=max_terms
@@ -196,6 +197,7 @@ class MatrixEngine:
         if block_store is not None and not isinstance(block_store,BlockStore):raise ValidationError("expected BlockStore")
         self.block_store=block_store
         self._lock=threading.RLock()
+        self.max_fold_nodes=max_fold_nodes; self.max_fold_work=max_fold_work; self._folds={}
         self.stats={"plan_hits":0,"plan_misses":0,"block_hits":0,"block_misses":0,"recipe_hits":0,"recipe_misses":0}
 
     def plan(self,a,b):
@@ -236,7 +238,68 @@ class MatrixEngine:
         self._plans[key]=p
         while len(self._plans)>self.max_plans or sum(len(x.terms)+len(x.left_pattern)+len(x.right_pattern) for x in self._plans.values())>self.max_cached_terms:self._plans.popitem(last=False)
 
+    # ---- folded matrices (weighted_dd): owned by the engine, products remembered between calls
+    def folds(self, *, exact=False):
+        """The engine's own store of folded matrices: ``exact`` for whole numbers and Clifford+T, else complex128."""
+        from .weighted_dd import DDManager, ExactDDManager
+        name = "exact" if exact else "rounded"
+        with self._lock:
+            if name not in self._folds:
+                self._folds[name] = (ExactDDManager if exact else DDManager)(max_nodes=self.max_fold_nodes, max_work=self.max_fold_work)
+            return self._folds[name]
+
+    def clear_folds(self):
+        """Start with empty stores. Matrices made before stay usable and are copied in when they are used again."""
+        with self._lock:
+            self._folds = {}
+
+    def fold_stats(self):
+        with self._lock:
+            return {name: {**m.stats, "nodes": len(m.nodes) - 1, "cached": len(m._mul) + len(m._sum)} for name, m in self._folds.items()}
+
+    def fold(self, matrix, *, exact=None):
+        """A folded matrix of any shape. ``exact=None`` is exact for whole numbers, fractions and Cyclo values, else rounded."""
+        from .weighted_dd import DDMatrix
+        if exact is None:
+            if isinstance(matrix, DDMatrix):
+                exact = matrix.manager.exact
+            elif isinstance(matrix, SparseMatrix):
+                exact = False
+            else:
+                from .exactforms_a35 import Cyclo
+                a = np.asarray(matrix)
+                exact = a.dtype.kind in "iub" or a.dtype == object and all(isinstance(x, (int, Fraction, Cyclo)) for x in a.reshape(-1))
+        return self.folds(exact=exact).fold(matrix)
+
+    def fold_circuit(self, circuit, *, exact=False):
+        """The matrix of a circuit of gates, folded."""
+        return self.folds(exact=exact).circuit(circuit)
+
+    def deferred(self, *factors):
+        """A product of folded matrices kept as a formula; ask it for entries, or ``evaluate()`` it."""
+        manager, operands = self._fold_operands(factors)
+        return manager.deferred(*operands)
+
+    def _fold_operands(self, operands):
+        from .weighted_dd import DDMatrix
+        folded = [x for x in operands if isinstance(x, DDMatrix)]
+        exact = bool(folded) and folded[0].manager.exact
+        if any(x.manager.exact != exact for x in folded):
+            raise ValidationError("exact and rounded folded matrices cannot be combined; make both the same way")
+        if folded and all(isinstance(x, DDMatrix) and x.manager is folded[0].manager for x in operands):
+            return folded[0].manager, list(operands)
+        manager = self.folds(exact=exact)
+        return manager, [manager.fold(x) for x in operands]
+
+    def _fold_product(self, a, b):
+        manager, (x, y) = self._fold_operands((a, b))
+        return manager.multiply(x, y)
+
     def multiply(self,a,b):
+        """SparseMatrix operands give a SparseMatrix, as before. With a folded operand the product is folded."""
+        from .weighted_dd import DDMatrix
+        if isinstance(a, DDMatrix) or isinstance(b, DDMatrix):
+            return self._fold_product(a, b)
         p=self.plan(a,b)
         return p.evaluate_native(a,b) if len(p.terms)>=64 else p.evaluate(a,b)
 
@@ -323,11 +386,21 @@ class MatrixEngine:
         return execution_plan(self,a,b,**limits)
 
     def multiply_adaptive(self,a,b,*,method="auto",max_bytes=64*1024**2):
-        """Native CSR/BLAS or structural engine. Returns (SparseMatrix, chosen_method).
+        """Native CSR/BLAS, structural engine or folding. Returns (product, chosen_method).
         Conservative upper bounds limit worst-case sparse output and workspace.
+        "folded" returns a folded matrix. "auto" folds when an operand is folded, or when every other method would refuse
+        and both operands fold to far fewer blocks than they have entries.
         """
-        if method not in {"auto","formula","csr","dense"} or max_bytes<1:
+        if method not in {"auto","formula","csr","dense","folded"} or max_bytes<1:
             raise ValidationError("invalid multiplication method/budget")
+        from .weighted_dd import DDMatrix
+        if isinstance(a, DDMatrix) or isinstance(b, DDMatrix):
+            if method not in {"auto", "folded"}:
+                raise ValidationError("a folded operand can only be multiplied by folding")
+            return self._fold_product(a, b), "folded"
+        if method == "folded":
+            return self._fold_product(a, b), "folded"
+        auto = method == "auto"
         if a.shape[1]!=b.shape[0]:raise ValidationError("matrix inner dimensions differ")
         m,k=a.shape;_,n=b.shape
         dense_bytes=16*(m*k+k*n+m*n)
@@ -348,8 +421,18 @@ class MatrixEngine:
         if method=="csr":
             if not csr_ok:raise ResourceLimitExceeded("CSR multiplication exceeds budget")
             return SparseMatrix.from_scipy(a.to_scipy("csr",max_index_bytes=max_bytes)@b.to_scipy("csr",max_index_bytes=max_bytes)),method
-        if 128*products>max_bytes:raise ResourceLimitExceeded("formula multiplication exceeds modeled term budget")
-        return self.multiply(a,b),method
+        try:
+            if 128*products>max_bytes:raise ResourceLimitExceeded("formula multiplication exceeds modeled term budget")
+            return self.multiply(a,b),method
+        except ResourceLimitExceeded as refused:
+            if not auto:raise
+            try:
+                manager, (x, y) = self._fold_operands((a, b))
+                if 4 * (x.node_count + y.node_count) > a.nnz + b.nnz:  # no repeating structure: folding would not help
+                    raise refused
+                return manager.multiply(x, y), "folded"
+            except ResourceLimitExceeded:
+                raise refused from None
 
     def multiply_compressed(self,a,b):
         """Multiply compatible weighted DD matrices without materializing coordinates."""
@@ -358,6 +441,11 @@ class MatrixEngine:
         return a.manager.multiply(a,b)
 
     def tensor_product(self,a,b,*,max_entries=250000):
+        """Of two SparseMatrix operands within max_entries; with a folded operand, factor by factor without expanding."""
+        from .weighted_dd import DDMatrix
+        if isinstance(a, DDMatrix) or isinstance(b, DDMatrix):
+            manager, (x, y) = self._fold_operands((a, b))
+            return manager.kron(x, y)
         if a.nnz*b.nnz>max_entries:raise ResourceLimitExceeded("tensor product support exceeds budget")
         return SparseMatrix.from_entries((a.shape[0]*b.shape[0],a.shape[1]*b.shape[1]),
             {(i*b.shape[0]+r,j*b.shape[1]+c):v*w for i,j,v in a.entries for r,c,w in b.entries})

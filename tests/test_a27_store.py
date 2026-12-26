@@ -110,9 +110,13 @@ def test_base45_matches_the_standard():
 
 def test_tokens_hold_small_and_structured_matrices(tmp_path):
     m = SparseMatrix.from_entries((1 << 500, 8), {((1 << 500) - 1, 3): 1j, (5, 0): 0.1})
+    kept = BlobStore(tmp_path / "tokens")
     for x in (m, SparseMatrix.from_dense(np.eye(16)), sparse(64, 60, 4), SparseMatrix((3, 3), ())):
-        text, size = to_token(x)
-        assert from_token(text) == x and len(text) == size["text_bytes"] <= QR_LIMIT and set(text) <= set("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:")
+        text, size = to_token(x, store=kept)
+        assert from_token(text, store=kept) == x and len(text) == size["text_bytes"] <= QR_LIMIT and set(text) <= set("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:")
+        assert size["binary_bytes"] == 33 + 0 * len(x.entries)  # a digest, whatever the matrix holds
+        with pytest.raises(ValidationError, match="does not carry it"):
+            to_token(x)
         assert size["text_bytes"] >= size["binary_bytes"] * 1.5
     x, y, z = np.array([[0, 1], [1, 0]]), np.array([[0, -1j], [1j, 0]]), np.diag([1, -1])
     text, size = to_token({"kind": "pauli", "word": "XYZ"})
@@ -124,8 +128,6 @@ def test_tokens_hold_small_and_structured_matrices(tmp_path):
     assert big.entries == ((0, (1 << 500) - 1, 1), (1, 0, 1))
     store = BlobStore(tmp_path)
     large = sparse(500, 5000, 5)
-    with pytest.raises(ResourceLimitExceeded, match="digest"):
-        to_token(large)
     for digest in (MatrixArchive(store).put(large), store.put(encode_smx(large)[0])):
         text, _ = to_token(digest)
         assert len(text) < 70 and from_token(text, store=store) == large
@@ -136,7 +138,7 @@ def test_tokens_hold_small_and_structured_matrices(tmp_path):
 
 
 def test_damaged_and_hostile_tokens_are_refused():
-    text, _ = to_token(sparse(30, 30, 6))
+    text, _ = to_token({"kind": "pauli", "word": "XYZXYZ"})
     rng = random.Random(2)
     for _ in range(200):
         k = rng.randrange(len(text))

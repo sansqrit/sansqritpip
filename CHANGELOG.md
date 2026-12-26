@@ -1,3 +1,11 @@
+## 2.0.0a47
+
+- `MatrixEngine.fold`, `fold_circuit`, `deferred`, `folds`: folded matrices of any shape; exact numbers for whole numbers, fractions and Clifford+T; block views; tensor products factor by factor. Folded operands go through `multiply`.
+- `multiply_adaptive`: new method `folded`; `auto` uses it where every other method would refuse and the operands fold well.
+- Fixed: decision diagram products were forgotten after each call, also in `SubgraphCache`.
+- Changed: Python plugins need `unsandboxed_python=True`; matrix tokens need a store and old self-contained matrix tokens are refused; every job record carries its tenant.
+- `ibm_a47`: device snapshots, job seconds and a suppression comparison. Tested against a local stand-in, not on IBM hardware.
+
 ## 2.0.0a46
 
 - `pilot_a46`: a pilot is promoted only with its owner, data rights, baseline, exit criteria and real evidence.

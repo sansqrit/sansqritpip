@@ -31,7 +31,7 @@ import secrets
 from sansqrit import PluginManager
 
 key = secrets.token_bytes(32)  # keep this secret, and reuse it to check approvals later
-manager = PluginManager(key)
+manager = PluginManager(key)  # add unsandboxed_python=True before load; without it nothing is imported
 for plugin in manager.discover():
     print(plugin["id"], plugin["digest"], plugin["problem"])
     # after reviewing the code:
@@ -40,6 +40,10 @@ for plugin in manager.discover():
     # print(manager.conformance(plugin["id"])["conforms"])
 print(manager.replay())
 ```
+
+A plugin of this kind is ordinary Python with the full rights of the process, so `load` is **off by default**: it needs
+`PluginManager(key, unsandboxed_python=True)`. Turn it on only for code you trust like your own. Plugins that run in a sandbox
+are signed WebAssembly ones (`sansqrit.wasm_a46`).
 
 These are refused before any plugin code runs: no approval, an approval signed with another key, any changed or added file, a
 different version, an `api` number this release does not know, an id used by two packages, a name that already exists, and

@@ -48,8 +48,8 @@ archive = MatrixArchive(BlobStore(folder))
 a = SparseMatrix.from_entries((1 << 500, 1 << 500), {(1 << 499, 3): 1.0, (7, 1 << 400): 2j})
 key = archive.put(a)
 print(archive.get(key) == a, archive.window(key, 0, 100))
-text, size = to_token(a)              # fits into a QR code
-print(from_token(text) == a, size)
+text, size = to_token(a, store=BlobStore(folder))   # fits into a QR code; the token holds only the digest
+print(from_token(text, store=BlobStore(folder)) == a, size)
 ```
 
 `write_parquet` puts many matrices into one table that other tools can read, `export_matrix` writes SciPy and Matrix Market files

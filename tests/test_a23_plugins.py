@@ -62,7 +62,7 @@ def run(folder, body):
     marker.unlink(missing_ok=True)
     head = ("import json, sys\nfrom sansqrit.errors import *\nfrom sansqrit.plugins_a23 import PluginManager\nKEY = b'k' * 32\n"
             "def refused(f, *a, **k):\n    try:\n        f(*a, **k)\n    except SansqritError as e:\n        return type(e).__name__ + ': ' + str(e)\n    return 'accepted'\n"
-            "m = PluginManager(KEY)\n")
+            "m = PluginManager(KEY, unsandboxed_python=True)\n")
     env = {**os.environ, "PYTHONPATH": os.pathsep.join([SRC, str(folder)]), "MARKER": str(marker), "MY_SECRET": "s3cret", "PYTHONDONTWRITEBYTECODE": "1"}
     r = subprocess.run([sys.executable, "-c", head + body], capture_output=True, text=True, env=env, timeout=300)
     assert r.returncode == 0, r.stderr[-3000:]
@@ -89,6 +89,17 @@ print(json.dumps({"rows": rows, "load": refused(m.load, "acme.tools"), "missing"
     assert marker == "" and not out["imported"] and all(x.startswith("refused") for x in out["log"])
 
 
+def test_python_plugins_are_off_unless_turned_on(site):
+    out, marker = run(site, """
+d = m.discover()[0]["digest"]
+m.approve("acme.tools", d, approved_by="reviewer")
+off = PluginManager(KEY, approvals=list(m.approvals.values()))
+print(json.dumps({"load": refused(off.load, "acme.tools"), "loaded": off.loaded, "log": off.log[-1]["result"], "bad": refused(PluginManager, KEY, unsandboxed_python="yes")}))
+""")
+    assert out["load"].startswith("SecurityError") and "sandbox" in out["load"] and out["loaded"] == {} and out["log"].startswith("refused")
+    assert out["bad"].startswith("ValidationError") and marker == ""
+
+
 def test_approved_plugin_adds_a_function_and_a_pass(site):
     out, marker = run(site, """
 import sansqrit as sq
@@ -96,7 +107,7 @@ from sansqrit.compiler_passes import PassManager
 from sansqrit.quantum import CircuitIR
 before = "acme.double" in sq.list_functions()
 record = m.approve("acme.tools", m.discover()[0]["digest"], approved_by="reviewer")
-later = PluginManager(KEY, approvals=[record])  # approvals survive a restart
+later = PluginManager(KEY, approvals=[record], unsandboxed_python=True)  # approvals survive a restart
 info = later.load("acme.tools")
 c, trace = PassManager([later.passes["acme.drop_identity"]]).run(CircuitIR(2).h(0).append("I", [1]).cx(0, 1))
 print(json.dumps({"before": before, "found": [r["name"] for r in sq.search("doubling widget")][:1], "answer": sq.run("acme.double", x=21).solution, "names": [i.name for i in c],
@@ -137,7 +148,7 @@ def test_changed_files_are_refused(tmp_path, change):
             f.write("\n# one more line\n")
     else:
         (folder / "acme_tools" / "extra.py").write_text("x = 1\n")  # not listed by the wheel
-    out, marker = run(folder, f"m = PluginManager(KEY, approvals=[{record!r}])\nprint(json.dumps(refused(m.load, 'acme.tools')))")
+    out, marker = run(folder, f"m = PluginManager(KEY, approvals=[{record!r}], unsandboxed_python=True)\nprint(json.dumps(refused(m.load, 'acme.tools')))")
     assert out.startswith("SecurityError") and "changed since" in out and marker == ""
 
 

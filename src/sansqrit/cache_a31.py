@@ -424,14 +424,8 @@ class _Kept(DDManager):
     """A manager that keeps its tables of products and sums between operations. Nodes are never renumbered, so entries stay true."""
 
     def __init__(self, *, single: bool, **limits: Any):
-        super().__init__(**limits)
+        super().__init__(max_cached=min(4_000_000, 4 * limits["max_nodes"]), **limits)
         self._single = single
-
-    def _begin(self) -> None:
-        self._work = 0
-        if len(self._mul) + len(self._sum) > 4 * self.max_nodes:
-            self._mul.clear()
-            self._sum.clear()
 
     def _make(self, level, children):
         if self._single:

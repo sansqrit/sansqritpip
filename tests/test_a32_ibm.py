@@ -187,6 +187,8 @@ class Handler(BaseHTTPRequestHandler):
                 if j["state"]["status"] in {"Queued", "Running"}:
                     j["state"] = {"status": "Queued" if j["asked"] <= s.waits else "Running" if j["asked"] == s.waits + 1 else "Completed"}
                 return self.send(200, {"id": job, "status": j["state"]["status"], "state": j["state"]})
+            case ("GET", "jobs", job, "metrics") if job in s.jobs:
+                return self.send(200, {"usage": {"quantum_seconds": 2, "seconds": 2}, "timestamps": {"created": "2026-12-26T00:00:00Z", "finished": "2026-12-26T00:00:05Z"}})
             case ("GET", "jobs", job, "results") if job in s.jobs:
                 j = s.jobs[job]
                 return self.send(200, answer(s.form, j["rows"])) if j["state"]["status"] == "Completed" else self.send(204)

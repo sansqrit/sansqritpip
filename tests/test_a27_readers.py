@@ -69,7 +69,7 @@ def _sweep():
 
 
 def _token():
-    body = unbase45(to_token(SMALL)[0][4:])[:-6]
+    body = unbase45(to_token({"kind": "pauli", "word": "XZ"})[0][4:])[:-6]
     return body, lambda b: "SQ1:" + base45(b + sha(b)[:6]), from_token
 
 

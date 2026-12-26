@@ -175,8 +175,8 @@ def test_quotas_and_the_records_of_the_gateway_are_per_tenant(tmp_path):
                 if "tenant" not in columns:
                     lacking.add(f"{path.name}:{table}")
             db.close()
-        # G-27 stays open: the internal job queue (jobs.db) has no tenant column; the gateway records who owns each job.
-        assert {x.split(":")[0] for x in lacking} <= {"jobs.db"}, sorted(lacking)
+        # every table that holds something of a tenant has the column; what is left is configuration and schema bookkeeping
+        assert {x.split(":")[1] for x in lacking} <= {"service_format", "service_tariff", "sansqrit_receipts", "meta", "schema_version"}, sorted(lacking)
     finally:
         REGISTRY._entries.pop("service.call", None)
 

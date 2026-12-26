@@ -1,3 +1,7 @@
+# Sansqrit 2.0.0a47
+
+Folded matrices for structured work of any size, with exact Clifford+T numbers, block views and delayed products; Python plugins off unless turned on; matrix tokens that refer to a store. See [what folding does well and badly](docs/V2_A47_ARCHITECTURE.md).
+
 # Sansqrit 2.0.0a46
 
 A pilot gate, model cards with revocation, sandboxed WebAssembly plugins and the engine the visual builder calls. See the [architecture](docs/ARCHITECTURE.md), the [runbook](docs/RUNBOOK.md), the [pilot playbook](docs/PILOT_PLAYBOOK.md) and [contributing](CONTRIBUTING.md).
@@ -159,7 +163,7 @@ pip install "sansqrit[data]"         # Excel / Parquet / pandas input
 pip install "sansqrit[all]"          # everything, including Qiskit/Cirq/Braket/PennyLane exporters
 ```
 
-Version **2.0.0a46** (alpha). Python 3.10 to 3.14. MIT licence.
+Version **2.0.0a47** (alpha). Python 3.10 to 3.14. MIT licence.
 
 ## Five-minute start
 

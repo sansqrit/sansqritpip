@@ -30,7 +30,7 @@ from typing import Any
 from ..contracts import ErrorInfo, Result, to_jsonable
 from ..errors import JobStateError, JobTimeoutError, SansqritError, ValidationError, VerificationError, WorkerLostError
 from .manager import TERMINAL, JobManager, JobState, request_from_dict, result_from_dict
-from .store import ArtifactStore, StateStore
+from .store import ArtifactStore, StateStore, add_tenant
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS queue (
@@ -57,15 +57,20 @@ class JobQueue:
         self.child: subprocess.Popen | None = None  # process of the last attempt made here
         with self.state._lock:
             self.state._conn.executescript(_SCHEMA)
+        with self.state._write():
+            add_tenant(self.state._conn, "queue", "queue_events")
+        with self.state._lock:
+            self.state._conn.execute("CREATE TRIGGER IF NOT EXISTS queue_events_tenant AFTER INSERT ON queue_events BEGIN UPDATE queue_events SET tenant = COALESCE((SELECT tenant FROM queue WHERE id = NEW.id), '') WHERE rowid = NEW.rowid; END")
 
     # ---- small helpers; the callers hold a write transaction
     def _event(self, job: str, event: str, detail: Any = "", at: float | None = None) -> None:
         self.state._conn.execute("INSERT INTO queue_events (id, at, event, detail) VALUES (?,?,?,?)", (job, time.time() if at is None else at, event, detail if isinstance(detail, str) else json.dumps(detail)))
 
-    def _row(self, job: str) -> dict[str, Any]:
+    def _row(self, job: str, tenant: str | None = None) -> dict[str, Any]:
+        """The stored job. With ``tenant`` a job of another tenant is reported exactly like one that does not exist."""
         with self.state._lock:
             row = self.state._conn.execute("SELECT * FROM queue WHERE id = ?", (job,)).fetchone()
-        if row is None:
+        if row is None or (tenant is not None and row["tenant"] != tenant):
             raise JobStateError(f"no queued job {job}")
         return dict(row)
 
@@ -85,8 +90,12 @@ class JobQueue:
         return state
 
     # ---- callers
-    def submit(self, function: str, inputs: Any = None, *, key: str | None = None, timeout: float = 300.0, max_attempts: int = 3, backoff: float = 1.0, **options: Any) -> str:
-        """Store a job and return its id. The same ``key`` with the same request returns the first id; with another request it is refused."""
+    def submit(self, function: str, inputs: Any = None, *, key: str | None = None, timeout: float = 300.0, max_attempts: int = 3, backoff: float = 1.0, tenant: str = "", **options: Any) -> str:
+        """Store a job and return its id. The same ``key`` with the same request returns the first id; with another request it is refused.
+
+        ``tenant`` is stored with the job and everything recorded for it. A key in use by one tenant is refused to another."""
+        if not isinstance(tenant, str) or len(tenant) > 200:
+            raise ValidationError("a tenant is a text of at most 200 characters")
         from ..registry import REGISTRY
         if type(max_attempts) is not int or not 1 <= max_attempts <= 100 or not all(isinstance(x, (int, float)) and math.isfinite(x) for x in (timeout, backoff)) or not 0 < timeout <= 7 * 86400 or not 0 <= backoff <= 3600:
             raise ValidationError("max_attempts must be 1 to 100, timeout up to 7 days and backoff up to one hour")
@@ -99,46 +108,48 @@ class JobQueue:
         with self.state._write():
             old = self.state._conn.execute("SELECT * FROM queue WHERE key = ?", (key,)).fetchone() if key else None
             if old:
+                if old["tenant"] != tenant:
+                    raise ValidationError("this key is already in use", remediation="Use a new key for a new request.")
                 if old["request_json"] != text:
                     raise ValidationError(f"key {key!r} already belongs to job {old['id']} with a different request", remediation="Use a new key for a new request.")
                 return old["id"]
-            self.state._conn.execute("INSERT INTO queue (id, key, function, input_hash, request_json, state, max_attempts, timeout, backoff, not_before) VALUES (?,?,?,?,?,?,?,?,?,?)",
-                                     (job, key, request.function, request.input_hash(), text, "waiting", max_attempts, float(timeout), float(backoff), time.time()))
+            self.state._conn.execute("INSERT INTO queue (id, key, function, input_hash, request_json, state, max_attempts, timeout, backoff, not_before, tenant) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                                     (job, key, request.function, request.input_hash(), text, "waiting", max_attempts, float(timeout), float(backoff), time.time(), tenant))
             self._event(job, "submitted", {"function": request.function})
         return job
 
-    def cancel(self, job: str) -> None:
+    def cancel(self, job: str, *, tenant: str | None = None) -> None:
         """Cancel a waiting job now, or ask the worker to stop the running attempt."""
         with self.state._write():
-            row = self._row(job)
+            row = self._row(job, tenant)
             if row["state"] in _ENDED:
                 raise JobStateError(f"job {job} is already {row['state']}")
             self.state._conn.execute("UPDATE queue SET cancel = 1, state = CASE state WHEN 'waiting' THEN 'cancelled' ELSE state END WHERE id = ?", (job,))
             self._event(job, "cancelled" if row["state"] == "waiting" else "cancel requested")
 
-    def requeue(self, job: str) -> None:
+    def requeue(self, job: str, *, tenant: str | None = None) -> None:
         """Give a dead letter a new set of attempts."""
         with self.state._write():
-            if self._row(job)["state"] != "dead":
+            if self._row(job, tenant)["state"] != "dead":
                 raise JobStateError(f"job {job} is not a dead letter")
             self.state._conn.execute("UPDATE queue SET state = 'waiting', attempts = 0, not_before = ?, error_json = NULL WHERE id = ?", (time.time(), job))
             self._event(job, "requeued")
 
-    def status(self, job: str) -> dict[str, Any]:
+    def status(self, job: str, *, tenant: str | None = None) -> dict[str, Any]:
         """State, attempts, last error and the full list of events."""
-        row = self._row(job)
+        row = self._row(job, tenant)
         with self.state._lock:
             events = self.state._conn.execute("SELECT at, event, detail FROM queue_events WHERE id = ? ORDER BY seq", (job,)).fetchall()
         return {"id": job, "function": row["function"], "state": row["state"], "attempts": row["attempts"], "max_attempts": row["max_attempts"], "job_id": row["job_id"],
                 "error": json.loads(row["error_json"]) if row["error_json"] else None, "events": [dict(e) for e in events]}
 
-    def dead_letters(self) -> list[dict[str, Any]]:
+    def dead_letters(self, *, tenant: str | None = None) -> list[dict[str, Any]]:
         with self.state._lock:
-            ids = [r["id"] for r in self.state._conn.execute("SELECT id FROM queue WHERE state = 'dead' ORDER BY seq").fetchall()]
+            ids = [r["id"] for r in self.state._conn.execute("SELECT id FROM queue WHERE state = 'dead' AND (? IS NULL OR tenant = ?) ORDER BY seq", (tenant, tenant)).fetchall()]
         return [self.status(i) for i in ids]
 
-    def result(self, job: str) -> Result:
-        row = self._row(job)
+    def result(self, job: str, *, tenant: str | None = None) -> Result:
+        row = self._row(job, tenant)
         if row["state"] != "done":
             raise JobStateError(f"job {job} is {row['state']}", details={"error": json.loads(row["error_json"]) if row["error_json"] else None})
         return result_from_dict(self.jobs.get(row["job_id"]).result, job_id=row["job_id"])  # type: ignore[arg-type]
@@ -177,7 +188,7 @@ class JobQueue:
             return None
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
             out = Path(folder) / "outcome.json"
-            order = {"path": self.state.path, "artifacts": str(self.artifacts.root), "request": json.loads(row["request_json"]), "key": f"{row['id']}:{row['token']}", "imports": self.imports, "out": str(out)}
+            order = {"path": self.state.path, "artifacts": str(self.artifacts.root), "request": json.loads(row["request_json"]), "key": f"{row['id']}:{row['token']}", "imports": self.imports, "out": str(out), "tenant": row["tenant"]}
             env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(Path(__file__).resolve().parents[2]), *filter(None, [os.environ.get("PYTHONPATH")])])}
             errors = (Path(folder) / "stderr.txt").open("w+b")
             self.child = child = subprocess.Popen([sys.executable, "-c", "from sansqrit.jobs.queue_a24 import _attempt; _attempt()"], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=errors, env=env)
@@ -261,6 +272,7 @@ def _attempt() -> None:
             if function:
                 getattr(loaded, function)()
         state = StateStore(order["path"])
+        state.tenant = order["tenant"]
         manager = JobManager(state, ArtifactStore(order["artifacts"], state=state))
         result = manager.run(request_from_dict(order["request"]), idempotency_key=order["key"])
         outcome["job_id"] = result.job_id

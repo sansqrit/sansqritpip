@@ -8,7 +8,7 @@ from sansqrit.plugins_a23 import GROUP, PluginManager
 
 def check(plugin_id: str) -> list[str]:
     """Problems found; an empty list means the plugin passes. This tests behaviour, it is not a review of the code."""
-    manager = PluginManager(secrets.token_bytes(32))
+    manager = PluginManager(secrets.token_bytes(32), unsandboxed_python=True)  # the check runs the plugin: use it on code you trust
     rows = [r for r in manager.discover() if r.get("id") == plugin_id]
     if not rows:
         return [f"no installed plugin {plugin_id!r}"]

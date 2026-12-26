@@ -244,15 +244,17 @@ def _recipe(kind: str, args: Mapping[str, Any]) -> SparseMatrix:
     raise ValidationError(f"the recipe {str(kind)[:20]!r} is unknown or has wrong arguments")
 
 
-def to_token(source: SparseMatrix | Mapping[str, Any] | str, *, limit: int = QR_LIMIT) -> tuple[str, dict[str, int]]:
+def to_token(source: SparseMatrix | Mapping[str, Any] | str, *, store: BlobStore | None = None, limit: int = QR_LIMIT) -> tuple[str, dict[str, int]]:
     """A text of capitals and digits for a QR code, with the bytes it takes in both forms.
 
-    ``source`` is a small matrix, which is contained completely; a recipe such as ``{"kind": "pauli", "word": "XZ"}``; or the
-    digest of content in a ``BlobStore``, which the reader must have as well. A token that would not fit is refused.
+    A token never carries a matrix. ``source`` is a recipe such as ``{"kind": "pauli", "word": "XZ"}``; the digest of content in a
+    ``BlobStore``, which the reader must have as well; or a matrix, which is saved into ``store`` and referred to by its digest.
+    A token that would not fit is refused.
     """
     if isinstance(source, SparseMatrix):
-        body = b"M" + min((encode_smx(source, codec=c, part_entries=1 << 16, layout=l)[0] for c in ("raw", "zlib") for l in ("coo", "bitmap") if l == "coo" or max(source.shape) <= 1 << 16), key=len)
-        body = min(body, struct.pack("<cI", b"C", len(body)) + compress(body, "zlib"), key=len)
+        if store is None:
+            raise ValidationError("a token refers to a matrix, it does not carry it; pass the store to save it in")
+        body = b"B" + bytes.fromhex(store.put(encode_smx(source, codec="zlib", part_entries=1 << 16)[0]))
     elif isinstance(source, str):
         if not _DIGEST.fullmatch(source):
             raise ValidationError("a digest has 64 hexadecimal digits")
@@ -283,7 +285,7 @@ def from_token(text: str, *, store: BlobStore | None = None, limit: int = QR_LIM
             raise ResourceLimitExceeded("the token unpacks to more than 1 MB")
         body = decompress(body[5:], "zlib", 1, size)
     if body[:1] == b"M":
-        return SmxFile(body[1:], max_part=16 << 20, max_header=1 << 20).read(max_entries=max_entries)
+        raise ValidationError("this token carries a matrix inside it, which is no longer accepted; make it again with to_token(matrix, store=...)")
     if body[:1] == b"R":
         try:
             r = json.loads(body[1:])

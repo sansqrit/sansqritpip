@@ -589,6 +589,8 @@ def sift(diagram: DDMatrix | OrderedDiagram, *, passes: int = 1, max_growth: flo
         raise ValidationError("passes must be between 1 and 20 and max_growth between 1 and 100")
     d = diagram if isinstance(diagram, OrderedDiagram) else OrderedDiagram(diagram, tuple(range(diagram.width)))
     a, order = d.diagram, list(d.order)
+    if a.manager.exact or a.logical:
+        raise ValidationError("reordering needs a rounded full square")
     if not isinstance(a.manager, NearManager):
         a = NearManager.copy_of(a)
     n, start, swaps, before = a.width, time.perf_counter(), 0, a.node_count
@@ -660,6 +662,8 @@ def circuit_diagram(circuit, *, reorder: bool = True, order: Sequence[int] | Non
 # ------------------------------------------------------------------------- is a compressed form worth it?
 def apply_diagram(a: DDMatrix, vector, *, max_bytes: int = 1 << 30) -> np.ndarray:
     """A decision diagram times an ordinary vector. The work grows with nodes times length instead of length squared."""
+    if a.manager.exact or a.logical:
+        raise ValidationError("a rounded full square is needed")
     v = np.asarray(vector, complex)
     if v.shape != (1 << a.width,):
         raise ValidationError("the vector does not have the size of the matrix")

@@ -40,6 +40,7 @@ from .errors import BudgetExceededError, JobStateError, ResourceLimitExceeded, S
 from .governance_a25 import Session, Workspace, denied
 from .identity_a39 import Identity, IdentityProvider, allows
 from .jobs.queue_a24 import JobQueue
+from .jobs.store import add_tenant
 from .registry import REGISTRY, DecisionFunction
 from .usage_a39 import Tariff, UsageBook, money
 
@@ -55,6 +56,15 @@ CREATE TABLE IF NOT EXISTS service_tariff(only_row INTEGER PRIMARY KEY CHECK (on
 CREATE TABLE IF NOT EXISTS scopes(tenant TEXT, actor TEXT, source TEXT, scopes TEXT NOT NULL, PRIMARY KEY(tenant, actor, source));
 CREATE TABLE IF NOT EXISTS spans(seq INTEGER PRIMARY KEY AUTOINCREMENT, trace TEXT NOT NULL, span TEXT NOT NULL, parent TEXT, name TEXT NOT NULL, start REAL NOT NULL, end REAL NOT NULL, ok INTEGER NOT NULL, about TEXT NOT NULL);
 """
+# gives rows without a tenant the one of their call; jobs of attempts are found by the key "<queued job>:<lease>"
+_OWNED = tuple(f"UPDATE {table} SET tenant = COALESCE((SELECT tenant FROM {source} LIMIT 1), '') WHERE tenant = ''" for table, source in (
+    ("queue", "calls WHERE calls.id = queue.id"),
+    ("queue_events", "queue WHERE queue.id = queue_events.id"),
+    ("jobs", "queue WHERE jobs.idempotency_key >= queue.id || ':' AND jobs.idempotency_key < queue.id || ';'"),
+    ("transitions", "jobs WHERE jobs.id = transitions.job_id"),
+    ("artifacts", "jobs WHERE jobs.id = artifacts.job_id"),
+    ("audit", "jobs WHERE jobs.id = audit.subject"),
+    ("spans", "calls WHERE calls.id = json_extract(spans.about, '$.job')")))
 FORMAT = 1  # of the service folder; raised when an older program could misread it
 _START_SECONDS = 15.0  # that the process of a job may take before the work begins; the charge never exceeds the quote
 log = logging.getLogger("sansqrit.service")
@@ -147,6 +157,10 @@ class Gateway:
         with self.queue.state._lock:
             self.queue.state._conn.executescript(_SCHEMA)
         with self.queue.state._write():
+            db = self.queue.state._conn
+            add_tenant(db, "spans")
+            for owner in _OWNED:  # rows written by an older version
+                db.execute(owner)
             self.queue.state._conn.execute("INSERT OR IGNORE INTO service_format VALUES(1,?)", (FORMAT,))
             found = self.queue.state._conn.execute("SELECT number FROM service_format").fetchone()[0]
         if found > FORMAT:
@@ -402,7 +416,7 @@ class Gateway:
             self._refused(who, function, exc)
             raise
         try:
-            id = self.queue.submit(_CALL, {"function": f"{function}@{p['version']}", "inputs": body["inputs"], "options": {"mode": "auto", **p["run"]}, "memory": self.limits.memory_bytes}, key=call, timeout=p["seconds"] + _START_SECONDS, max_attempts=3)
+            id = self.queue.submit(_CALL, {"function": f"{function}@{p['version']}", "inputs": body["inputs"], "options": {"mode": "auto", **p["run"]}, "memory": self.limits.memory_bytes}, key=call, timeout=p["seconds"] + _START_SECONDS, max_attempts=3, tenant=who.tenant)
         except BaseException as exc:
             # with a key, another request may be using the same held amount at this moment; what nobody uses is freed by _free_unused
             if key is None:
@@ -534,7 +548,7 @@ class Gateway:
             for k, t in enumerate(started):
                 stop = next((x for e, x, _ in times if x >= t and e in ("retry", "done", "dead", "cancelled")), ended)
                 spans.append((c["trace"], secrets.token_hex(8), root, f"attempt {k + 1}", t, stop, s["state"] == "done" and k == len(started) - 1, {"job": id, "charged": book["charged"] if k == len(started) - 1 else 0.0, "artifacts": artifacts if k == len(started) - 1 else []}))
-            db.executemany("INSERT INTO spans(trace, span, parent, name, start, end, ok, about) VALUES(?,?,?,?,?,?,?,?)", [(*x[:6], int(x[6]), json.dumps(x[7])) for x in spans])
+            db.executemany("INSERT INTO spans(trace, span, parent, name, start, end, ok, about, tenant) VALUES(?,?,?,?,?,?,?,?,?)", [(*x[:6], int(x[6]), json.dumps(x[7]), c["tenant"]) for x in spans])
         log.info("%s", json.dumps({"event": "job ended", "trace": c["trace"], "seconds": round(ended - c["created"], 3), **about}, sort_keys=True))
 
     def replay(self, who: Session, id: str) -> dict[str, Any]:

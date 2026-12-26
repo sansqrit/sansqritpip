@@ -71,6 +71,18 @@ CREATE TABLE IF NOT EXISTS artifacts (
 """
 
 
+def add_tenant(conn: sqlite3.Connection, *tables: str) -> None:
+    """Give tables of an older file the ``tenant`` column; rows that have none keep the empty tenant of local use. Call inside a write transaction."""
+    for table in tables:
+        if "tenant" not in [r[1] for r in conn.execute(f"PRAGMA table_info({table})")]:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN tenant TEXT NOT NULL DEFAULT ''")
+
+
+# a record that belongs to a job takes the tenant of that job, whichever code writes it
+_OWNERS = "".join(f"CREATE TRIGGER IF NOT EXISTS {table}_tenant AFTER INSERT ON {table} BEGIN UPDATE {table} SET tenant = COALESCE((SELECT tenant FROM jobs WHERE id = NEW.{column}), '') WHERE rowid = NEW.rowid; END;\n"
+                  for table, column in (("transitions", "job_id"), ("artifacts", "job_id"), ("audit", "subject")))
+
+
 class StateStore:
     """Thread-safe SQLite store. ``path=':memory:'`` gives an ephemeral store for tests."""
 
@@ -79,8 +91,13 @@ class StateStore:
         self._lock = threading.RLock()
         self._conn = sqlite3.connect(self.path, check_same_thread=False, isolation_level=None, timeout=30)
         self._conn.row_factory = sqlite3.Row
+        self.tenant = ""  # of the jobs written through this object; empty for local use
         with self._lock:
             self._conn.executescript(_SCHEMA)
+        with self._write():
+            add_tenant(self._conn, "jobs", "transitions", "audit", "artifacts")
+        with self._lock:
+            self._conn.executescript(_OWNERS)
 
     @contextmanager
     def _write(self):
@@ -100,9 +117,9 @@ class StateStore:
         now = utcnow()
         with self._write():
             self._conn.execute(
-                "INSERT INTO jobs (id, function, state, idempotency_key, input_hash, request_json, created_at, updated_at)"
-                " VALUES (?,?,?,?,?,?,?,?)",
-                (job_id, function, state, idempotency_key, input_hash, json.dumps(to_jsonable(request), default=str), now, now))
+                "INSERT INTO jobs (id, function, state, idempotency_key, input_hash, request_json, created_at, updated_at, tenant)"
+                " VALUES (?,?,?,?,?,?,?,?,?)",
+                (job_id, function, state, idempotency_key, input_hash, json.dumps(to_jsonable(request), default=str), now, now, self.tenant))
             self._conn.execute("INSERT INTO transitions (job_id, from_state, to_state, note, at) VALUES (?,?,?,?,?)",
                                (job_id, None, state, "created", now))
 

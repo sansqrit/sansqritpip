@@ -12,6 +12,7 @@ An optional ``contracts`` entry holds a test case for each name; ``PluginManager
 
 What is guaranteed: an unapproved, changed or incompatible plugin is never imported, so none of its code runs and it cannot
 read the environment of the caller. What is not: an approved plugin is ordinary Python with the full rights of the process.
+That is why loading is off unless the manager is made with ``unsandboxed_python=True``. Sandboxed plugins are in ``wasm_a46``.
 Approve only code you have reviewed. The approval key is a shared secret kept by the caller.
 """
 from __future__ import annotations
@@ -113,10 +114,14 @@ def _random_circuit(seed: int) -> CircuitIR:
 class PluginManager:
     """Finds, approves and loads plugins, and keeps a hash-chained log of every decision."""
 
-    def __init__(self, key: bytes, *, registry=None, approvals=()):
+    def __init__(self, key: bytes, *, registry=None, approvals=(), unsandboxed_python: bool = False):
+        """``unsandboxed_python`` must be True before an approved plugin is imported: a Python plugin is not contained in any way."""
         if not isinstance(key, bytes) or len(key) < 32:
             raise ValidationError("the approval key must be at least 32 secret bytes")
         self._key, self.registry = key, registry if registry is not None else REGISTRY
+        if type(unsandboxed_python) is not bool:
+            raise ValidationError("unsandboxed_python is True or False")
+        self.unsandboxed_python = unsandboxed_python
         self.approvals = {}
         for record in approvals:
             self._check(record)
@@ -209,6 +214,9 @@ class PluginManager:
             spec = importlib.util.find_spec(top) if top not in sys.modules else None
             if spec is None or spec.origin is None or Path(spec.origin).resolve() not in _files(ep.dist).values():
                 raise SecurityError(f"importing {top!r} would not load the approved files")
+            if not self.unsandboxed_python:
+                raise SecurityError(f"{plugin_id} is Python code, which runs without a sandbox; this is off unless the manager is made with unsandboxed_python=True",
+                                    remediation="Use a sandboxed WebAssembly plugin (sansqrit.wasm_a46), or turn unsandboxed Python on if you trust this code as your own.")
             provided = ep.load()()
             functions, passes = list(provided.get("functions", ())), list(provided.get("passes", ()))
             if any(not isinstance(f, DecisionFunction) for f in functions) or any(not isinstance(p, CompilerPass) for p in passes):
