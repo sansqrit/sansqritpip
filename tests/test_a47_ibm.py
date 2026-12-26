@@ -8,7 +8,7 @@ import pytest
 from sansqrit.errors import ResourceLimitExceeded, ValidationError, VerificationError
 from sansqrit.ibm_a32 import IBMQuantumError
 from sansqrit.ibm_a47 import capability_manifest, compare_suppression, correct_readout, device_of, distance, measured_qubits, snapshot, used
-from tests.test_a32_ibm import bell, ibm, no_account  # noqa: F401  (fixtures)
+from test_a32_ibm import bell, ibm, no_account  # noqa: F401  (fixtures)
 
 
 def test_a_snapshot_gives_the_same_device_and_cannot_be_changed(ibm, tmp_path):  # noqa: F811
