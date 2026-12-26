@@ -1,0 +1,9 @@
+{
+  "provenance": "Hand-authored synthetic educational fixtures; no real customer, patient, market, facility, or confidential data. Distributed under the existing package MIT license.",
+  "examples": [
+    {"function": "finance.settlement_netting", "inputs": {"payments": [[0,1,1],[1,0,1]],"opening_cash":[0,0]}, "expected_classical_objective":2},
+    {"function": "telecom.network_routing", "inputs":{"nodes":3,"edges":[[0,1],[1,2],[0,2]],"capacity":[5,5,5],"edge_cost":[1,1,6],"commodities":[[0,2,3]]}, "expected_classical_objective":6},
+    {"function":"chemistry.active_space_electronic_structure","inputs":{"terms":{"Z":1}},"expected_exact_energy":-1},
+    {"function":"manufacturing.quality_inspection","inputs":{"train_features":[[0],[1],[2],[3]],"train_labels":[0,0,1,1],"test_features":[[0.1],[2.9]],"test_labels":[0,1]},"note":"Caller-supplied synthetic features only"}
+  ]
+}

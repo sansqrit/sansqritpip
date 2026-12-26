@@ -1,0 +1,37 @@
+{
+  "schema": "sansqrit.tariffs/1",
+  "note": "Public list prices copied from provider pricing pages. Prices change; verify before relying on a quote. Amounts in the currency shown. Only terms published on the source page are included.",
+  "providers": {
+    "ibm": {
+      "read": "2026-12-20",
+      "source": "https://www.ibm.com/quantum/pricing",
+      "devices": {
+        "pay_as_you_go": {"per_minute": 96.0, "currency": "USD", "billing": "billed per second of QPU time"},
+        "flex": {"per_minute": 72.0, "currency": "USD", "billing": "contract, 400-minute minimum"},
+        "premium": {"per_minute": 48.0, "currency": "USD", "billing": "contract, 5,200-minute minimum"}
+      }
+    },
+    "aws_braket": {
+      "read": "2026-12",
+      "source": "https://aws.amazon.com/braket/pricing/",
+      "devices": {
+        "ionq_forte": {"per_task": 0.30, "per_shot": 0.08, "currency": "USD"},
+        "aqt_ibex_q1": {"per_task": 0.30, "per_shot": 0.0235, "currency": "USD"},
+        "quera_aquila": {"per_task": 0.30, "per_shot": 0.01, "currency": "USD"},
+        "iqm_emerald": {"per_task": 0.30, "per_shot": 0.0016, "currency": "USD"},
+        "iqm_garnet": {"per_task": 0.30, "per_shot": 0.00145, "currency": "USD"},
+        "rigetti_cepheus": {"per_task": 0.30, "per_shot": 0.000425, "currency": "USD"},
+        "sv1_simulator": {"per_minute": 0.075, "currency": "USD"}
+      }
+    },
+    "azure_quantum": {
+      "read": "2026-11-02",
+      "source": "https://learn.microsoft.com/azure/quantum/pricing",
+      "devices": {
+        "ionq_aria": {"per_1q_gate_shot": 0.000220, "per_2q_gate_shot": 0.000975, "minimum_per_run": 97.50, "currency": "USD", "billing": "minimum with error mitigation"},
+        "ionq_forte": {"minimum_per_run": 168.195, "currency": "USD", "billing": "minimum with error mitigation; per-gate terms not copied"},
+        "pasqal_fresnel": {"per_minute": 50.0, "currency": "EUR", "billing": "EUR 3,000 per QPU-hour"}
+      }
+    }
+  }
+}

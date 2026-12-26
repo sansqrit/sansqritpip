@@ -35,6 +35,11 @@ ALIASES = {
     "U": "U3",
     "P": "Phase",
 }
+# 2.0.0a2: accept the upper- and lower-case spellings people type (RX, rx, PHASE, CRX ...). Found by the
+# acceptance suite: Circuit.add("RX", 0, params=[t]) used to fail with "RX expects 0 parameter(s)".
+_CASE_FOLD = {g.upper(): g for g in ("Rx", "Ry", "Rz", "Phase", "U1", "U2", "U3", "Sdg", "Tdg", "SXdg", "CRx", "CRy",
+                                       "CRz", "iSWAP", "SqrtSWAP", "fSWAP", "Toffoli", "Fredkin")}
+_CASE_FOLD.update({"CCX": "Toffoli", "CSWAP": "Fredkin", "CX": "CNOT", "U": "U3", "P": "Phase"})
 
 @dataclass(frozen=True)
 class GateOp:
@@ -54,7 +59,11 @@ class GateOp:
 
 
 def canonical_gate_name(name: str) -> str:
-    return ALIASES.get(name, name)
+    if name in ALIASES:
+        return ALIASES[name]
+    if name in ALL_GATES:
+        return name
+    return _CASE_FOLD.get(name.upper(), ALIASES.get(name.upper(), name.upper() if name.upper() in ALL_GATES else name))
 
 
 def cis(theta: float) -> complex:
@@ -147,7 +156,7 @@ def matrix_4x4(name: str, params: Sequence[float] = ()) -> list[list[complex]]:
         return [[one,z,z,z],[z,z,one,z],[z,one,z,z],[z,z,z,-one]]
     if name == "DCX":
         # CNOT(q0,q1) followed by CNOT(q1,q0)
-        return [[one,z,z,z],[z,z,z,one],[z,z,one,z],[z,one,z,z]]
+        return [[one,z,z,z],[z,z,one,z],[z,z,z,one],[z,one,z,z]]
     if name == "CRx":
         return controlled_matrix(matrix_2x2("Rx", params))
     if name == "CRy":
@@ -181,7 +190,7 @@ def matrix_4x4(name: str, params: Sequence[float] = ()) -> list[list[complex]]:
         return [[c,s,z,z],[s,c,z,z],[z,z,c,-s],[z,z,-s,c]]
     if name == "ECR":
         h = FRAC_1_SQRT2
-        return [[z,h*1j,z,h],[h*1j,z,h,z],[z,h,z,h*1j],[h,z,h*1j,z]]
+        return [[z,z,h,h*1j],[z,z,h*1j,h],[h,-h*1j,z,z],[-h*1j,h,z,z]]
     if name == "MS":
         return matrix_4x4("RXX", (pi/2,))
     raise ValueError(f"not a two-qubit gate: {name}")
@@ -189,6 +198,8 @@ def matrix_4x4(name: str, params: Sequence[float] = ()) -> list[list[complex]]:
 
 def validate_gate_arity(name: str, qubits: Sequence[int], params: Sequence[float]) -> None:
     name = canonical_gate_name(name)
+    if name not in ALL_GATES:
+        raise ValueError(f"unknown gate {name!r}; known gates: {', '.join(sorted(ALL_GATES))}")
     if name in SINGLE_GATES and len(qubits) != 1:
         raise ValueError(f"{name} expects 1 qubit")
     if name in TWO_GATES and len(qubits) != 2:

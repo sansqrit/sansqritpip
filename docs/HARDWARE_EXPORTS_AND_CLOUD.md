@@ -1,6 +1,6 @@
 # Hardware exports and cloud-provider workflows
 
-Sansqrit can export circuit payloads but does not manage cloud credentials.
+Sansqrit exports circuits for the tools of other providers. For IBM Quantum it can also keep your account, send jobs and fetch counts: see [Alpha 32](V2_A32_ARCHITECTURE.md). For all other providers you submit the exported circuit yourself, with their tools and your credentials.
 
 ## Built-in export paths
 

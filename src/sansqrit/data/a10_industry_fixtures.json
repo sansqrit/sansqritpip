@@ -1,0 +1,1843 @@
+{
+  "retail.assortment_optimization": {
+    "id": "IND-071",
+    "inputs": {
+      "values": [
+        5,
+        8,
+        4
+      ],
+      "resource_use": [
+        [
+          1,
+          2,
+          1
+        ]
+      ],
+      "capacities": [
+        2
+      ]
+    }
+  },
+  "retail.shelf_allocation": {
+    "id": "IND-074",
+    "inputs": {
+      "values": [
+        5,
+        8,
+        4
+      ],
+      "resource_use": [
+        [
+          1,
+          2,
+          1
+        ]
+      ],
+      "capacities": [
+        2
+      ]
+    }
+  },
+  "climate.emissions_abatement_portfolio": {
+    "id": "IND-106",
+    "inputs": {
+      "values": [
+        5,
+        8,
+        4
+      ],
+      "resource_use": [
+        [
+          1,
+          2,
+          1
+        ]
+      ],
+      "capacities": [
+        2
+      ]
+    }
+  },
+  "manufacturing.robot_task_assignment": {
+    "id": "IND-062",
+    "inputs": {
+      "costs": [
+        [
+          1,
+          10
+        ],
+        [
+          10,
+          2
+        ]
+      ],
+      "task_load": [
+        1,
+        1
+      ],
+      "worker_capacity": [
+        1,
+        1
+      ]
+    }
+  },
+  "retail.fulfillment_assignment": {
+    "id": "IND-075",
+    "inputs": {
+      "costs": [
+        [
+          1,
+          10
+        ],
+        [
+          10,
+          2
+        ]
+      ],
+      "task_load": [
+        1,
+        1
+      ],
+      "worker_capacity": [
+        1,
+        1
+      ]
+    }
+  },
+  "technology.cloud_workload_placement": {
+    "id": "IND-107",
+    "inputs": {
+      "costs": [
+        [
+          1,
+          10
+        ],
+        [
+          10,
+          2
+        ]
+      ],
+      "task_load": [
+        1,
+        1
+      ],
+      "worker_capacity": [
+        1,
+        1
+      ]
+    }
+  },
+  "energy.refinery_blending": {
+    "id": "IND-048",
+    "inputs": {
+      "costs": [
+        1,
+        2
+      ],
+      "quality": [
+        [
+          0,
+          1
+        ]
+      ],
+      "quality_min": [
+        0.5
+      ],
+      "quality_max": [
+        1
+      ],
+      "total": 10,
+      "available": [
+        10,
+        10
+      ]
+    }
+  },
+  "agriculture.food_formulation": {
+    "id": "IND-089",
+    "inputs": {
+      "costs": [
+        1,
+        2
+      ],
+      "quality": [
+        [
+          0,
+          1
+        ]
+      ],
+      "quality_min": [
+        0.5
+      ],
+      "quality_max": [
+        1
+      ],
+      "total": 10,
+      "available": [
+        10,
+        10
+      ]
+    }
+  },
+  "public.emergency_resource_placement": {
+    "id": "IND-092",
+    "inputs": {
+      "coverage": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "costs": [
+        1,
+        1
+      ],
+      "weights": [
+        2,
+        3
+      ],
+      "budget": 1
+    }
+  },
+  "construction.facility_allocation": {
+    "id": "IND-098",
+    "inputs": {
+      "coverage": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "costs": [
+        1,
+        1
+      ],
+      "weights": [
+        2,
+        3
+      ],
+      "budget": 1
+    }
+  },
+  "climate.environmental_sensor_placement": {
+    "id": "IND-105",
+    "inputs": {
+      "coverage": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "costs": [
+        1,
+        1
+      ],
+      "weights": [
+        2,
+        3
+      ],
+      "budget": 1
+    }
+  },
+  "manufacturing.production_lot_sizing": {
+    "id": "IND-061",
+    "inputs": {
+      "demand": [
+        1,
+        1
+      ],
+      "unit_cost": [
+        1,
+        1
+      ],
+      "holding_cost": [
+        0,
+        0
+      ],
+      "capacity": [
+        2,
+        2
+      ],
+      "setup_cost": [
+        2,
+        2
+      ]
+    }
+  },
+  "energy.storage_dispatch": {
+    "id": "IND-040",
+    "inputs": {
+      "prices": [
+        1,
+        5
+      ],
+      "capacity": 1,
+      "power_limit": 1,
+      "initial_energy": 0
+    }
+  },
+  "telecom.spectrum_assignment": {
+    "id": "IND-076",
+    "inputs": {
+      "vertices": 2,
+      "channels": 2,
+      "interference_edges": [
+        [
+          0,
+          1
+        ]
+      ],
+      "channel_values": [
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          2
+        ]
+      ]
+    }
+  },
+  "agriculture.crop_planning": {
+    "id": "IND-086",
+    "inputs": {
+      "profit_per_area": [
+        5,
+        2
+      ],
+      "max_area": [
+        4,
+        4
+      ],
+      "water_per_area": [
+        2,
+        1
+      ],
+      "labor_per_area": [
+        1,
+        1
+      ],
+      "land": 3,
+      "water": 4,
+      "labor": 3
+    }
+  },
+  "mobility.charging_coordination": {
+    "id": "IND-052",
+    "inputs": {
+      "price": [
+        1,
+        4
+      ],
+      "energy_required": [
+        2,
+        2
+      ],
+      "available_energy": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "site_capacity": [
+        3,
+        3
+      ]
+    }
+  },
+  "health.clinical_trial_site_allocation": {
+    "id": "IND-025",
+    "inputs": {
+      "setup_cost": [
+        5,
+        2
+      ],
+      "cost_per_participant": [
+        1,
+        3
+      ],
+      "site_capacity": [
+        4,
+        4
+      ],
+      "min_enrollment": [
+        1,
+        1
+      ],
+      "total_enrollment": 4
+    }
+  },
+  "aerospace.aircraft_cargo_loading": {
+    "id": "IND-054",
+    "inputs": {
+      "value": [
+        4,
+        6,
+        5
+      ],
+      "mass": [
+        2,
+        3,
+        2
+      ],
+      "volume": [
+        3,
+        2,
+        2
+      ],
+      "mass_capacity": 4,
+      "volume_capacity": 5
+    }
+  },
+  "technology.advertising_allocation": {
+    "id": "IND-110",
+    "inputs": {
+      "return_per_spend": [
+        4,
+        2
+      ],
+      "min_spend": [
+        0,
+        1
+      ],
+      "max_spend": [
+        3,
+        4
+      ],
+      "budget": 4
+    }
+  },
+  "energy.unit_commitment": {
+    "id": "IND-037",
+    "inputs": {
+      "demand": [
+        2,
+        3
+      ],
+      "max_output": [
+        4
+      ],
+      "min_output": [
+        1
+      ],
+      "running_cost": [
+        1
+      ],
+      "startup_cost": [
+        2
+      ],
+      "variable_cost": [
+        1
+      ],
+      "initial_on": [
+        0
+      ]
+    }
+  },
+  "retail.promotion_planning": {
+    "id": "IND-072",
+    "inputs": {
+      "incremental_value": [
+        5,
+        6,
+        4
+      ],
+      "campaign_cost": [
+        1,
+        2,
+        1
+      ],
+      "budget": 2,
+      "product_group": [
+        "a",
+        "a",
+        "b"
+      ]
+    }
+  },
+  "agriculture.irrigation_scheduling": {
+    "id": "IND-090",
+    "inputs": {
+      "benefit_per_unit": [
+        [
+          4,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "water_available": [
+        2,
+        2
+      ],
+      "min_water": [
+        1,
+        1
+      ],
+      "max_water": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "total_water": 3
+    }
+  },
+  "finance.collateral_allocation": {
+    "id": "IND-005",
+    "inputs": {
+      "asset_inventory": [
+        3,
+        4
+      ],
+      "required_value": [
+        2
+      ],
+      "eligible_value": [
+        [
+          1
+        ],
+        [
+          0.5
+        ]
+      ],
+      "unit_cost": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ]
+    }
+  },
+  "logistics.network_design": {
+    "id": "IND-068",
+    "inputs": {
+      "demand": [
+        2
+      ],
+      "site_capacity": [
+        4,
+        4
+      ],
+      "unit_cost": [
+        [
+          1
+        ],
+        [
+          3
+        ]
+      ],
+      "opening_cost": [
+        2,
+        0
+      ]
+    }
+  },
+  "aerospace.maintenance_planning": {
+    "id": "IND-058",
+    "inputs": {
+      "duration": [
+        1,
+        1
+      ],
+      "slot_cost": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "slot_capacity": [
+        1,
+        1
+      ],
+      "earliest_start": [
+        0,
+        0
+      ],
+      "latest_finish": [
+        2,
+        2
+      ]
+    }
+  },
+  "security.pqc_migration_planning": {
+    "id": "IND-100",
+    "inputs": {
+      "duration": [
+        1,
+        1
+      ],
+      "slot_cost": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "slot_capacity": [
+        1,
+        1
+      ],
+      "earliest_start": [
+        0,
+        0
+      ],
+      "latest_finish": [
+        2,
+        2
+      ]
+    }
+  },
+  "finance.settlement_netting": {
+    "id": "IND-006",
+    "inputs": {
+      "payments": [
+        [
+          0,
+          1,
+          5
+        ],
+        [
+          1,
+          0,
+          5
+        ]
+      ],
+      "opening_cash": [
+        0,
+        0
+      ]
+    }
+  },
+  "finance.trade_execution": {
+    "id": "IND-008",
+    "inputs": {
+      "unit_cost": [
+        1,
+        2
+      ],
+      "volume_capacity": [
+        3,
+        3
+      ],
+      "quantity": 3,
+      "inventory_cost": [
+        0,
+        0
+      ]
+    }
+  },
+  "insurance.reinsurance_allocation": {
+    "id": "IND-011",
+    "inputs": {
+      "scenario_loss": [
+        [
+          10
+        ],
+        [
+          20
+        ]
+      ],
+      "premium_per_fraction": [
+        2
+      ],
+      "max_share": [
+        1
+      ],
+      "premium_budget": 2
+    }
+  },
+  "materials.mine_production_scheduling": {
+    "id": "IND-035",
+    "inputs": {
+      "ore_grade": [
+        1,
+        2
+      ],
+      "period_output": [
+        2
+      ],
+      "extraction_cost": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "extraction_capacity": [
+        [
+          4
+        ],
+        [
+          4
+        ]
+      ],
+      "ore_reserve": [
+        4,
+        4
+      ],
+      "min_grade": [
+        1.5
+      ]
+    }
+  },
+  "energy.grid_restoration": {
+    "id": "IND-041",
+    "inputs": {
+      "nodes": 3,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "capacity": [
+        4,
+        4
+      ],
+      "repair_cost": [
+        1,
+        1
+      ],
+      "demand": [
+        0,
+        1,
+        3
+      ],
+      "priority": [
+        0,
+        1,
+        2
+      ],
+      "source": 0,
+      "budget": 2,
+      "supply": 4
+    }
+  },
+  "logistics.container_stowage": {
+    "id": "IND-066",
+    "inputs": {
+      "slot_cost": [
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "mass": [
+        1,
+        1
+      ],
+      "slot_mass_limit": [
+        1,
+        1
+      ],
+      "slot_lever_arm": [
+        -1,
+        1
+      ],
+      "max_abs_moment": 0,
+      "allowed": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    }
+  },
+  "logistics.inventory_positioning": {
+    "id": "IND-069",
+    "inputs": {
+      "scenario_demand": [
+        [
+          1
+        ],
+        [
+          3
+        ]
+      ],
+      "scenario_probability": [
+        0.5,
+        0.5
+      ],
+      "unit_cost": [
+        1
+      ],
+      "shortage_cost": [
+        3
+      ],
+      "capacity": [
+        3
+      ],
+      "budget": 3
+    }
+  },
+  "health.operating_room_scheduling": {
+    "id": "IND-022",
+    "inputs": {
+      "duration": [
+        1,
+        1
+      ],
+      "start_cost": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "resource_capacity": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "resource_use": [
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      "earliest": [
+        0,
+        0
+      ],
+      "latest_finish": [
+        3,
+        3
+      ],
+      "precedence": [
+        [
+          0,
+          1
+        ]
+      ]
+    }
+  },
+  "construction.project_scheduling": {
+    "id": "IND-095",
+    "inputs": {
+      "duration": [
+        1,
+        1
+      ],
+      "start_cost": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "resource_capacity": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "resource_use": [
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      "earliest": [
+        0,
+        0
+      ],
+      "latest_finish": [
+        3,
+        3
+      ],
+      "precedence": [
+        [
+          0,
+          1
+        ]
+      ]
+    }
+  },
+  "public.transit_timetabling": {
+    "id": "IND-091",
+    "inputs": {
+      "duration": [
+        1,
+        1
+      ],
+      "start_cost": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "resource_capacity": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "resource_use": [
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      "earliest": [
+        0,
+        0
+      ],
+      "latest_finish": [
+        3,
+        3
+      ],
+      "precedence": [
+        [
+          0,
+          1
+        ]
+      ]
+    }
+  },
+  "mobility.assembly_sequencing": {
+    "id": "IND-050",
+    "inputs": {
+      "position_cost": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "precedence": [
+        [
+          0,
+          1
+        ]
+      ]
+    }
+  },
+  "telecom.network_routing": {
+    "id": "IND-077",
+    "inputs": {
+      "nodes": 3,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "capacity": [
+        5,
+        5,
+        5
+      ],
+      "edge_cost": [
+        1,
+        1,
+        6
+      ],
+      "commodities": [
+        [
+          0,
+          2,
+          3
+        ]
+      ]
+    }
+  },
+  "energy.pipeline_scheduling": {
+    "id": "IND-046",
+    "inputs": {
+      "nodes": 3,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "capacity": [
+        5,
+        5,
+        5
+      ],
+      "edge_cost": [
+        1,
+        1,
+        6
+      ],
+      "commodities": [
+        [
+          0,
+          2,
+          3
+        ]
+      ]
+    }
+  },
+  "public.water_distribution": {
+    "id": "IND-094",
+    "inputs": {
+      "nodes": 3,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "capacity": [
+        5,
+        5,
+        5
+      ],
+      "edge_cost": [
+        1,
+        1,
+        6
+      ],
+      "commodities": [
+        [
+          0,
+          2,
+          3
+        ]
+      ]
+    }
+  },
+  "semiconductor.routing": {
+    "id": "IND-082",
+    "inputs": {
+      "nodes": 3,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "capacity": [
+        5,
+        5,
+        5
+      ],
+      "edge_cost": [
+        1,
+        1,
+        6
+      ],
+      "commodities": [
+        [
+          0,
+          2,
+          3
+        ]
+      ]
+    }
+  },
+  "aerospace.crew_scheduling": {
+    "id": "IND-057",
+    "inputs": {
+      "covers": [
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "candidate_cost": [
+        2,
+        2,
+        3
+      ],
+      "resource_limits": [
+        2
+      ],
+      "resource_usage": [
+        [
+          1,
+          1,
+          1
+        ]
+      ]
+    }
+  },
+  "logistics.last_mile_batching": {
+    "id": "IND-070",
+    "inputs": {
+      "covers": [
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "candidate_cost": [
+        2,
+        2,
+        3
+      ],
+      "resource_limits": [
+        2
+      ],
+      "resource_usage": [
+        [
+          1,
+          1,
+          1
+        ]
+      ]
+    }
+  },
+  "logistics.warehouse_picking": {
+    "id": "IND-067",
+    "inputs": {
+      "covers": [
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "candidate_cost": [
+        2,
+        2,
+        3
+      ],
+      "resource_limits": [
+        2
+      ],
+      "resource_usage": [
+        [
+          1,
+          1,
+          1
+        ]
+      ]
+    }
+  },
+  "agriculture.cold_chain_routing": {
+    "id": "IND-088",
+    "inputs": {
+      "covers": [
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "candidate_cost": [
+        2,
+        2,
+        3
+      ],
+      "resource_limits": [
+        2
+      ],
+      "resource_usage": [
+        [
+          1,
+          1,
+          1
+        ]
+      ]
+    }
+  },
+  "public.waste_collection": {
+    "id": "IND-093",
+    "inputs": {
+      "covers": [
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "candidate_cost": [
+        2,
+        2,
+        3
+      ],
+      "resource_limits": [
+        2
+      ],
+      "resource_usage": [
+        [
+          1,
+          1,
+          1
+        ]
+      ]
+    }
+  },
+  "telecom.cell_placement": {
+    "id": "IND-078",
+    "inputs": {
+      "coverage": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "costs": [
+        1,
+        1
+      ],
+      "weights": [
+        2,
+        3
+      ],
+      "budget": 1
+    }
+  },
+  "energy.carbon_capture_network": {
+    "id": "IND-044",
+    "inputs": {
+      "demand": [
+        2
+      ],
+      "site_capacity": [
+        2
+      ],
+      "unit_cost": [
+        [
+          1
+        ]
+      ],
+      "opening_cost": [
+        3
+      ]
+    }
+  },
+  "construction.site_logistics": {
+    "id": "IND-097",
+    "inputs": {
+      "demand": [
+        2
+      ],
+      "site_capacity": [
+        2
+      ],
+      "unit_cost": [
+        [
+          1
+        ]
+      ],
+      "opening_cost": [
+        3
+      ]
+    }
+  },
+  "chemistry.drug_formulation": {
+    "id": "IND-020",
+    "inputs": {
+      "costs": [
+        1,
+        2
+      ],
+      "quality": [
+        [
+          1,
+          2
+        ]
+      ],
+      "quality_min": [
+        1
+      ],
+      "quality_max": [
+        2
+      ],
+      "total": 2,
+      "available": [
+        2,
+        2
+      ]
+    }
+  },
+  "chemistry.polymer_formulation": {
+    "id": "IND-030",
+    "inputs": {
+      "costs": [
+        1,
+        2
+      ],
+      "quality": [
+        [
+          1,
+          2
+        ]
+      ],
+      "quality_min": [
+        1
+      ],
+      "quality_max": [
+        2
+      ],
+      "total": 2,
+      "available": [
+        2,
+        2
+      ]
+    }
+  },
+  "materials.mineral_processing": {
+    "id": "IND-036",
+    "inputs": {
+      "costs": [
+        1,
+        2
+      ],
+      "quality": [
+        [
+          1,
+          2
+        ]
+      ],
+      "quality_min": [
+        1
+      ],
+      "quality_max": [
+        2
+      ],
+      "total": 2,
+      "available": [
+        2,
+        2
+      ]
+    }
+  },
+  "construction.building_energy_control": {
+    "id": "IND-096",
+    "inputs": {
+      "ambient": [
+        30
+      ],
+      "unit_price": [
+        1
+      ],
+      "heat_load": [
+        0
+      ],
+      "cooling_capacity": [
+        10
+      ],
+      "min_temperature": [
+        20
+      ],
+      "max_temperature": [
+        25
+      ],
+      "retention": 0,
+      "cooling_effect": 1,
+      "initial_temperature": 25
+    }
+  },
+  "technology.data_center_cooling": {
+    "id": "IND-108",
+    "inputs": {
+      "ambient": [
+        30
+      ],
+      "unit_price": [
+        1
+      ],
+      "heat_load": [
+        0
+      ],
+      "cooling_capacity": [
+        10
+      ],
+      "min_temperature": [
+        20
+      ],
+      "max_temperature": [
+        25
+      ],
+      "retention": 0,
+      "cooling_effect": 1,
+      "initial_temperature": 25
+    }
+  },
+  "chemistry.process_flowsheet_optimization": {
+    "id": "IND-031",
+    "inputs": {
+      "net_material": [
+        [
+          1
+        ]
+      ],
+      "unit_cost": [
+        2
+      ],
+      "process_capacity": [
+        5
+      ],
+      "feed_available": [
+        0
+      ],
+      "product_required": [
+        3
+      ]
+    }
+  },
+  "health.treatment_resource_planning": {
+    "id": "IND-023",
+    "inputs": {
+      "duration": [
+        1,
+        1
+      ],
+      "start_cost": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "resource_capacity": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "resource_use": [
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      "earliest": [
+        0,
+        0
+      ],
+      "latest_finish": [
+        3,
+        3
+      ],
+      "precedence": [
+        [
+          0,
+          1
+        ]
+      ]
+    }
+  },
+  "health.radiotherapy_planning": {
+    "id": "IND-026",
+    "inputs": {
+      "influence": [
+        [
+          1
+        ]
+      ],
+      "min_output": [
+        2
+      ],
+      "max_output": [
+        3
+      ],
+      "max_intensity": [
+        4
+      ],
+      "unit_cost": [
+        1
+      ]
+    }
+  },
+  "materials.alloy_design": {
+    "id": "IND-032",
+    "inputs": {
+      "candidate_properties": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "candidate_cost": [
+        1,
+        2
+      ],
+      "property_min": [
+        2
+      ],
+      "property_max": [
+        3
+      ]
+    }
+  },
+  "aerospace.composite_layup": {
+    "id": "IND-055",
+    "inputs": {
+      "candidate_properties": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "candidate_cost": [
+        1,
+        2
+      ],
+      "property_min": [
+        2
+      ],
+      "property_max": [
+        3
+      ]
+    }
+  },
+  "semiconductor.process_recipe_optimization": {
+    "id": "IND-083",
+    "inputs": {
+      "candidate_properties": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "candidate_cost": [
+        1,
+        2
+      ],
+      "property_min": [
+        2
+      ],
+      "property_max": [
+        3
+      ]
+    }
+  },
+  "chemistry.conformer_search": {
+    "id": "IND-017",
+    "inputs": {
+      "candidate_properties": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "candidate_cost": [
+        1,
+        2
+      ],
+      "property_min": [
+        2
+      ],
+      "property_max": [
+        3
+      ]
+    }
+  },
+  "energy.reservoir_history_matching": {
+    "id": "IND-045",
+    "inputs": {
+      "response": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "observations": [
+        1,
+        2
+      ],
+      "prior": [
+        0,
+        0
+      ],
+      "lower": [
+        0,
+        0
+      ],
+      "upper": [
+        3,
+        3
+      ],
+      "regularization": 0.1
+    }
+  },
+  "energy.seismic_inversion": {
+    "id": "IND-047",
+    "inputs": {
+      "response": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "observations": [
+        1,
+        2
+      ],
+      "prior": [
+        0,
+        0
+      ],
+      "lower": [
+        0,
+        0
+      ],
+      "upper": [
+        3,
+        3
+      ],
+      "regularization": 0.1
+    }
+  },
+  "aerospace.engine_fluid_simulation": {
+    "id": "IND-056",
+    "inputs": {
+      "response": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "observations": [
+        1,
+        2
+      ],
+      "prior": [
+        0,
+        0
+      ],
+      "lower": [
+        0,
+        0
+      ],
+      "upper": [
+        3,
+        3
+      ],
+      "regularization": 0.1
+    }
+  },
+  "manufacturing.factory_layout": {
+    "id": "IND-064",
+    "inputs": {
+      "interaction": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "distance": [
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "placement_cost": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    }
+  },
+  "semiconductor.chip_placement": {
+    "id": "IND-081",
+    "inputs": {
+      "interaction": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "distance": [
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "placement_cost": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    }
+  }
+}

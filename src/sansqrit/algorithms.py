@@ -51,6 +51,7 @@ class HHLResult:
 
 
 def qft(engine: QuantumEngine, qubits=None, *, swaps: bool = True) -> QuantumEngine:
+    """Fourier transform in which the first listed qubit is the highest bit. ``qft_circuit`` takes qubit 0 as the lowest."""
     engine.qft(qubits, swaps=swaps)
     return engine
 
@@ -165,7 +166,8 @@ def quantum_phase_estimation(phase: float, n_counting_qubits: int = 4, *, shots:
         repetitions = 1 << q
         for _ in range(repetitions):
             e.CP(q, target, 2 * pi * phase)
-    e.iqft(list(range(n_counting_qubits)), swaps=True)
+    # iqft takes the highest bit first; until 2.0.0a30 the qubits were given the other way round and most phases came out wrong
+    e.iqft(list(reversed(range(n_counting_qubits))), swaps=True)
     counts = e.measure_all(shots)
     bit = max(counts, key=counts.get)[-n_counting_qubits:]
     return QPEResult(int(bit, 2) / (1 << n_counting_qubits), counts)
@@ -229,7 +231,7 @@ def amplitude_estimation(probability: float, n_eval_bits: int = 4) -> float:
 def quantum_counting(n_search_bits: int, n_solutions: int, n_counting_bits: int = 4) -> int:
     if n_solutions < 0 or n_solutions > (1 << n_search_bits):
         raise QuantumError("invalid solution count")
-    return int(round(amplitude_estimation(n_solutions / (1 << n_search_bits), n_counting_bits) * (1 << n_search_bits)))
+    return int(round(amplitude_estimation_formula(n_solutions / (1 << n_search_bits), n_counting_bits) * (1 << n_search_bits)))
 
 
 def swap_test(engine1: QuantumEngine, engine2: QuantumEngine, *, shots: int = 1024) -> float:
@@ -263,7 +265,7 @@ def superdense_coding(bit0: int, bit1: int, *, seed: int | None = None) -> tuple
     e.CNOT(0, 1); e.H(0)
     counts = e.measure_all(256)
     winner = max(counts, key=counts.get)
-    return int(winner[0]), int(winner[1])
+    return int(winner[1]), int(winner[0])  # qubit 0 is on the right; until 2.0.0a30 the two bits were exchanged
 
 
 def bb84_qkd(key_length: int = 16, *, eavesdropper: bool = False, seed: int | None = None) -> tuple[list[int], list[int], float]:
@@ -327,3 +329,94 @@ def variational_classifier(features: Sequence[float], params: Sequence[float] | 
     for i, x in enumerate(features):
         score += sin(x + params[i % len(params)])
     return 1 / (1 + pow(2.718281828459045, -score))
+
+
+# ---------------------------------------------------------------------------
+# 2.0.0a1 honesty labels (FP-01, V2-162, API-041)
+# ---------------------------------------------------------------------------
+# Every 0.3.x helper keeps its name and return type. Helpers whose answer is a toy
+# model, a closed-form formula or a classical shortcut now emit a
+# SansqritMaturityWarning that names the real circuit-level replacement, and a
+# ``*_toy`` / ``*_classical`` / ``*_formula`` alias calls them without the warning.
+import functools as _functools
+import warnings as _warnings
+
+from .errors import SansqritMaturityWarning as _MaturityWarning
+
+ALGORITHM_MATURITY: dict[str, dict[str, str]] = {
+    "qft": {"maturity": "circuit", "note": "gate-level QFT on the engine"},
+    "iqft": {"maturity": "circuit", "note": "gate-level inverse QFT"},
+    "grover_search": {"maturity": "educational", "note": "oracle applied at amplitude level", "replacement": "sansqrit.quantum.grover_search"},
+    "grover_search_multi": {"maturity": "educational", "note": "oracle applied at amplitude level", "replacement": "sansqrit.quantum.grover_search"},
+    "deutsch_jozsa": {"maturity": "circuit", "note": "gate-level reference oracles", "replacement": "sansqrit.quantum.deutsch_jozsa"},
+    "bernstein_vazirani": {"maturity": "circuit", "note": "2.0.0a1: decoded from measurement samples", "replacement": "sansqrit.quantum.bernstein_vazirani"},
+    "simon_algorithm": {"maturity": "circuit", "note": "2.0.0a1: sampled circuit plus GF(2) solve", "replacement": "sansqrit.quantum.simon"},
+    "quantum_phase_estimation": {"maturity": "educational", "note": "controlled-phase oracle only", "replacement": "sansqrit.quantum.phase_estimation"},
+    "qaoa_maxcut": {"maturity": "educational", "note": "grid search over one shared (beta, gamma) pair", "replacement": "sansqrit.quantum.qaoa_maxcut"},
+    "vqe_h2": {"maturity": "toy", "note": "analytic toy energy surface, not a Hamiltonian expectation", "replacement": "sansqrit.quantum.vqe(sansqrit.quantum.h2_hamiltonian_sto3g())"},
+    "amplitude_estimation": {"maturity": "formula", "note": "closed-form grid rounding, no circuit", "replacement": "sansqrit.quantum.amplitude_estimation"},
+    "quantum_counting": {"maturity": "formula", "note": "closed-form estimate, no circuit", "replacement": "sansqrit.quantum.quantum_counting"},
+    "swap_test": {"maturity": "classical_shortcut", "note": "computes |<a|b>|^2 directly from amplitudes", "replacement": "sansqrit.quantum.swap_test"},
+    "teleport": {"maturity": "circuit", "note": "basis-state input only", "replacement": "sansqrit.quantum.teleport_state"},
+    "superdense_coding": {"maturity": "circuit", "note": "gate-level"},
+    "bb84_qkd": {"maturity": "toy", "note": "classical random model of the protocol", "replacement": "sansqrit.quantum.bb84"},
+    "hhl_solve": {"maturity": "classical_shortcut", "note": "2x2 classical linear solve, no HHL circuit"},
+    "shor_factor": {"maturity": "classical_shortcut", "note": "classical order search, no quantum period finding"},
+    "variational_classifier": {"maturity": "toy", "note": "closed-form sigmoid of sines", "replacement": "sansqrit.quantum.VariationalClassifier"},
+}
+
+
+def _labelled(fn):
+    info = ALGORITHM_MATURITY[fn.__name__]
+
+    @_functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        rep = info.get("replacement")
+        _warnings.warn(f"sansqrit.algorithms.{fn.__name__} is a {info['maturity']} implementation ({info['note']})"
+                       + (f"; use {rep} for the circuit-level version" if rep else ""), _MaturityWarning, stacklevel=2)
+        return fn(*args, **kwargs)
+    wrapper.maturity = info["maturity"]  # type: ignore[attr-defined]
+    return wrapper
+
+
+def bernstein_vazirani(secret: Sequence[int] | str, *, seed: int | None = None) -> list[int]:  # type: ignore[no-redef]
+    """Recover the secret from measurement samples (0.3.6 returned the input; fixed in 2.0.0a1)."""
+    from .quantum.textbook import bernstein_vazirani as _bv
+    bits = [int(c) for c in secret] if isinstance(secret, str) else [int(x) for x in secret]
+    return [int(ch) for ch in _bv(bits, seed=seed).answer]
+
+
+def simon_algorithm(secret: Sequence[int] | str) -> list[int]:  # type: ignore[no-redef]
+    """Simon's algorithm on a two-to-one oracle built from ``secret`` (0.3.6 returned the input; fixed in 2.0.0a1)."""
+    from .quantum.textbook import simon as _simon
+    s = secret if isinstance(secret, str) else "".join(str(int(x)) for x in secret)
+    ans = _simon(s, seed=0).answer
+    return [int(ch) for ch in ans]
+
+
+vqe_h2_toy = vqe_h2
+amplitude_estimation_formula = amplitude_estimation
+quantum_counting_formula = quantum_counting
+swap_test_classical = swap_test
+bb84_qkd_toy = bb84_qkd
+hhl_solve_classical = hhl_solve
+shor_factor_classical = shor_factor
+variational_classifier_toy = variational_classifier
+qaoa_maxcut_grid = qaoa_maxcut
+
+vqe_h2 = _labelled(vqe_h2)
+amplitude_estimation = _labelled(amplitude_estimation)
+quantum_counting = _labelled(quantum_counting)
+swap_test = _labelled(swap_test)
+bb84_qkd = _labelled(bb84_qkd)
+hhl_solve = _labelled(hhl_solve)
+shor_factor = _labelled(shor_factor)
+variational_classifier = _labelled(variational_classifier)
+qaoa_maxcut = _labelled(qaoa_maxcut)
+grover_search = _labelled(grover_search)
+grover_search_multi = _labelled(grover_search_multi)
+
+
+def algorithm_maturity(name: str | None = None) -> dict:
+    """Maturity label of one helper, or of all of them."""
+    return ALGORITHM_MATURITY if name is None else ALGORITHM_MATURITY[name]

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sansqrit circuit editor</title>
+<style>
+:root{color-scheme:light dark;--ink:#17212b;--soft:#5b6773;--line:#aeb8c2;--edge:#d5dbe1;--back:#fff;--panel:#f5f7f9;--gate:#dcecf8;--accent:#0b63a5;--bad:#a32020}
+@media(prefers-color-scheme:dark){:root{--ink:#e6ebf0;--soft:#9aa7b4;--line:#5d6b78;--edge:#37424d;--back:#12181e;--panel:#1b232b;--gate:#1f3d55;--accent:#7cc0f5;--bad:#ff9a92}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0 auto;max-width:80rem;padding:1.25rem;background:var(--back);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+h1{font-size:1.4rem;margin:0 0 1rem}h2{font-size:1.05rem;margin:1.5rem 0 .5rem}
+button,input,select,textarea{font:inherit;color:inherit}
+.bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.75rem 0}
+.bar button,.file{padding:.3rem .7rem;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer}.bar button:disabled{opacity:.5;cursor:default}
+.bar button[aria-pressed=true],#compile{background:var(--accent);border-color:var(--accent);color:var(--back)}
+.bar input,.bar select,textarea{padding:.3rem .5rem;border:1px solid var(--line);border-radius:6px;background:var(--back)}#angle{width:7rem}
+.file:focus-within{outline:2px solid var(--accent);outline-offset:1px}.file input{position:absolute;width:1px;height:1px;opacity:0}
+.scroll{overflow-x:auto;border:1px solid var(--edge);border-radius:8px;background:var(--panel);padding:.75rem}
+#grid{display:grid;width:max-content}.wire{align-self:center;font-family:ui-monospace,Consolas,monospace;color:var(--soft)}
+.cell{position:relative;height:3.25rem;padding:0;border:0;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.85rem}
+.cell:hover{background-color:color-mix(in srgb,var(--accent) 12%,transparent)}.cell:focus-visible,.bar :focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.cell::before,.cell::after{content:"";position:absolute;left:calc(50% - 1px);width:2px;height:50%;background:transparent}.cell::before{top:0}.cell::after{bottom:0}
+.cell.up::before,.cell.down::after{background:var(--accent)}
+.cell span,.cell small{position:relative;z-index:1}.gate{min-width:2.4rem;padding:.15rem .3rem;border:1px solid var(--accent);border-radius:4px;background:var(--gate)}.dot{color:var(--accent);font-size:1.25rem;line-height:1;background:var(--panel);border-radius:50%}
+.cell small{font-size:.65rem;color:var(--soft);background:var(--panel);line-height:1.1;white-space:nowrap}.picked{box-shadow:inset 0 0 0 2px var(--accent)}
+#status{min-height:1.5rem;color:var(--soft)}#status.bad{color:var(--bad)}
+pre{margin:0;padding:.75rem;border:1px solid var(--edge);border-radius:8px;background:var(--panel);overflow:auto;font:13px/1.55 ui-monospace,Consolas,monospace}
+textarea{width:100%;font:13px/1.5 ui-monospace,Consolas,monospace}iframe{width:100%;height:46rem;border:1px solid var(--edge);border-radius:8px}
+#ibm table{border-collapse:collapse;margin:.75rem 0}#ibm th,#ibm td{text-align:left;padding:.25rem .75rem .25rem 0;border-bottom:1px solid var(--edge)}#ibm td.n{text-align:right;font-variant-numeric:tabular-nums}#ibm code{font:13px ui-monospace,Consolas,monospace}
+#shots{width:7rem}#ibmStatus.bad{color:var(--bad)}#ibmStatus{min-height:1.5rem;color:var(--soft)}
+</style>
+</head>
+<body>
+<h1>Circuit editor</h1>
+<nav><a href="/lab" id="toLab">Device lab</a></nav>
+<div class="bar" id="palette" role="group" aria-label="Gates"></div>
+<div class="bar">
+  <label id="angleBox" hidden>Angle <input id="angle" value="pi/2" autocomplete="off"></label>
+  <label id="bitBox" hidden>Store in <select id="bit"></select></label>
+  <label>Apply <select id="when"></select></label>
+  <button type="button" id="undo">Undo</button>
+</div>
+<p id="status" role="status"></p>
+<div class="scroll"><div id="grid" role="group" aria-label="Circuit. Arrow keys move, Enter places a gate, Delete removes one."></div></div>
+<div class="bar">
+  <span id="size"></span>
+  <button type="button" id="moreQ">Add qubit</button><button type="button" id="lessQ">Remove qubit</button>
+  <button type="button" id="moreC">Add bit</button><button type="button" id="lessC">Remove bit</button>
+  <button type="button" id="save">Save canvas</button><label class="file">Open canvas<input type="file" id="open" accept="application/json,.json"></label>
+</div>
+<div class="bar">
+  <label>Name <input id="name" value="drawing.sq" pattern="[A-Za-z0-9][A-Za-z0-9_.\-]*" autocomplete="off"></label>
+  <button type="button" id="compile">Compile</button><button type="button" id="cancel" disabled>Cancel</button>
+</div>
+<details><summary>Compile for a device</summary><p>Paste a device profile, as written by <code>DeviceProfile.to_json()</code>. Without one, the circuit is only simplified.</p><textarea id="device" rows="5" aria-label="Device profile"></textarea></details>
+<h2>Program</h2>
+<pre id="text" tabindex="0" aria-label="Program text"></pre>
+<section id="result" hidden><h2>Report</h2><iframe id="report" title="Compilation report" sandbox></iframe></section>
+<section id="ibm" aria-labelledby="ibmTitle">
+<h2 id="ibmTitle">IBM Quantum</h2>
+<div class="bar">
+  <label>Device <select id="device_ibm"><option value="">least busy</option></select></label>
+  <label>Shots <input id="shots" type="number" min="1" max="100000" value="1024"></label>
+  <button type="button" id="run" disabled>Run on IBM Quantum</button><button type="button" id="stop" disabled>Cancel job</button>
+</div>
+<p id="ibmStatus" role="status"></p>
+<div id="counts"></div>
+<details id="earlier"><summary>Earlier jobs</summary><div id="jobs"></div></details>
+</section>
+<script src="/studio.js"></script>
+</body>
+</html>

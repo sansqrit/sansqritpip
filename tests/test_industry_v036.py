@@ -14,10 +14,15 @@ def test_adaptive_planner_extended_stabilizer():
 
 
 def test_planner_hierarchical_components():
+    # 2.0.0a1: a Clifford-only circuit is (correctly) planned on the stabilizer tableau, which is what the
+    # 0.3.6 version of this test tripped over. Hierarchical blocks are chosen when the circuit has more
+    # non-Clifford gates than the extended-stabilizer rule accepts and splits into small components.
     ops = [("H", [0], []), ("CNOT", [0, 1], []), ("H", [20], []), ("CNOT", [20, 21], [])]
-    plan = analyze_operations(160, ops)
+    assert analyze_operations(160, ops).backend == "stabilizer"
+    ops_t = ops + [("T", [q], []) for q in (0, 1, 20, 21)] * 4
+    plan = analyze_operations(160, ops_t)
     assert plan.backend == "hierarchical"
-    assert analyze_features(160, ops).max_component_size <= 2
+    assert analyze_features(160, ops_t).max_component_size <= 2
 
 
 def test_qasm3_mid_circuit_template():

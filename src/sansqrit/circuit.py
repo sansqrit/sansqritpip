@@ -37,9 +37,13 @@ class Circuit:
             from .planner import analyze_operations, enforce_backend_selection
             plan = analyze_operations(self.n_qubits, ops, distributed_workers=len(backend_options.get("addresses") or []))
             enforce_backend_selection(plan)
-            selected = {"statevector": "sparse", "sparse_sharded": "sharded", "extended_stabilizer": "stabilizer"}.get(plan.backend, plan.backend)
+            # 2.0.0a1 fix (V2-065): an extended-stabilizer plan must never run on the Clifford-only tableau.
+            # No extended-stabilizer engine ships, so run it exactly on the sparse engine instead.
+            selected = {"statevector": "sparse", "sparse_sharded": "sharded", "extended_stabilizer": "sparse"}.get(plan.backend, plan.backend)
             backend_options.setdefault("_auto_plan", plan.to_dict())
             backend = selected
+        from .capability_a21 import check_legacy
+        check_legacy(self.n_qubits, ops, backend, shots=shots, options=backend_options)
         engine = QuantumEngine.create(self.n_qubits, backend=backend, seed=seed, **backend_options)
         for op in ops:
             engine.apply(op.name, *op.qubits, params=op.params)

@@ -15,7 +15,17 @@ from .errors import QuantumError
 from .gates import GateOp, canonical_gate_name, validate_gate_arity
 from .types import QuantumRegister, QubitRef, qubit_index
 
-CLIFFORD_GATES = {"I", "X", "Y", "Z", "H", "S", "Sdg", "CNOT", "CX", "CZ", "SWAP"}
+# Clifford gates written as H, S, S-dagger, X and CNOT words, applied left to right (equal up to global phase).
+_CLIFFORD_WORDS = {
+    "SX": (("H", 0), ("S", 0), ("H", 0)),
+    "SXdg": (("H", 0), ("Sdg", 0), ("H", 0)),
+    "CY": (("Sdg", 1), ("CNOT", 0, 1), ("S", 1)),
+    "DCX": (("CNOT", 0, 1), ("CNOT", 1, 0)),
+    "iSWAP": (("S", 0), ("S", 1), ("H", 0), ("CNOT", 0, 1), ("CNOT", 1, 0), ("H", 1)),
+    "ECR": (("S", 0), ("H", 1), ("S", 1), ("H", 1), ("CNOT", 0, 1), ("X", 0)),
+    "MS": (("H", 0), ("H", 1), ("CNOT", 0, 1), ("S", 1), ("CNOT", 0, 1), ("H", 0), ("H", 1)),
+}
+CLIFFORD_GATES = {"I", "X", "Y", "Z", "H", "S", "Sdg", "CNOT", "CX", "CZ", "SWAP", *_CLIFFORD_WORDS}
 
 
 def _phase_delta(x1: int, z1: int, x2: int, z2: int) -> int:
@@ -42,6 +52,8 @@ class StabilizerEngine:
     def __post_init__(self) -> None:
         if self.n_qubits <= 0:
             raise QuantumError("StabilizerEngine requires at least one qubit")
+        from .planner_a31 import enter
+        enter("tableau", self.n_qubits)
         self.rng = Random(self.seed)
         self.x = [0] * (2 * self.n_qubits)
         self.z = [0] * (2 * self.n_qubits)
@@ -168,6 +180,11 @@ class StabilizerEngine:
         elif name == "SWAP":
             a, b = qidx
             self._apply_cnot(a, b); self._apply_cnot(b, a); self._apply_cnot(a, b)
+        else:
+            depth = len(self.history)
+            for word, *wires in _CLIFFORD_WORDS[name]:
+                self.apply(word, *(qidx[w] for w in wires))
+            del self.history[depth:]  # record the gate the caller asked for, not its expansion
         self.history.append(GateOp(name, qidx, ()))
 
     def measure(self, q: int | QubitRef, *, collapse: bool = True) -> int:

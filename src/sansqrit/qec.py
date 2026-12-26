@@ -176,39 +176,91 @@ class SurfaceCodeLattice:
     def z_checks(self) -> list[tuple[int, int]]:
         return [(r, c) for r in range(self.distance - 1) for c in range(self.distance - 1) if (r + c) % 2 == 1]
 
+    @property
+    def x_boundary_checks(self) -> list[tuple[int, int]]:
+        """Weight-two X checks on the left and right edges, named by their (virtual) face position."""
+        d = self.distance
+        return [(r, -1) for r in range(1, d - 1, 2)] + [(r, d - 1) for r in range(0, d - 1, 2)]
+
+    @property
+    def z_boundary_checks(self) -> list[tuple[int, int]]:
+        """Weight-two Z checks on the top and bottom edges."""
+        d = self.distance
+        return [(-1, c) for c in range(0, d - 1, 2)] + [(d - 1, c) for c in range(1, d - 1, 2)]
+
     def neighbors(self, check: tuple[int, int]) -> list[tuple[int, int]]:
         r, c = check
-        return [(r, c), (r + 1, c), (r, c + 1), (r + 1, c + 1)]
+        d = self.distance
+        return [(a, b) for a, b in ((r, c), (r + 1, c), (r, c + 1), (r + 1, c + 1)) if 0 <= a < d and 0 <= b < d]
 
     def data_index(self, coord: tuple[int, int]) -> int:
         r, c = coord
         return r * self.distance + c
 
     def stabilizers(self) -> tuple[str, ...]:
+        """All d*d-1 generators: X checks first, then Z checks (bulk before boundary)."""
         stabs: list[str] = []
-        for check in self.x_checks:
+        for check in self.x_checks + self.x_boundary_checks:
             stabs.append(" ".join(f"X{self.data_index(q)}" for q in self.neighbors(check)))
-        for check in self.z_checks:
+        for check in self.z_checks + self.z_boundary_checks:
             stabs.append(" ".join(f"Z{self.data_index(q)}" for q in self.neighbors(check)))
         return tuple(stabs)
 
 
 class SurfaceCodeDecoder:
-    """Greedy surface-code decoder interface.
+    """Exact minimum-weight decoder for small CSS codes (X and Z errors decoded separately).
 
-    The decoder maps a nonzero syndrome to nearest local corrections.  This is
-    useful for examples and API compatibility.  For production surface-code
-    simulations, plug in a specialized decoder implementing the same ``decode``
-    method.
+    It searches error patterns in order of weight, so every error of weight up to ``(d-1)/2`` is
+    corrected. The search is bounded; use :class:`PyMatchingSurfaceDecoder` for larger distances.
     """
+    def __init__(self, max_patterns: int = 200_000):
+        self.max_patterns = int(max_patterns)
+
     def decode(self, code: StabilizerCode, syndrome: Sequence[int]) -> list[tuple[str, int]]:
+        from itertools import combinations
         corrections: list[tuple[str, int]] = []
-        for i, bit in enumerate(syndrome):
-            if int(bit) & 1:
-                # First half assumed X checks -> correct Z; second half Z checks -> correct X.
-                pauli = "Z" if i < len(syndrome) // 2 else "X"
-                corrections.append((pauli, min(i, code.n - 1)))
+        for error, columns, target in _css_syndrome_parts(code, syndrome):
+            tried = 0
+            for weight in range(code.n + 1):
+                found = None
+                for qs in combinations(range(code.n), weight):
+                    tried += 1
+                    if tried > self.max_patterns:
+                        raise SansqritRuntimeError("minimum-weight search budget exceeded; use PyMatchingSurfaceDecoder")
+                    acc = 0
+                    for q in qs:
+                        acc ^= columns[q]
+                    if acc == target:
+                        found = qs
+                        break
+                if found is not None:
+                    corrections.extend((error, q) for q in found)
+                    break
+            else:
+                raise SansqritRuntimeError("syndrome is not produced by any error of this code")
         return corrections
+
+
+def _css_syndrome_parts(code: StabilizerCode, syndrome: Sequence[int]) -> list[tuple[str, list[int], int]]:
+    """Per error type: (error Pauli, per-qubit syndrome bitmask, observed bitmask)."""
+    bits = [int(x) for x in syndrome]
+    if len(bits) != len(code.stabilizers) or set(bits) - {0, 1}:
+        raise SansqritRuntimeError(f"{code.name} needs {len(code.stabilizers)} binary syndrome bits, got {len(bits)}")
+    parsed = [_parse_pauli_term(s) for s in code.stabilizers]
+    if any(len({p for p, _ in s}) != 1 or s[0][0] == "Y" for s in parsed):
+        raise SansqritRuntimeError(f"{code.name} is not a CSS code")
+    out = []
+    for check, error in (("X", "Z"), ("Z", "X")):
+        columns = [0] * code.n
+        target = k = 0
+        for s, bit in zip(parsed, bits):
+            if s[0][0] == check:
+                for _, q in s:
+                    columns[q] ^= 1 << k
+                target |= bit << k
+                k += 1
+        out.append((error, columns, target))
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -478,30 +530,35 @@ __all__ = [
 ]
 
 class PyMatchingSurfaceDecoder:
-    """Optional PyMatching-style decoder adapter.
+    """Minimum-weight perfect matching for CSS codes whose qubits touch at most two checks per type.
 
-    The adapter tries to use pymatching when a caller provides a matching graph.
-    If pymatching is unavailable or no graph is supplied, it falls back to the
-    built-in educational SurfaceCodeDecoder. This keeps Sansqrit importable on
-    minimal installations while exposing a production-decoder integration point.
+    Without a supplied graph the matching graphs are built from the code's own checks. A supplied
+    ``pymatching.Matching`` must predict one X-error bit per data qubit. If PyMatching is not installed the
+    built-in exact :class:`SurfaceCodeDecoder` is used; errors from PyMatching itself are never hidden.
     """
     def __init__(self, matching_graph: Any | None = None):
         self.matching_graph = matching_graph
         self.fallback = SurfaceCodeDecoder()
 
     def decode(self, code: StabilizerCode, syndrome: Sequence[int]) -> list[tuple[str, int]]:
-        if self.matching_graph is None:
+        if not qec_optional_features()["pymatching"]:
             return self.fallback.decode(code, syndrome)
-        try:
-            import pymatching  # noqa: F401
-            prediction = self.matching_graph.decode([int(x) for x in syndrome])
-            corrections: list[tuple[str, int]] = []
-            for i, bit in enumerate(prediction):
-                if int(bit) & 1:
-                    corrections.append(("X", min(i, code.n - 1)))
-            return corrections
-        except Exception:
-            return self.fallback.decode(code, syndrome)
+        import numpy as np
+        if self.matching_graph is not None:
+            prediction = np.asarray(self.matching_graph.decode(np.array(syndrome, dtype=np.uint8)))
+            if len(prediction) != code.n:
+                raise SansqritRuntimeError("supplied matching graph must predict one bit per data qubit")
+            return [("X", int(q)) for q in np.flatnonzero(prediction)]
+        import pymatching
+        out: list[tuple[str, int]] = []
+        for error, columns, target in _css_syndrome_parts(code, syndrome):
+            rows = max((c.bit_length() for c in columns), default=0)
+            if any(bin(c).count("1") > 2 for c in columns):
+                raise SansqritRuntimeError(f"{code.name} is not matchable: a qubit touches more than two {error}-error checks")
+            h = np.array([[(c >> r) & 1 for c in columns] for r in range(rows)], dtype=np.uint8)
+            z = np.array([(target >> r) & 1 for r in range(rows)], dtype=np.uint8)
+            out.extend((error, int(q)) for q in np.flatnonzero(pymatching.Matching(h).decode(z)))
+        return out
 
 
 def qec_optional_features() -> dict[str, bool]:
@@ -574,14 +631,13 @@ class DecodingReport:
 def pymatching_decode_surface(code: StabilizerCode, syndrome: Sequence[int], *, matching: Any | None = None) -> DecodingReport:
     """Decode a surface-code syndrome using PyMatching when possible.
 
-    A caller may pass an already-constructed ``pymatching.Matching`` object from
-    a detector error model. Without one, this uses the built-in fallback decoder.
+    Without ``matching`` the graph is built from the code's own checks.
     """
     bits = tuple(int(x) for x in syndrome)
     dec = PyMatchingSurfaceDecoder(matching)
     corrections = dec.decode(code, bits)
-    available = qec_optional_features().get("pymatching", False) and matching is not None
-    return DecodingReport("pymatching" if available else "surface_fallback", available, bits, corrections, "MWPM used only when a Matching graph is supplied; otherwise educational fallback.")
+    available = qec_optional_features().get("pymatching", False)
+    return DecodingReport("pymatching" if available else "surface_fallback", available, bits, corrections, "PyMatching MWPM when installed; otherwise the exact bounded minimum-weight decoder.")
 
 
 def qec_threshold_sweep_template(distances: Sequence[int] = (3, 5, 7), physical_error_rates: Sequence[float] = (0.001, 0.003, 0.01)) -> list[dict[str, Any]]:

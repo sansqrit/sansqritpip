@@ -27,7 +27,11 @@ Sansqrit does **not** blindly treat twelve 10-qubit blocks as independent after 
 For example:
 
 ```sansqrit
-cx q[9], q[10]
+simulate(20, engine="hierarchical") {
+    q = quantum_register(20)
+    H(q[9])
+    CNOT(q[9], q[10])
+}
 ```
 
 creates a bridge between block 0 and block 1. After this, the backend promotes into MPS mode so the correlation is represented accurately.
@@ -115,8 +119,11 @@ CNOT, CZ, CY, CH, CSX, SWAP, iSWAP, SqrtSWAP, fSWAP, DCX, ECR, MS
 The backend reports lookup counters via:
 
 ```sansqrit
-lookup_profile()
-hierarchical_report()
+simulate(20, engine="hierarchical") {
+    H_all()
+    print(lookup_profile())
+    print(hierarchical_report())
+}
 ```
 
 ## Recommended use cases

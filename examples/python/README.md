@@ -1,0 +1,545 @@
+# Python examples
+
+Each program is complete, checks its own result with `assert` and prints a short outcome. Run one with
+`python examples/python/<folder>/<file>.py`, or all with `python tools/run_examples.py`. A first line
+`# needs: name` means that an optional package is required; the runner skips the file without it.
+
+## Circuits and interop (110)
+
+- [001_bell_state](circuits/001_bell_state.py): Build a Bell pair with CircuitIR.
+- [002_pauli_algebra](circuits/002_pauli_algebra.py): Pauli gates obey XY = iZ.
+- [003_ry_born_rule](circuits/003_ry_born_rule.py): Ry(theta) sets the probability of reading 1 to sin^2(theta/2).
+- [004_rz_versus_phase](circuits/004_rz_versus_phase.py): Rz and Phase differ only by a global phase.
+- [005_u3_universal](circuits/005_u3_universal.py): The U gate reproduces H, X and Ry with three angles.
+- [006_cnot_truth_table](circuits/006_cnot_truth_table.py): CNOT acts as reversible XOR on basis states.
+- [007_cz_symmetry_and_graph_state](circuits/007_cz_symmetry_and_graph_state.py): CZ does not care which qubit is the control, so it builds graph states.
+- [008_controlled_y_and_h](circuits/008_controlled_y_and_h.py): CY and CH apply Y and H only when the control is 1.
+- [009_swap_from_cnots](circuits/009_swap_from_cnots.py): SWAP equals three alternating CNOTs.
+- [010_controlled_rotations](circuits/010_controlled_rotations.py): Controlled rotations are block diagonal: identity, then the rotation.
+- [011_controlled_phase_symmetry](circuits/011_controlled_phase_symmetry.py): Controlled phase marks only the |11> state and is symmetric in its qubits.
+- [012_rzz_ising_phases](circuits/012_rzz_ising_phases.py): RZZ multiplies each basis state by a phase set by its parity.
+- [013_heisenberg_step_commutes](circuits/013_heisenberg_step_commutes.py): RXX, RYY and RZZ commute on the same pair, so their order is irrelevant.
+- [014_toffoli_half_adder](circuits/014_toffoli_half_adder.py): A Toffoli and a CNOT make a reversible half adder.
+- [015_ccz_from_toffoli](circuits/015_ccz_from_toffoli.py): CCZ flips the sign of |111> only.
+- [016_fredkin_swap_test](circuits/016_fredkin_swap_test.py): The swap test with a Fredkin gate measures the overlap of two states.
+- [017_many_controlled_not](circuits/017_many_controlled_not.py): A four-controlled NOT fires only when every control is 1.
+- [018_grover_with_mcz](circuits/018_grover_with_mcz.py): Grover search on four qubits built from multi-controlled Z gates.
+- [019_custom_unitary_gate](circuits/019_custom_unitary_gate.py): Add your own unitary matrix as a gate.
+- [020_iswap_engine_gate](circuits/020_iswap_engine_gate.py): The iSWAP gate exchanges the excitation and multiplies it by i.
+- [021_sqrt_swap_entangles](circuits/021_sqrt_swap_entangles.py): Square root of SWAP leaves an excitation shared between two qubits.
+- [022_fermionic_swap](circuits/022_fermionic_swap.py): The fermionic SWAP adds a minus sign when both modes are occupied.
+- [023_double_cnot](circuits/023_double_cnot.py): DCX is two opposite CNOTs and permutes basis states in a 3-cycle.
+- [024_echoed_cross_resonance](circuits/024_echoed_cross_resonance.py): The echoed cross-resonance gate of superconducting hardware is Hermitian and as entangling as CNOT.
+- [025_molmer_sorensen](circuits/025_molmer_sorensen.py): The Molmer-Sorensen gate of trapped ions is RXX at a quarter turn.
+- [026_bind_parameter](circuits/026_bind_parameter.py): Leave a rotation angle symbolic and bind it later.
+- [027_parameter_vector_ansatz](circuits/027_parameter_vector_ansatz.py): Use a ParameterVector for a layered hardware-efficient ansatz.
+- [028_parameter_expressions](circuits/028_parameter_expressions.py): Gate angles can be formulas of a parameter.
+- [029_parameter_grid_sweep](circuits/029_parameter_grid_sweep.py): Expand one template over a grid of parameter values.
+- [030_parse_expression](circuits/030_parse_expression.py): Read an angle formula from text without eval.
+- [031_symbolic_derivative](circuits/031_symbolic_derivative.py): Differentiate a parameter expression symbolically.
+- [032_parameter_shift_gradient](circuits/032_parameter_shift_gradient.py): Get an exact gradient with the parameter-shift rule.
+- [033_finite_difference_and_spsa](circuits/033_finite_difference_and_spsa.py): Compare three gradient estimators on a shared parameter.
+- [034_statevector_versus_numpy](circuits/034_statevector_versus_numpy.py): Check the dense simulator against plain NumPy linear algebra.
+- [035_qubit_ordering](circuits/035_qubit_ordering.py): Learn the bit order: qubit 0 is the rightmost character and the lowest index bit.
+- [036_legacy_circuit_builder](circuits/036_legacy_circuit_builder.py): Use the short Circuit builder and run it on the sparse backend.
+- [037_sparse_hundred_qubits](circuits/037_sparse_hundred_qubits.py): Simulate a 100-qubit GHZ state with the sparse backend.
+- [038_stabilizer_thousand_qubits](circuits/038_stabilizer_thousand_qubits.py): Run a Clifford circuit on 1000 qubits with the stabilizer tableau.
+- [039_density_bit_flip](circuits/039_density_bit_flip.py): Add bit-flip noise with the density-matrix backend.
+- [040_density_amplitude_damping](circuits/040_density_amplitude_damping.py): Model energy relaxation with amplitude damping.
+- [041_mps_long_chain](circuits/041_mps_long_chain.py): Use the matrix product state backend for a low-entanglement chain.
+- [042_hierarchical_blocks](circuits/042_hierarchical_blocks.py): Simulate 120 qubits as independent ten-qubit blocks.
+- [043_stabilizer_pauli_expectations](circuits/043_stabilizer_pauli_expectations.py): Ask a stabilizer state for exact Pauli expectation values.
+- [044_noisy_frame_sampling](circuits/044_noisy_frame_sampling.py): Sample a noisy Clifford circuit in bulk with Pauli frames.
+- [045_emulator_selects_backend](circuits/045_emulator_selects_backend.py): Let the Emulator choose how to run a circuit and report what it did.
+- [046_single_amplitude](circuits/046_single_amplitude.py): Compute one amplitude of a 60-qubit circuit without building the state.
+- [047_execution_planner](circuits/047_execution_planner.py): Ask the planner which engine it would use and why.
+- [048_factor_state](circuits/048_factor_state.py): Keep unentangled parts of a register as separate small blocks.
+- [049_amplitude_dag](circuits/049_amplitude_dag.py): Store a repetitive state vector as a shared decision graph.
+- [050_tensor_train_state](circuits/050_tensor_train_state.py): Compress a circuit state into a tensor train and read entries back.
+- [051_decision_diagram_qft](circuits/051_decision_diagram_qft.py): Simulate a 14-qubit Fourier transform as a decision diagram.
+- [052_initial_state](circuits/052_initial_state.py): Start a simulation from a state other than all zeros.
+- [053_qft_matrix](circuits/053_qft_matrix.py): The circuit unitary of the QFT is the discrete Fourier matrix.
+- [054_memory_guard](circuits/054_memory_guard.py): The dense simulator refuses a state that would exceed its budget.
+- [055_measure_into_classical_bits](circuits/055_measure_into_classical_bits.py): Measure qubits into chosen classical bits.
+- [056_teleportation_feedforward](circuits/056_teleportation_feedforward.py): Teleport a qubit using mid-circuit measurement and conditional gates.
+- [057_reset_reuses_a_qubit](circuits/057_reset_reuses_a_qubit.py): Reset returns a qubit to |0> in the middle of a circuit.
+- [058_sampler_chi_square](circuits/058_sampler_chi_square.py): Test sampled counts against exact probabilities with a chi-square test.
+- [059_sampler_parameter_batch](circuits/059_sampler_parameter_batch.py): Sample several parameter values in one Sampler call.
+- [060_collapse_on_measure](circuits/060_collapse_on_measure.py): Measuring one half of a Bell pair fixes the other half.
+- [061_pauli_sum_expectation](circuits/061_pauli_sum_expectation.py): Evaluate a weighted Pauli observable on a circuit state.
+- [062_estimator_shot_error](circuits/062_estimator_shot_error.py): Estimate an expectation value from shots and report the standard error.
+- [063_commuting_groups](circuits/063_commuting_groups.py): Group Pauli terms that can be measured in one shot setting.
+- [064_maxcut_energy](circuits/064_maxcut_energy.py): Score graph cuts with the MaxCut Hamiltonian.
+- [065_h2_variational_scan](circuits/065_h2_variational_scan.py): Find the ground energy of the small hydrogen Hamiltonian with a one-parameter circuit.
+- [066_chsh_violation](circuits/066_chsh_violation.py): Violate the CHSH inequality with a Bell pair.
+- [067_entanglement_entropy](circuits/067_entanglement_entropy.py): Measure entanglement of a circuit state with reduced density matrices.
+- [068_compose_on_chosen_qubits](circuits/068_compose_on_chosen_qubits.py): Insert a small circuit into a larger register on chosen wires.
+- [069_inverse_circuit](circuits/069_inverse_circuit.py): Invert a circuit to uncompute it.
+- [070_phase_estimation](circuits/070_phase_estimation.py): Compose an inverse QFT into a phase estimation circuit.
+- [071_text_drawing](circuits/071_text_drawing.py): Print a text listing of a circuit.
+- [072_svg_drawing](circuits/072_svg_drawing.py): Export a circuit diagram as SVG.
+- [073_layers_and_depth](circuits/073_layers_and_depth.py): Split a circuit into layers of gates that can run at the same time.
+- [074_count_and_depth](circuits/074_count_and_depth.py): Count gates of a QFT and compare with the textbook formula.
+- [075_resource_metrics](circuits/075_resource_metrics.py): Report width, depth, T count and T depth of a circuit.
+- [076_timed_schedule](circuits/076_timed_schedule.py): Schedule gates with durations, early or late.
+- [077_logical_counts](circuits/077_logical_counts.py): Count the logical resources that fault-tolerant hardware pays for.
+- [078_shot_budget](circuits/078_shot_budget.py): Work out how many shots a target precision needs.
+- [079_clifford_detection](circuits/079_clifford_detection.py): Recognise Clifford circuits, which can be simulated efficiently.
+- [080_optimize_cancels_pairs](circuits/080_optimize_cancels_pairs.py): Remove gates that cancel each other in a Circuit.
+- [081_compile_with_verification](circuits/081_compile_with_verification.py): Compile a circuit and have the compiler verify the result exactly.
+- [082_compile_for_coupling](circuits/082_compile_for_coupling.py): Compile for a device where only neighbouring qubits can interact.
+- [083_sabre_routing](circuits/083_sabre_routing.py): Route a circuit with the SABRE heuristic and check the result.
+- [084_native_basis_translation](circuits/084_native_basis_translation.py): Translate to a native gate set of Rz, SX and CNOT.
+- [085_synthesize_unitary](circuits/085_synthesize_unitary.py): Turn an arbitrary 3-qubit unitary matrix into gates.
+- [086_prepare_arbitrary_state](circuits/086_prepare_arbitrary_state.py): Build a circuit that prepares a given amplitude vector.
+- [087_kak_two_qubit](circuits/087_kak_two_qubit.py): Decompose a two-qubit gate into the fewest CNOTs.
+- [088_clifford_t_lowering](circuits/088_clifford_t_lowering.py): Approximate a rotation using only Clifford and T gates.
+- [089_clifford_resynthesis](circuits/089_clifford_resynthesis.py): Replace a long Clifford circuit with a compact equivalent one.
+- [090_rewrite_rules](circuits/090_rewrite_rules.py): Simplify with proven rewrite rules that keep the global phase.
+- [091_zx_reduces_t_count](circuits/091_zx_reduces_t_count.py): Use the ZX calculus to merge T gates that sit far apart.
+- [092_prove_equality](circuits/092_prove_equality.py): Prove two circuits equal for every input, or get a counterexample.
+- [093_compile_certificate](circuits/093_compile_certificate.py): Compile with a step-by-step certificate and check it independently.
+- [094_custom_compiler_pass](circuits/094_custom_compiler_pass.py): Write your own compiler pass and run it in a PassManager.
+- [095_phase_polynomial](circuits/095_phase_polynomial.py): Merge phases in a CNOT and Rz circuit with a phase polynomial.
+- [096_qasm2_round_trip](circuits/096_qasm2_round_trip.py): Export to OpenQASM 2 and import it again.
+- [097_qasm3_conditionals](circuits/097_qasm3_conditionals.py): Round-trip a dynamic circuit through OpenQASM 3.
+- [098_qasm_strict_import](circuits/098_qasm_strict_import.py): The importer refuses statements it cannot represent and names the line.
+- [099_qasm3_builder](circuits/099_qasm3_builder.py): Write OpenQASM 3 by hand with the builder class, using the standard library gate names.
+- [100_json_round_trip](circuits/100_json_round_trip.py): Save a parametrised circuit as JSON and load it again.
+- [101_qir_round_trip](circuits/101_qir_round_trip.py): Export a circuit to QIR, the LLVM form of quantum programs, and read it back.
+- [102_quil_export](circuits/102_quil_export.py): Export a circuit in Rigetti Quil syntax.
+- [103_legacy_to_ir](circuits/103_legacy_to_ir.py): Convert between the short Circuit builder and the typed CircuitIR.
+- [104_typed_quantum_language](circuits/104_typed_quantum_language.py): Write a program in the typed language where qubits cannot be copied or lost.
+- [105_repeat_until_success](circuits/105_repeat_until_success.py): Describe a loop on a measured bit as a program with control flow.
+- [106_sq_bell_program](circuits/106_sq_bell_program.py): Run a Bell program written in the .sq language.
+- [107_sq_functions_and_loops](circuits/107_sq_functions_and_loops.py): Define a gate block as a function in .sq and reuse it in a loop.
+- [108_sq_pipelines](circuits/108_sq_pipelines.py): Use the pipeline operator and lambdas of .sq for classical post-processing.
+- [109_sq_file_and_qasm](circuits/109_sq_file_and_qasm.py): Run a .sq file from disk and export its gates as OpenQASM.
+- [110_sq_translate_and_guard](circuits/110_sq_translate_and_guard.py): See the Python that a .sq script becomes, and watch unsafe code being refused.
+
+## Algorithms (105)
+
+- [001_deutsch_jozsa_custom_oracle](algorithms/001_deutsch_jozsa_custom_oracle.py): Deutsch-Jozsa with your own oracle.
+- [002_deutsch_jozsa_truth_table](algorithms/002_deutsch_jozsa_truth_table.py): Deutsch-Jozsa from a truth table.
+- [003_promise_violation_is_refused](algorithms/003_promise_violation_is_refused.py): A broken Deutsch-Jozsa promise raises an error.
+- [004_xor_oracle_from_table](algorithms/004_xor_oracle_from_table.py): Build the XOR oracle |x>|y> -> |x>|y xor f(x)>.
+- [005_bernstein_vazirani_samples](algorithms/005_bernstein_vazirani_samples.py): Bernstein-Vazirani: one query reveals a hidden bit mask.
+- [006_phase_kickback_without_ancilla](algorithms/006_phase_kickback_without_ancilla.py): Bernstein-Vazirani with a phase oracle and no ancilla.
+- [007_bernstein_vazirani_200_bits](algorithms/007_bernstein_vazirani_200_bits.py): Bernstein-Vazirani on 200 qubits with the stabilizer simulator.
+- [008_simon_hidden_period](algorithms/008_simon_hidden_period.py): Simon's algorithm finds a hidden XOR period.
+- [009_simon_oracle_is_two_to_one](algorithms/009_simon_oracle_is_two_to_one.py): Check the promise of Simon's problem on the oracle itself.
+- [010_gf2_nullspace](algorithms/010_gf2_nullspace.py): Solve the linear equations of Simon's algorithm by hand.
+- [011_simon_samples_are_orthogonal](algorithms/011_simon_samples_are_orthogonal.py): Every sample of Simon's circuit is orthogonal to the period.
+- [012_grover_one_of_four](algorithms/012_grover_one_of_four.py): Grover search over four items succeeds with certainty.
+- [013_grover_rotation_law](algorithms/013_grover_rotation_law.py): Success probability of Grover follows sin^2((2k+1) theta).
+- [014_grover_overrotation](algorithms/014_grover_overrotation.py): Too many Grover iterations make the answer less likely.
+- [015_grover_many_solutions](algorithms/015_grover_many_solutions.py): Grover with several marked items.
+- [016_grover_reflections](algorithms/016_grover_reflections.py): Grover's two reflections as matrices.
+- [017_grover_formula_oracle](algorithms/017_grover_formula_oracle.py): Search for numbers that satisfy a formula.
+- [018_minimum_finding](algorithms/018_minimum_finding.py): Durr-Hoyer minimum finding with repeated Grover searches.
+- [019_exact_grover_phase_matching](algorithms/019_exact_grover_phase_matching.py): Long's exact Grover search.
+- [020_amplify_biased_preparation](algorithms/020_amplify_biased_preparation.py): Amplitude amplification of a biased state preparation.
+- [021_grover_on_sparse_engine](algorithms/021_grover_on_sparse_engine.py): Grover written gate by gate on the QuantumEngine.
+- [022_qft_equals_dft](algorithms/022_qft_equals_dft.py): The QFT circuit is the discrete Fourier transform.
+- [023_qft_reveals_period](algorithms/023_qft_reveals_period.py): The QFT turns a period in the amplitudes into peaks.
+- [024_inverse_qft_round_trip](algorithms/024_inverse_qft_round_trip.py): The inverse QFT undoes the QFT.
+- [025_qft_shift_theorem](algorithms/025_qft_shift_theorem.py): Shifting the input only changes phases after a QFT.
+- [026_qft_diagonalizes_increment](algorithms/026_qft_diagonalizes_increment.py): The Fourier basis diagonalises modular addition.
+- [027_approximate_qft](algorithms/027_approximate_qft.py): The approximate QFT drops the smallest rotations.
+- [028_draper_add_two_registers](algorithms/028_draper_add_two_registers.py): Draper's adder: add one register into another with phases.
+- [029_semiclassical_qft](algorithms/029_semiclassical_qft.py): Semiclassical QFT: measure one qubit at a time and feed the result forward.
+- [030_engine_qft_matches_numpy](algorithms/030_engine_qft_matches_numpy.py): QFT on the QuantumEngine compared with NumPy's FFT.
+- [031_qft_basis_state_is_product](algorithms/031_qft_basis_state_is_product.py): The QFT of a basis state has no entanglement.
+- [032_qft_qasm_round_trip](algorithms/032_qft_qasm_round_trip.py): Export a QFT to OpenQASM 3 and import it again.
+- [033_phase_estimation_exact](algorithms/033_phase_estimation_exact.py): Phase estimation reads an exactly representable phase.
+- [034_phase_estimation_leakage](algorithms/034_phase_estimation_leakage.py): Inexact phases spread over neighbouring readings.
+- [035_phase_estimation_superposition](algorithms/035_phase_estimation_superposition.py): A superposition of eigenstates samples several phases.
+- [036_iterative_phase_estimation](algorithms/036_iterative_phase_estimation.py): Iterative phase estimation with a single ancilla.
+- [037_phase_kickback_ghz_interferometry](algorithms/037_phase_kickback_ghz_interferometry.py): A GHZ state multiplies a phase by the number of qubits.
+- [038_energy_from_phase_estimation](algorithms/038_energy_from_phase_estimation.py): Read a molecular energy with phase estimation.
+- [039_hadamard_test](algorithms/039_hadamard_test.py): The Hadamard test estimates a complex overlap <psi|U|psi>.
+- [040_swap_test](algorithms/040_swap_test.py): The swap test compares two unknown states.
+- [041_eigenphases_of_cyclic_shift](algorithms/041_eigenphases_of_cyclic_shift.py): Phase estimation on a permutation: the cyclic shift of 8 states.
+- [042_shor_factor_15](algorithms/042_shor_factor_15.py): Factor 15 with a quantum order-finding circuit.
+- [043_order_finding_by_hand](algorithms/043_order_finding_by_hand.py): Order finding when the order is not a power of two.
+- [044_shor_eigenstate_decomposition](algorithms/044_shor_eigenstate_decomposition.py): Why order finding can start from |1>.
+- [045_quantum_counting](algorithms/045_quantum_counting.py): Quantum counting estimates how many items are marked.
+- [046_canonical_amplitude_estimation](algorithms/046_canonical_amplitude_estimation.py): Canonical amplitude estimation of a one-qubit rotation.
+- [047_iterative_amplitude_estimation](algorithms/047_iterative_amplitude_estimation.py): Iterative amplitude estimation with a confidence interval.
+- [048_likelihood_amplitude_estimation](algorithms/048_likelihood_amplitude_estimation.py): Maximum-likelihood amplitude estimation.
+- [049_count_marked_items](algorithms/049_count_marked_items.py): Count marked items with a certified integer answer.
+- [050_mean_value_estimation](algorithms/050_mean_value_estimation.py): Estimate an average of a function by amplitude estimation.
+- [051_grover_iterate_eigenphases](algorithms/051_grover_iterate_eigenphases.py): Eigenphases of the Grover iterate are twice the rotation angle.
+- [052_quantum_rejection_sampling](algorithms/052_quantum_rejection_sampling.py): Quantum rejection sampling turns one distribution into another.
+- [053_teleport_arbitrary_state](algorithms/053_teleport_arbitrary_state.py): Teleport a random qubit state with feed-forward corrections.
+- [054_teleport_every_branch](algorithms/054_teleport_every_branch.py): Verify all four branches of teleportation exactly.
+- [055_teleport_deferred_measurement](algorithms/055_teleport_deferred_measurement.py): Teleportation with the measurements deferred.
+- [056_entanglement_swapping](algorithms/056_entanglement_swapping.py): Entanglement swapping links two qubits that never interacted.
+- [057_superdense_coding](algorithms/057_superdense_coding.py): Superdense coding sends two bits with one qubit.
+- [058_superdense_hides_message](algorithms/058_superdense_hides_message.py): The travelling qubit of superdense coding reveals nothing alone.
+- [059_bb84_detects_eavesdropper](algorithms/059_bb84_detects_eavesdropper.py): BB84 key distribution reveals an eavesdropper.
+- [060_e91_bell_test_key](algorithms/060_e91_bell_test_key.py): Ekert's E91 protocol certifies a key with a Bell inequality.
+- [061_decoy_state_bb84](algorithms/061_decoy_state_bb84.py): Decoy states defeat the photon-number-splitting attack.
+- [062_error_correction_privacy_amplification](algorithms/062_error_correction_privacy_amplification.py): From noisy raw bits to an identical key.
+- [063_quantum_secret_sharing](algorithms/063_quantum_secret_sharing.py): Share a secret bit among several parties with GHZ states.
+- [064_chsh_game](algorithms/064_chsh_game.py): Win the CHSH game more often than any classical strategy.
+- [065_ghz_game](algorithms/065_ghz_game.py): The three-player GHZ game is won with certainty.
+- [066_holevo_bound](algorithms/066_holevo_bound.py): One qubit carries at most one classical bit (Holevo).
+- [067_coined_walk_on_cycle](algorithms/067_coined_walk_on_cycle.py): A discrete quantum walk on a cycle, built from gates.
+- [068_quantum_walk_spreads_ballistically](algorithms/068_quantum_walk_spreads_ballistically.py): A quantum walk spreads linearly in time, a random walk only as sqrt(t).
+- [069_continuous_walk_product_formula](algorithms/069_continuous_walk_product_formula.py): A continuous-time walk as a Trotter circuit.
+- [070_walk_state_transfer_chain](algorithms/070_walk_state_transfer_chain.py): Perfect state transfer on a three-site chain.
+- [071_hypercube_walk_antipode](algorithms/071_hypercube_walk_antipode.py): A walk on the hypercube reaches the opposite corner at time pi/2.
+- [072_spatial_search_by_walk](algorithms/072_spatial_search_by_walk.py): Childs-Goldstone search: a walk on the complete graph finds a marked vertex.
+- [073_hhl_linear_system](algorithms/073_hhl_linear_system.py): The HHL algorithm on a 2x2 system, gate by gate.
+- [074_qsvt_linear_solver](algorithms/074_qsvt_linear_solver.py): Solve a linear system with the quantum singular value transformation.
+- [075_variational_linear_solver](algorithms/075_variational_linear_solver.py): A variational solver for A x = b.
+- [076_pauli_exponential_circuit](algorithms/076_pauli_exponential_circuit.py): Compile exp(-i t P) for a Pauli word into gates.
+- [077_trotter_error_orders](algorithms/077_trotter_error_orders.py): Trotter error falls as 1/r at first order and 1/r^2 at second order.
+- [078_trotter_commutator_bound](algorithms/078_trotter_commutator_bound.py): An error bound for Trotter circuits without simulating them.
+- [079_hamiltonian_simulation_gqsp](algorithms/079_hamiltonian_simulation_gqsp.py): Hamiltonian simulation by signal processing on the qubitization walk.
+- [080_linear_combination_of_unitaries](algorithms/080_linear_combination_of_unitaries.py): Linear combination of unitaries with PREP and SELECT.
+- [081_block_encoding_of_hamiltonian](algorithms/081_block_encoding_of_hamiltonian.py): Block-encode a Pauli Hamiltonian as a circuit.
+- [082_qsvt_chebyshev_of_matrix](algorithms/082_qsvt_chebyshev_of_matrix.py): Apply a polynomial to the singular values of a matrix.
+- [083_qsp_phases_for_cosine](algorithms/083_qsp_phases_for_cosine.py): Find quantum signal processing phases for a function.
+- [084_eigenstate_filtering](algorithms/084_eigenstate_filtering.py): Filter a state down to the ground state with a Chebyshev polynomial.
+- [085_qubitized_phase_estimation](algorithms/085_qubitized_phase_estimation.py): Phase estimation on the qubitization walk.
+- [086_quantum_gibbs_state](algorithms/086_quantum_gibbs_state.py): Prepare a thermal state with a quantum circuit.
+- [087_differential_equation_as_linear_system](algorithms/087_differential_equation_as_linear_system.py): Solve a differential equation as one linear system over all times.
+- [088_density_matrix_exponentiation](algorithms/088_density_matrix_exponentiation.py): Use copies of a state as a Hamiltonian.
+- [089_quantum_krylov_ground_energy](algorithms/089_quantum_krylov_ground_energy.py): Real-time Krylov method for a ground-state energy.
+- [090_reversible_multiplier](algorithms/090_reversible_multiplier.py): A reversible multiply-accumulate circuit from X, CNOT and Toffoli gates.
+- [091_full_adder_pebbling](algorithms/091_full_adder_pebbling.py): Compile Boolean logic into a reversible circuit with few ancillas.
+- [092_reversible_program_runs_backwards](algorithms/092_reversible_program_runs_backwards.py): A reversible program computes Fibonacci numbers and runs backwards.
+- [093_ripple_modular_adder](algorithms/093_ripple_modular_adder.py): An adder without any ancilla qubit.
+- [094_vqe_h2](algorithms/094_vqe_h2.py): VQE finds the ground state of the H2 molecule.
+- [095_vqe_excited_states](algorithms/095_vqe_excited_states.py): Variational quantum deflation finds excited states.
+- [096_adapt_vqe](algorithms/096_adapt_vqe.py): ADAPT-VQE grows the circuit one operator at a time.
+- [097_qaoa_maxcut](algorithms/097_qaoa_maxcut.py): QAOA for the maximum cut of a graph.
+- [098_qaoa_single_edge_optimum](algorithms/098_qaoa_single_edge_optimum.py): One QAOA layer solves a single edge exactly.
+- [099_parameter_shift_rule](algorithms/099_parameter_shift_rule.py): The parameter-shift rule gives exact gradients.
+- [100_adjoint_gradient](algorithms/100_adjoint_gradient.py): Adjoint differentiation needs one pass, whatever the number of parameters.
+- [101_spsa_noisy_optimisation](algorithms/101_spsa_noisy_optimisation.py): SPSA optimises with two evaluations per step, even with noisy values.
+- [102_natural_gradient](algorithms/102_natural_gradient.py): The quantum natural gradient rescales by the geometry of states.
+- [103_checkpoint_and_resume_optimiser](algorithms/103_checkpoint_and_resume_optimiser.py): Stop a variational optimisation and resume it exactly.
+- [104_quantum_kernel_classifier](algorithms/104_quantum_kernel_classifier.py): Classify XOR-like data with a quantum kernel.
+- [105_barren_plateau](algorithms/105_barren_plateau.py): Gradients of random circuits shrink as the circuit gets wider.
+
+## Large circuits and matrices (105)
+
+- [001_fold_all_ones_levels](large_scale/001_fold_all_ones_levels.py): A matrix of ones folds into one block per level.
+- [002_fold_uniform_product_100_qubits](large_scale/002_fold_uniform_product_100_qubits.py): Product of two uniform matrices of side 2**100.
+- [003_fold_block_view](large_scale/003_fold_block_view.py): Looking at one block of a huge folded product without computing the rest.
+- [004_fold_dense_expansion_refused](large_scale/004_fold_dense_expansion_refused.py): Limit: a folded matrix of side 2**100 cannot be written out.
+- [005_fold_deferred_huge_chain](large_scale/005_fold_deferred_huge_chain.py): One entry of a product of four huge matrices without forming the product.
+- [006_fold_circuit_bell_exact](large_scale/006_fold_circuit_bell_exact.py): The matrix of the Bell circuit with exact square roots.
+- [007_fold_clifford_t_times_inverse](large_scale/007_fold_clifford_t_times_inverse.py): A Clifford+T circuit times its inverse is exactly the identity.
+- [008_fold_hadamard_on_100_qubits](large_scale/008_fold_hadamard_on_100_qubits.py): Hadamard on all of 100 qubits, built factor by factor.
+- [009_fold_padded_square](large_scale/009_fold_padded_square.py): A 10 x 10 matrix folds with zero padding but keeps its own shape.
+- [010_fold_rectangles](large_scale/010_fold_rectangles.py): Product of rectangles that need different padding depths.
+- [011_fold_fraction_entries](large_scale/011_fold_fraction_entries.py): Folded product of a matrix of fractions.
+- [012_fold_exact_refuses_rounded_values](large_scale/012_fold_exact_refuses_rounded_values.py): Limit: the exact folding lane refuses decimals that have no exact meaning.
+- [013_fold_fallback_in_adaptive_multiply](large_scale/013_fold_fallback_in_adaptive_multiply.py): The adaptive multiply folds when the other methods are over budget.
+- [014_fold_limit_random_matrix](large_scale/014_fold_limit_random_matrix.py): Limit: folding cannot help a matrix without repeated blocks.
+- [015_fold_product_cache_counts](large_scale/015_fold_product_cache_counts.py): The store remembers block products it has already computed.
+- [016_fold_sum_and_scale_200_qubits](large_scale/016_fold_sum_and_scale_200_qubits.py): Adding and scaling identities of side 2**200.
+- [017_fold_bit_flip_all_qubits](large_scale/017_fold_bit_flip_all_qubits.py): X on each of 60 qubits, a permutation of side 2**60.
+- [018_fold_ghz_unitary_30_qubits](large_scale/018_fold_ghz_unitary_30_qubits.py): The full unitary of a 30-qubit GHZ circuit, exact.
+- [019_dd_ghz_sampling](large_scale/019_dd_ghz_sampling.py): Build a GHZ state gate by gate in a decision diagram and sample it.
+- [020_dd_compact](large_scale/020_dd_compact.py): Dropping the history of a diagram store with compact.
+- [021_dd_store_as_bytes](large_scale/021_dd_store_as_bytes.py): A 64-qubit GHZ state written to bytes and read back.
+- [022_dd_sift_qubit_order](large_scale/022_dd_sift_qubit_order.py): Reordering qubits makes a diagram smaller.
+- [023_dd_uniform_superposition_100_qubits](large_scale/023_dd_uniform_superposition_100_qubits.py): The equal superposition of 100 qubits as a decision diagram.
+- [024_dd_matrix_times_vector](large_scale/024_dd_matrix_times_vector.py): Multiply a folded Walsh-Hadamard matrix with an ordinary vector.
+- [025_amplitude_dag_500_qubits](large_scale/025_amplitude_dag_500_qubits.py): A shared-subtree amplitude table for the uniform state on 500 qubits.
+- [026_amplitude_dag_periodic_vector](large_scale/026_amplitude_dag_periodic_vector.py): A periodic vector shares all its repeated halves.
+- [027_state_diagram_edge_labels](large_scale/027_state_diagram_edge_labels.py): Edge factors let a diagram share halves that differ only by a number.
+- [028_adaptive_state_forms](large_scale/028_adaptive_state_forms.py): A state that keeps each part in the smallest form, on 60 qubits.
+- [029_separable_state_250_bell_pairs](large_scale/029_separable_state_250_bell_pairs.py): 250 independent Bell pairs: 500 qubits, 500 stored amplitudes.
+- [030_factor_state_rotated_pairs](large_scale/030_factor_state_rotated_pairs.py): Rotated pairs on 500 qubits, stored pair by pair.
+- [031_exact_square_roots](large_scale/031_exact_square_roots.py): Square roots as exact numbers.
+- [032_exact_roots_of_unity](large_scale/032_exact_roots_of_unity.py): Sums of roots of unity vanish exactly.
+- [033_exact_fourier_matrix](large_scale/033_exact_fourier_matrix.py): The Fourier matrix of size 6 is exactly unitary.
+- [034_exact_state_with_t_gates](large_scale/034_exact_state_with_t_gates.py): Probabilities of a Clifford+T circuit add up to exactly one.
+- [035_exact_gate_identities](large_scale/035_exact_gate_identities.py): Circuit identities proved with whole numbers.
+- [036_exact_equality_up_to_phase](large_scale/036_exact_equality_up_to_phase.py): Two circuits that differ only by a global phase.
+- [037_dyadic_packed_matrix](large_scale/037_dyadic_packed_matrix.py): Matrices of k/2^m entries packed into few bits and multiplied exactly.
+- [038_value_book_of_gate_matrix](large_scale/038_value_book_of_gate_matrix.py): A matrix stored as positions plus small codes for its few values.
+- [039_block_book_repeated_blocks](large_scale/039_block_book_repeated_blocks.py): Blocks that are multiples or transposes of each other are stored once.
+- [040_exact_entries_fold_versus_array](large_scale/040_exact_entries_fold_versus_array.py): Two exact methods agree on every entry.
+- [041_stabilizer_ghz_200](large_scale/041_stabilizer_ghz_200.py): Measure a 200-qubit GHZ state.
+- [042_stabilizer_ring_graph_state](large_scale/042_stabilizer_ring_graph_state.py): Check the defining operators of a graph state on a 200-qubit ring.
+- [043_stabilizer_hidden_string_300](large_scale/043_stabilizer_hidden_string_300.py): Find a hidden 300-bit string with one phase query.
+- [044_stabilizer_teleport_y_state](large_scale/044_stabilizer_teleport_y_state.py): Teleport the +i state with controlled corrections.
+- [045_stabilizer_refuses_t_gate](large_scale/045_stabilizer_refuses_t_gate.py): Limit: the tableau cannot hold a T gate.
+- [046_stabilizer_store_tableau](large_scale/046_stabilizer_store_tableau.py): Store a 600-qubit stabilizer state and detect damage.
+- [047_frame_sampling_repetition_code](large_scale/047_frame_sampling_repetition_code.py): Syndromes of a three-bit repetition code with and without a flipped qubit.
+- [048_stabilizer_shot_parities](large_scale/048_stabilizer_shot_parities.py): Parities of measured bits across many shots of a long GHZ state.
+- [049_stabilizer_train_one_t_gate](large_scale/049_stabilizer_train_one_t_gate.py): A T gate on top of a 60-qubit Clifford state.
+- [050_stabilizer_train_measurement](large_scale/050_stabilizer_train_measurement.py): Measuring one qubit of a large entangled state fixes the others.
+- [051_stabilizer_train_free_rotations](large_scale/051_stabilizer_train_free_rotations.py): T gates on qubits that are not yet entangled do not enlarge the train.
+- [052_stabilizer_rank_amplitudes](large_scale/052_stabilizer_rank_amplitudes.py): Amplitudes of a Clifford+T circuit as a sum of stabilizer states.
+- [053_stabilizer_rank_limit](large_scale/053_stabilizer_rank_limit.py): Limit: too many T gates for an exact sum of stabilizer states.
+- [054_quasi_probability_expectation](large_scale/054_quasi_probability_expectation.py): Estimate a mean value on 60 qubits by sampling Pauli paths.
+- [055_path_sum_equality_proof](large_scale/055_path_sum_equality_proof.py): Prove that two circuits are equal for every input without matrices.
+- [056_path_sum_single_amplitude](large_scale/056_path_sum_single_amplitude.py): One amplitude of an 80-qubit circuit from its path sum.
+- [057_train_bond_of_product_and_ghz](large_scale/057_train_bond_of_product_and_ghz.py): The bond of a tensor train measures entanglement across cuts.
+- [058_train_ising_operator_60](large_scale/058_train_ising_operator_60.py): The energy of the all-zero state under a 60-spin Ising chain.
+- [059_train_ghz_300_qubits](large_scale/059_train_ghz_300_qubits.py): Single amplitudes of a 300-qubit circuit held as a tensor train.
+- [060_train_exact_mode_refusal](large_scale/060_train_exact_mode_refusal.py): Limit: exact mode refuses a circuit that needs more bond than allowed.
+- [061_train_truncation_error_bound](large_scale/061_train_truncation_error_bound.py): A truncated train reports an error that covers the real one.
+- [062_train_operator_on_state](large_scale/062_train_operator_on_state.py): Apply a sum of bit flips to a 50-qubit state in train form.
+- [063_train_add_and_compress](large_scale/063_train_add_and_compress.py): Add two basis states of 100 qubits and compare with the GHZ circuit.
+- [064_train_bytes_roundtrip](large_scale/064_train_bytes_roundtrip.py): Save a train to bytes; a damaged copy is refused.
+- [065_train_local_means](large_scale/065_train_local_means.py): Many local mean values of a 200-qubit state.
+- [066_mps_engine_long_range_correlation](large_scale/066_mps_engine_long_range_correlation.py): Correlation between the ends of a 120-qubit chain in an MPS simulator.
+- [067_mps_truncation_is_reported](large_scale/067_mps_truncation_is_reported.py): Limit: a bond that is too small changes the state, and the engine says so.
+- [068_tensor_train_of_sine_samples](large_scale/068_tensor_train_of_sine_samples.py): 4096 samples of a sine as a chain of small arrays.
+- [069_cross_approximation_of_huge_table](large_scale/069_cross_approximation_of_huge_table.py): Sum all entries of a table with 10**20 entries from a few of them.
+- [070_function_train_billion_points](large_scale/070_function_train_billion_points.py): A function at 2**30 points as a quantized tensor train.
+- [071_sparse_product_dimension_2_500](large_scale/071_sparse_product_dimension_2_500.py): Multiply matrices whose side is 2**500.
+- [072_formula_plan_reused](large_scale/072_formula_plan_reused.py): The multiplication recipe is built once for one sparsity pattern.
+- [073_formula_bind_new_coefficients](large_scale/073_formula_bind_new_coefficients.py): Feed raw value arrays into a plan, zeros included.
+- [074_formula_selected_outputs](large_scale/074_formula_selected_outputs.py): Compute two entries of a product and nothing else.
+- [075_formula_text](large_scale/075_formula_text.py): Read the arithmetic behind each output entry.
+- [076_chain_order_dense_shapes](large_scale/076_chain_order_dense_shapes.py): The order of a chain of rectangles changes the work a lot.
+- [077_execution_plan_eligibility](large_scale/077_execution_plan_eligibility.py): Ask which multiplication methods fit, before running any.
+- [078_matrix_store_by_content](large_scale/078_matrix_store_by_content.py): Equal matrices are stored once, under the hash of their content.
+- [079_formula_store_across_engines](large_scale/079_formula_store_across_engines.py): A plan saved by one engine is loaded by the next.
+- [080_product_route_for_permutations](large_scale/080_product_route_for_permutations.py): One entry per row is recognised and handled without additions.
+- [081_product_plan_batches](large_scale/081_product_plan_batches.py): One hundred value sets through one product plan in a single call.
+- [082_exact_product_shows_rounding](large_scale/082_exact_product_shows_rounding.py): Compare a floating point product with exact fractions.
+- [083_apply_gates_on_500_wires](large_scale/083_apply_gates_on_500_wires.py): Gate by gate on a sparse state of 500 qubits.
+- [084_implicit_gate_entries](large_scale/084_implicit_gate_entries.py): Entries of a 500-wire gate that is never written out.
+- [085_local_formula_new_phases](large_scale/085_local_formula_new_phases.py): One prepared formula, many phase values; a changed pattern is refused.
+- [086_structured_controlled_flip](large_scale/086_structured_controlled_flip.py): A flip with many controls, applied without any matrix.
+- [087_block_interning](large_scale/087_block_interning.py): Equal blocks share one read-only array.
+- [088_persistent_block_store](large_scale/088_persistent_block_store.py): Blocks saved on disk and found again by their digest.
+- [089_chunk_store_shares_rows](large_scale/089_chunk_store_shares_rows.py): Rows that two matrices have in common are stored once.
+- [090_stored_rows_selected_product](large_scale/090_stored_rows_selected_product.py): Product entries from stored rows, loading only the rows they need.
+- [091_matrix_file_window](large_scale/091_matrix_file_window.py): Read a small window of a matrix file without unpacking the whole file.
+- [092_expression_graph_500_qubit_row](large_scale/092_expression_graph_500_qubit_row.py): One row of a 500-qubit circuit matrix from a formula.
+- [093_kron_applied_without_building](large_scale/093_kron_applied_without_building.py): Apply a tensor product of 14 matrices to a vector without forming it.
+- [094_coordinate_query_huge_tensor_product](large_scale/094_coordinate_query_huge_tensor_product.py): Entries of a tensor product of side 2**40.
+- [095_hierarchical_kernel_matrix](large_scale/095_hierarchical_kernel_matrix.py): A smooth kernel matrix kept as low-rank blocks.
+- [096_hss_solve](large_scale/096_hss_solve.py): Solve a linear system with a matrix whose off-diagonal blocks have low rank.
+- [097_partitioned_40_qubits](large_scale/097_partitioned_40_qubits.py): Amplitudes of a 40-qubit circuit from two halves of 20.
+- [098_partition_observable_mean](large_scale/098_partition_observable_mean.py): A correlation across two groups of a cut circuit.
+- [099_partition_refused_when_too_connected](large_scale/099_partition_refused_when_too_connected.py): Limit: a circuit with many gates across the halves cannot be cut cheaply.
+- [100_light_cone_on_500_qubits](large_scale/100_light_cone_on_500_qubits.py): A local mean value in a 500-qubit circuit.
+- [101_backward_pauli_propagation](large_scale/101_backward_pauli_propagation.py): Move the observable backwards through a 200-qubit circuit.
+- [102_planner_picks_and_explains](large_scale/102_planner_picks_and_explains.py): The planner chooses a simulator from the circuit and says why.
+- [103_planner_refuses_dense_state](large_scale/103_planner_refuses_dense_state.py): Limit: no engine can list the 2**100 amplitudes of a state.
+- [104_work_cache_drop_by_tag](large_scale/104_work_cache_drop_by_tag.py): Cached results are removed together by a tag when their source changes.
+- [105_subgraph_cache_shared_prefix](large_scale/105_subgraph_cache_shared_prefix.py): Two circuits with a common beginning share the work for it.
+
+## Errors, physics and chemistry (105)
+
+- [001_bit_flip_channel](physics_and_errors/001_bit_flip_channel.py): Bit-flip channel on a basis state.
+- [002_phase_flip_kills_coherence](physics_and_errors/002_phase_flip_kills_coherence.py): Phase flips shrink coherence but not populations.
+- [003_amplitude_damping_t1](physics_and_errors/003_amplitude_damping_t1.py): Amplitude damping: energy decay and the slower decay of coherence.
+- [004_depolarizing_purity](physics_and_errors/004_depolarizing_purity.py): Depolarizing noise shrinks the Bloch vector.
+- [005_thermal_steady_state](physics_and_errors/005_thermal_steady_state.py): Generalised amplitude damping drives any state to the thermal state.
+- [006_noisy_bell_fidelity](physics_and_errors/006_noisy_bell_fidelity.py): Fidelity of a Bell pair after depolarizing one half.
+- [007_trajectories_match_density](physics_and_errors/007_trajectories_match_density.py): Monte Carlo trajectories agree with the exact density matrix.
+- [008_readout_confusion](physics_and_errors/008_readout_confusion.py): Readout errors act on probabilities, not on the state.
+- [009_calibrate_readout](physics_and_errors/009_calibrate_readout.py): Estimate an assignment matrix from calibration counts.
+- [010_process_tomography_of_noise](physics_and_errors/010_process_tomography_of_noise.py): Single-qubit process tomography recovers a known noise channel.
+- [011_choi_kraus_roundtrip](physics_and_errors/011_choi_kraus_roundtrip.py): Convert Kraus operators to a Choi matrix and back.
+- [012_pauli_transfer_matrix](physics_and_errors/012_pauli_transfer_matrix.py): The Pauli transfer matrix of depolarizing noise is diagonal.
+- [013_transpose_is_not_a_channel](physics_and_errors/013_transpose_is_not_a_channel.py): Transposition is positive but not completely positive.
+- [014_idle_relaxation_t1_t2](physics_and_errors/014_idle_relaxation_t1_t2.py): Idle noise built from T1 and T2 decays at exactly those rates.
+- [015_waiting_qubit_decoheres](physics_and_errors/015_waiting_qubit_decoheres.py): Schedule-aware noise: a qubit decays while it waits for others.
+- [016_dephasing_repeated](physics_and_errors/016_dephasing_repeated.py): Repeated weak dephasing compounds geometrically.
+- [017_phase_damping_channel](physics_and_errors/017_phase_damping_channel.py): Phase damping removes coherence while keeping energy.
+- [018_invalid_channel_rejected](physics_and_errors/018_invalid_channel_rejected.py): The density engine refuses operators that do not preserve probability.
+- [019_von_neumann_entropy](physics_and_errors/019_von_neumann_entropy.py): Entropy of a mixed qubit is the binary entropy of its eigenvalues.
+- [020_entanglement_entropy_rotated](physics_and_errors/020_entanglement_entropy_rotated.py): Entanglement entropy of a partially entangled pair.
+- [021_ghz_mutual_information](physics_and_errors/021_ghz_mutual_information.py): Mutual information in a GHZ state.
+- [022_renyi_entropies](physics_and_errors/022_renyi_entropies.py): Renyi entropies decrease as the order grows.
+- [023_relative_entropy](physics_and_errors/023_relative_entropy.py): Quantum relative entropy of two thermal-like qubits.
+- [024_holevo_bound](physics_and_errors/024_holevo_bound.py): Two non-orthogonal states carry less than one bit.
+- [025_negative_conditional_entropy](physics_and_errors/025_negative_conditional_entropy.py): Entanglement makes conditional entropy negative.
+- [026_werner_concurrence](physics_and_errors/026_werner_concurrence.py): Concurrence of Werner states vanishes below p = 1/3.
+- [027_negativity_partial_transpose](physics_and_errors/027_negativity_partial_transpose.py): Negativity from the partial transpose.
+- [028_schmidt_decomposition](physics_and_errors/028_schmidt_decomposition.py): Schmidt coefficients of a random three-qubit state.
+- [029_mixed_state_fidelity](physics_and_errors/029_mixed_state_fidelity.py): Fidelity between two mixed qubits.
+- [030_helstrom_measurement](physics_and_errors/030_helstrom_measurement.py): Best possible discrimination of two quantum states.
+- [031_heisenberg_scaling](physics_and_errors/031_heisenberg_scaling.py): Quantum Fisher information of GHZ and product states.
+- [032_chsh_tsirelson](physics_and_errors/032_chsh_tsirelson.py): The CHSH value of a Bell pair reaches the Tsirelson bound.
+- [033_graph_state_entropy](physics_and_errors/033_graph_state_entropy.py): Entanglement of a graph state equals a matrix rank over GF(2).
+- [034_readout_mitigation](physics_and_errors/034_readout_mitigation.py): Undo a known readout error on two qubits.
+- [035_richardson_extrapolation](physics_and_errors/035_richardson_extrapolation.py): Zero-noise extrapolation of measurements that follow a known polynomial.
+- [036_global_folding](physics_and_errors/036_global_folding.py): Unitary folding stretches a circuit without changing what it computes.
+- [037_zne_experiment](physics_and_errors/037_zne_experiment.py): Mitigate depolarizing noise by folding and extrapolating.
+- [038_quasi_probability_inverse](physics_and_errors/038_quasi_probability_inverse.py): Quasi-probabilities that invert Pauli noise.
+- [039_probabilistic_error_cancellation](physics_and_errors/039_probabilistic_error_cancellation.py): Probabilistic error cancellation on a noisy GHZ circuit.
+- [040_mitigation_policy](physics_and_errors/040_mitigation_policy.py): A written rule decides whether mitigation is worth its shots.
+- [041_symmetry_postselection](physics_and_errors/041_symmetry_postselection.py): Discard runs that break particle number.
+- [042_pair_folding_with_readout](physics_and_errors/042_pair_folding_with_readout.py): Correct readout and gate errors with your own runner.
+- [043_pauli_twirling](physics_and_errors/043_pauli_twirling.py): Twirling turns a coherent over-rotation into random noise.
+- [044_spin_echo](physics_and_errors/044_spin_echo.py): A spin echo cancels any constant detuning.
+- [045_dynamical_decoupling_timeline](physics_and_errors/045_dynamical_decoupling_timeline.py): Fill idle time with decoupling pulses.
+- [046_state_tomography](physics_and_errors/046_state_tomography.py): Rebuild a two-qubit state from Pauli measurements.
+- [047_classical_shadows](physics_and_errors/047_classical_shadows.py): Many observables from one set of random measurements.
+- [048_trotter_orders](physics_and_errors/048_trotter_orders.py): Second-order Trotter formulas converge faster than first-order ones.
+- [049_pauli_evolution_gadget](physics_and_errors/049_pauli_evolution_gadget.py): One Pauli exponential as a small circuit.
+- [050_bit_flip_code_on_engine](physics_and_errors/050_bit_flip_code_on_engine.py): Run one full correction cycle of the three-qubit code.
+- [051_five_qubit_perfect_code](physics_and_errors/051_five_qubit_perfect_code.py): The five-qubit code is perfect.
+- [052_surface_code_layout](physics_and_errors/052_surface_code_layout.py): Stabilizer counts and commutation on rotated surface-code patches.
+- [053_minimum_weight_surface_decoder](physics_and_errors/053_minimum_weight_surface_decoder.py): Exact decoding corrects every error up to half the distance.
+- [054_shor_code_degeneracy](physics_and_errors/054_shor_code_degeneracy.py): Different errors can need the same correction.
+- [055_color_code_distance](physics_and_errors/055_color_code_distance.py): Certify the distance of triangular color codes.
+- [056_bivariate_bicycle_parameters](physics_and_errors/056_bivariate_bicycle_parameters.py): Low-density parity-check codes with many logical qubits.
+- [057_hypergraph_product](physics_and_errors/057_hypergraph_product.py): Build a quantum code from two classical ones.
+- [058_bacon_shor_gauge_checks](physics_and_errors/058_bacon_shor_gauge_checks.py): Get stabilizers from two-body measurements only.
+- [059_union_find_decoder](physics_and_errors/059_union_find_decoder.py): Union-find corrects every error it is guaranteed to.
+- [060_repetition_code_rate](physics_and_errors/060_repetition_code_rate.py): Sampled logical error rate against the binomial formula.
+- [061_required_distance](physics_and_errors/061_required_distance.py): How long a repetition code must be for a reliability target.
+- [062_bp_osd_on_steane](physics_and_errors/062_bp_osd_on_steane.py): Decode the Steane code with belief propagation and ordered statistics.
+- [063_belief_propagation](physics_and_errors/063_belief_propagation.py): Sum-product decoding of a parity check graph.
+- [064_erasure_decoding](physics_and_errors/064_erasure_decoding.py): Recover erased bits by solving linear equations over GF(2).
+- [065_quantum_erasure_limit](physics_and_errors/065_quantum_erasure_limit.py): Where the erasures are decides what can be recovered.
+- [066_exact_map_decoder](physics_and_errors/066_exact_map_decoder.py): A distance-3 code turns error p into roughly p^2.
+- [067_matching_decoder](physics_and_errors/067_matching_decoder.py): Minimum-weight matching with unequal error rates.
+- [068_distance_suppression](physics_and_errors/068_distance_suppression.py): Below threshold a larger code is a better code.
+- [069_noisy_syndrome_model](physics_and_errors/069_noisy_syndrome_model.py): Measurement errors add a time direction to decoding.
+- [070_detector_error_model_text](physics_and_errors/070_detector_error_model_text.py): Exchange detector error models as text.
+- [071_hook_errors](physics_and_errors/071_hook_errors.py): The order of the gates inside one check matters.
+- [072_flag_qubits](physics_and_errors/072_flag_qubits.py): One flag qubit makes a shared ancilla fault tolerant.
+- [073_correlated_decoding](physics_and_errors/073_correlated_decoding.py): Using the X-Z correlation of Y errors helps the decoder.
+- [074_magic_state_distillation](physics_and_errors/074_magic_state_distillation.py): The 15-to-1 protocol improves a noisy T state cubically.
+- [075_distillation_sampling](physics_and_errors/075_distillation_sampling.py): Monte Carlo view of one distillation round.
+- [076_magic_state_factory](physics_and_errors/076_magic_state_factory.py): Plan the factories that feed a program with T states.
+- [077_memory_experiment_from_scratch](physics_and_errors/077_memory_experiment_from_scratch.py): Write a noisy memory experiment gate by gate.
+- [078_surface_code_fault_distance](physics_and_errors/078_surface_code_fault_distance.py): A full circuit-level surface code keeps its distance.
+- [079_lattice_surgery_measurement](physics_and_errors/079_lattice_surgery_measurement.py): Measure Z Z of two logical qubits by merging patches.
+- [080_pauli_product_phases](physics_and_errors/080_pauli_product_phases.py): Multiply Pauli words and keep the phase.
+- [081_large_clifford_simulation](physics_and_errors/081_large_clifford_simulation.py): Stabilizer tracking scales to hundreds of qubits.
+- [082_logical_cost_counting](physics_and_errors/082_logical_cost_counting.py): Count what is expensive under error correction.
+- [083_fibonacci_anyons](physics_and_errors/083_fibonacci_anyons.py): Fibonacci anyons count states in a Fibonacci sequence.
+- [084_jones_polynomial_trefoil](physics_and_errors/084_jones_polynomial_trefoil.py): The Jones polynomial from braiding anyons.
+- [085_randomized_benchmarking_fit](physics_and_errors/085_randomized_benchmarking_fit.py): Randomized benchmarking recovers a known error rate.
+- [086_direct_fidelity_estimation](physics_and_errors/086_direct_fidelity_estimation.py): Estimate a fidelity without full tomography.
+- [087_process_fidelity_of_damping](physics_and_errors/087_process_fidelity_of_damping.py): Process tomography of a damping channel against the identity.
+- [088_nearest_physical_state](physics_and_errors/088_nearest_physical_state.py): Repair a matrix that is not a valid density matrix.
+- [089_spontaneous_emission](physics_and_errors/089_spontaneous_emission.py): A qubit that emits into its environment.
+- [090_driven_qubit_steady_state](physics_and_errors/090_driven_qubit_steady_state.py): Drive and decay reach a balance.
+- [091_telegraph_noise_memory](physics_and_errors/091_telegraph_noise_memory.py): Jumping frequency noise with and without memory.
+- [092_adiabatic_state_preparation](physics_and_errors/092_adiabatic_state_preparation.py): Slow changes keep a system in its ground state.
+- [093_krylov_ground_energy](physics_and_errors/093_krylov_ground_energy.py): Ground energy from real-time overlaps.
+- [094_fermion_anticommutation](physics_and_errors/094_fermion_anticommutation.py): Jordan-Wigner operators obey the fermion algebra.
+- [095_hubbard_dimer](physics_and_errors/095_hubbard_dimer.py): Two electrons on two sites.
+- [096_transverse_field_ising](physics_and_errors/096_transverse_field_ising.py): Free fermions solve the Ising chain.
+- [097_matchgate_simulation](physics_and_errors/097_matchgate_simulation.py): Matchgate circuits are easy to simulate at large size.
+- [098_h2_qubit_hamiltonian](physics_and_errors/098_h2_qubit_hamiltonian.py): The two-qubit Hamiltonian of the hydrogen molecule.
+- [099_hartree_fock_versus_fci](physics_and_errors/099_hartree_fock_versus_fci.py): Electron correlation in H2 from first principles.
+- [100_boys_function](physics_and_errors/100_boys_function.py): The integral behind Gaussian-orbital chemistry.
+- [101_hong_ou_mandel](physics_and_errors/101_hong_ou_mandel.py): Two identical photons leave a balanced beam splitter together.
+- [102_squeezed_vacuum](physics_and_errors/102_squeezed_vacuum.py): Squeezing creates photons in pairs.
+- [103_qutrit_entanglement](physics_and_errors/103_qutrit_entanglement.py): A maximally entangled pair of qutrits.
+- [104_binomial_bosonic_code](physics_and_errors/104_binomial_bosonic_code.py): Store a qubit in an oscillator and survive a lost photon.
+- [105_rydberg_blockade](physics_and_errors/105_rydberg_blockade.py): Two close atoms share one excitation.
+
+## Applications and platform (100)
+
+- [001_capacitated_routing_matrix](applications_and_platform/001_capacitated_routing_matrix.py): Capacitated vehicle routing from a distance matrix.
+- [002_routing_time_windows](applications_and_platform/002_routing_time_windows.py): Delivery routing with time windows and service times.
+- [003_routing_latitude_longitude](applications_and_platform/003_routing_latitude_longitude.py): Routing on latitude and longitude points.
+- [004_routing_from_csv_file](applications_and_platform/004_routing_from_csv_file.py): Routing that reads its stops from a local CSV file.
+- [005_routing_exact_milp](applications_and_platform/005_routing_exact_milp.py): A single-vehicle tour solved exactly with the MILP solver.
+- [006_routing_heuristic_against_exact](applications_and_platform/006_routing_heuristic_against_exact.py): The savings heuristic compared with the exact answer on the same stops.
+- [007_rostering_rest_rules](applications_and_platform/007_rostering_rest_rules.py): Staff rostering with unavailable days and no night-then-morning shifts.
+- [008_rostering_preferences](applications_and_platform/008_rostering_preferences.py): Rostering that respects who prefers which shift.
+- [009_rostering_fair_shares](applications_and_platform/009_rostering_fair_shares.py): Fair rostering: nobody gets many more shifts than anybody else.
+- [010_rostering_impossible_demand](applications_and_platform/010_rostering_impossible_demand.py): A roster that cannot be filled is refused with a typed error.
+- [011_job_shop_machine_conflicts](applications_and_platform/011_job_shop_machine_conflicts.py): Job shop scheduling with order and machine rules.
+- [012_job_shop_due_dates](applications_and_platform/012_job_shop_due_dates.py): Scheduling one machine against due dates.
+- [013_job_shop_release_times](applications_and_platform/013_job_shop_release_times.py): Jobs that arrive at different times.
+- [014_power_flow_congestion_prices](applications_and_platform/014_power_flow_congestion_prices.py): DC optimal power flow with a congested line.
+- [015_power_flow_load_shedding](applications_and_platform/015_power_flow_load_shedding.py): Power flow when demand is larger than generation.
+- [016_power_flow_three_bus_balance](applications_and_platform/016_power_flow_three_bus_balance.py): Three-bus network: flows follow the reactances.
+- [017_linear_program_shadow_prices](applications_and_platform/017_linear_program_shadow_prices.py): A production mix as a linear program, with its shadow prices.
+- [018_integer_program_enumerated](applications_and_platform/018_integer_program_enumerated.py): A small integer program checked by enumeration.
+- [019_linear_program_from_problem_ir](applications_and_platform/019_linear_program_from_problem_ir.py): A diet model written as a ProblemIR and passed to the decision function.
+- [020_knapsack_two_limits](applications_and_platform/020_knapsack_two_limits.py): Choosing equipment under a weight and a volume limit at once.
+- [021_maxcut_brute_force](applications_and_platform/021_maxcut_brute_force.py): Splitting a network into two groups with the most links between them.
+- [022_retail_assortment](applications_and_platform/022_retail_assortment.py): Picking the products for a shelf with limited space and budget.
+- [023_robot_task_assignment](applications_and_platform/023_robot_task_assignment.py): Giving factory tasks to robots that cannot all do everything.
+- [024_refinery_blending](applications_and_platform/024_refinery_blending.py): Blending stocks into a product that meets quality limits.
+- [025_emergency_station_placement](applications_and_platform/025_emergency_station_placement.py): Placing emergency stations to reach the most residents within budget.
+- [026_production_lot_sizing](applications_and_platform/026_production_lot_sizing.py): Planning production batches with a setup cost and storage.
+- [027_battery_storage_dispatch](applications_and_platform/027_battery_storage_dispatch.py): Charging a battery when power is cheap and discharging when it is dear.
+- [028_radio_channel_assignment](applications_and_platform/028_radio_channel_assignment.py): Assigning radio channels so that neighbouring masts do not interfere.
+- [029_construction_project_schedule](applications_and_platform/029_construction_project_schedule.py): Scheduling building tasks with one crane and fixed order of work.
+- [030_data_center_cooling](applications_and_platform/030_data_center_cooling.py): Cooling a server room as cheaply as the temperature limits allow.
+- [031_telecom_network_routing](applications_and_platform/031_telecom_network_routing.py): Sending two traffic demands over links with limited capacity.
+- [032_airline_crew_pairing](applications_and_platform/032_airline_crew_pairing.py): Covering every flight exactly once with candidate crew duties.
+- [033_factory_floor_layout](applications_and_platform/033_factory_floor_layout.py): Placing machines on floor positions to shorten material movement.
+- [034_solve_from_the_command_line](applications_and_platform/034_solve_from_the_command_line.py): Solving a knapsack through the command line's Python entry point.
+- [035_command_line_errors](applications_and_platform/035_command_line_errors.py): The command line reports a bad request with a code and a nonzero exit.
+- [036_qubo_energy_brute_force](applications_and_platform/036_qubo_energy_brute_force.py): A QUBO built by hand and minimised exactly.
+- [037_qubo_to_ising_identity](applications_and_platform/037_qubo_to_ising_identity.py): Converting a QUBO to Ising spins keeps every energy.
+- [038_annealing_number_partition](applications_and_platform/038_annealing_number_partition.py): Splitting weights into two equal halves by simulated annealing.
+- [039_qaoa_on_a_small_qubo](applications_and_platform/039_qaoa_on_a_small_qubo.py): The QAOA statevector path on four qubits, judged against the exact answer.
+- [040_qubo_as_pauli_operator](applications_and_platform/040_qubo_as_pauli_operator.py): A QUBO written as a diagonal Pauli operator.
+- [041_constraints_become_penalties](applications_and_platform/041_constraints_become_penalties.py): Turning a constrained yes/no model into a QUBO with penalties.
+- [042_annealing_is_reproducible](applications_and_platform/042_annealing_is_reproducible.py): Simulated annealing with a seed gives the same answer every time.
+- [043_map_colouring_qubo](applications_and_platform/043_map_colouring_qubo.py): Colouring a map with three colours as a one-hot QUBO.
+- [044_quantum_method_against_classical](applications_and_platform/044_quantum_method_against_classical.py): An honest comparison of a quantum-inspired method with a classical result.
+- [045_exact_search_has_a_limit](applications_and_platform/045_exact_search_has_a_limit.py): Exact enumeration refuses a QUBO that is too large for it.
+- [046_checking_a_proposed_answer](applications_and_platform/046_checking_a_proposed_answer.py): Checking an answer that did not come from a solver.
+- [047_soft_rules_and_penalties](applications_and_platform/047_soft_rules_and_penalties.py): Rules that may be broken at a price, next to rules that may not.
+- [048_proof_that_no_plan_exists](applications_and_platform/048_proof_that_no_plan_exists.py): A checkable proof that a set of rules cannot be met.
+- [049_proof_of_the_best_possible](applications_and_platform/049_proof_of_the_best_possible.py): A bound that no feasible plan can beat, with its certificate.
+- [050_wrong_multipliers_cannot_cheat](applications_and_platform/050_wrong_multipliers_cannot_cheat.py): Weak duality: any multipliers give a true bound, only weaker.
+- [051_claim_of_optimal_without_proof](applications_and_platform/051_claim_of_optimal_without_proof.py): A solver that says "optimal" is not believed without a bound.
+- [052_repairing_a_hand_edited_plan](applications_and_platform/052_repairing_a_hand_edited_plan.py): Fixing a plan that a person changed by hand, keeping their pin.
+- [053_evidence_passport](applications_and_platform/053_evidence_passport.py): Every result carries a passport with its checks and provenance.
+- [054_benchmark_file_rules](applications_and_platform/054_benchmark_file_rules.py): Reading a routing benchmark file and judging routes against its rules.
+- [055_problem_from_plain_sentences](applications_and_platform/055_problem_from_plain_sentences.py): Drafting a model from short sentences, with every assumption listed.
+- [056_dry_run_plan](applications_and_platform/056_dry_run_plan.py): A dry run: which solver, how large and what cost, without solving.
+- [057_price_quote_for_hardware](applications_and_platform/057_price_quote_for_hardware.py): Estimating what a hardware job would cost, from the dated price list.
+- [058_spending_cap](applications_and_platform/058_spending_cap.py): A spending cap stops an expensive job before it starts.
+- [059_memory_cap](applications_and_platform/059_memory_cap.py): A memory cap refuses a model before it is solved.
+- [060_evidence_pack_file](applications_and_platform/060_evidence_pack_file.py): Saving a result as an evidence pack that a reviewer can read.
+- [061_dirty_csv_quarantine](applications_and_platform/061_dirty_csv_quarantine.py): Reading a messy CSV file against a schema.
+- [062_json_file_to_decision](applications_and_platform/062_json_file_to_decision.py): A decision taken from a JSON file, traced back to the file's content.
+- [063_sqlite_read_only_batches](applications_and_platform/063_sqlite_read_only_batches.py): Reading a SQLite table in batches, read-only and column-limited.
+- [064_sql_table_tamper_check](applications_and_platform/064_sql_table_tamper_check.py): A table written with its schema and checksum, then altered.
+- [065_replayable_transform_plan](applications_and_platform/065_replayable_transform_plan.py): A data clean-up written as JSON steps that can be run again.
+- [066_event_time_windows](applications_and_platform/066_event_time_windows.py): Totals per minute from events that arrive out of order.
+- [067_event_log_checkpoints](applications_and_platform/067_event_log_checkpoints.py): A local event log that is read exactly once, even after a restart.
+- [068_dataset_splits_by_group](applications_and_platform/068_dataset_splits_by_group.py): A versioned data set whose splits never share a household.
+- [069_jobs_with_idempotency_keys](applications_and_platform/069_jobs_with_idempotency_keys.py): Submitting the same job twice with one key runs it once.
+- [070_retry_after_lost_process](applications_and_platform/070_retry_after_lost_process.py): Retrying a job whose process disappeared half way.
+- [071_cancel_before_running](applications_and_platform/071_cancel_before_running.py): Cancelling a job that has not started, and what is refused after.
+- [072_job_audit_chain](applications_and_platform/072_job_audit_chain.py): The job store keeps a hash-chained audit log.
+- [073_artifacts_by_content](applications_and_platform/073_artifacts_by_content.py): Stored files are named by their SHA-256 and checked when read.
+- [074_queue_keeps_tenants_apart](applications_and_platform/074_queue_keeps_tenants_apart.py): A job queue shared by two organisations.
+- [075_queue_request_keys](applications_and_platform/075_queue_request_keys.py): A queue key makes repeated submissions harmless.
+- [076_queue_cancel_and_events](applications_and_platform/076_queue_cancel_and_events.py): Cancelling a waiting job in the queue and reading its history.
+- [077_openapi_for_a_local_gateway](applications_and_platform/077_openapi_for_a_local_gateway.py): The OpenAPI description of the local gateway, made from the functions.
+- [078_gateway_refuses_bad_requests](applications_and_platform/078_gateway_refuses_bad_requests.py): The gateway's input check names the exact place that is wrong.
+- [079_json_form_of_table_inputs](applications_and_platform/079_json_form_of_table_inputs.py): Inputs with tuple keys travel through JSON and back unchanged.
+- [080_tool_list_for_agents](applications_and_platform/080_tool_list_for_agents.py): The functions described as tools for a local agent client.
+- [081_usage_budget](applications_and_platform/081_usage_budget.py): Reserving money before a job and settling the real amount after it.
+- [082_scopes_of_a_person](applications_and_platform/082_scopes_of_a_person.py): Which functions a person may use, and in which project.
+- [083_secrets_with_an_audit_trail](applications_and_platform/083_secrets_with_an_audit_trail.py): Reading a made-up secret through an allow list, with every request logged.
+- [084_edited_secret_log](applications_and_platform/084_edited_secret_log.py): Editing or shortening the secret access log is noticed.
+- [085_redacting_log_records](applications_and_platform/085_redacting_log_records.py): Keeping credentials and private fields out of log output.
+- [086_signed_messages_and_safe_paths](applications_and_platform/086_signed_messages_and_safe_paths.py): Signing a job message and keeping file access inside one folder.
+- [087_plugins_are_off_by_default](applications_and_platform/087_plugins_are_off_by_default.py): An installed Python plugin is listed without being imported.
+- [088_changed_plugin_is_refused](applications_and_platform/088_changed_plugin_is_refused.py): Approval covers one exact set of files.
+- [089_plugin_decision_log](applications_and_platform/089_plugin_decision_log.py): Loading a reviewed plugin and replaying the log of decisions.
+- [090_signed_wasm_plugin](applications_and_platform/090_signed_wasm_plugin.py): Running a signed WebAssembly plugin in a sandbox.
+- [091_wasm_plugin_limits](applications_and_platform/091_wasm_plugin_limits.py): A sandboxed plugin gets no imports and only a limited amount of work.
+- [092_matrix_recipe_tokens](applications_and_platform/092_matrix_recipe_tokens.py): Short text tokens that describe a structured matrix.
+- [093_matrix_token_with_a_store](applications_and_platform/093_matrix_token_with_a_store.py): A token never carries a matrix, only the name of stored content.
+- [094_two_person_approval](applications_and_platform/094_two_person_approval.py): A planner proposes a change; another person approves; an operator writes it.
+- [095_minimise_personal_data](applications_and_platform/095_minimise_personal_data.py): Keeping only the needed columns and hiding identifiers per tenant.
+- [096_data_split_manifest](applications_and_platform/096_data_split_manifest.py): Recording exactly which rows were used for training and testing.
+- [097_revoking_a_bad_artifact](applications_and_platform/097_revoking_a_bad_artifact.py): An artifact found to be wrong is revoked by its hash.
+- [098_roadmap_catalog_honesty](applications_and_platform/098_roadmap_catalog_honesty.py): Asking the roadmap catalog what really exists.
+- [099_replaying_a_saved_result](applications_and_platform/099_replaying_a_saved_result.py): Re-running a saved result to show that it can be reproduced.
+- [100_recipe_with_pinned_versions](applications_and_platform/100_recipe_with_pinned_versions.py): Two functions run as one recipe, with their versions pinned.

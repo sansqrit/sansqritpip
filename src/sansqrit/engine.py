@@ -9,7 +9,7 @@ from typing import Sequence
 from .errors import QuantumError
 from .gates import (
     SINGLE_GATES, TWO_GATES, THREE_GATES, MULTI_GATES,
-    GateOp, canonical_gate_name, matrix_2x2, validate_gate_arity,
+    GateOp, canonical_gate_name, matrix_2x2, matrix_4x4, validate_gate_arity,
 )
 from .lookup import DEFAULT_LOOKUP, LookupTable
 from .sharding import ShardedState, ShardInfo
@@ -45,6 +45,8 @@ class QuantumEngine:
     def __post_init__(self) -> None:
         if self.n_qubits <= 0:
             raise QuantumError("QuantumEngine requires at least one qubit")
+        from .planner_a31 import enter
+        enter("sparse", self.n_qubits)
         self.state = SparseState(self.n_qubits, eps=self.config.eps)
         self.history: list[GateOp] = []
         self.profile = LookupProfile()
@@ -107,6 +109,8 @@ class QuantumEngine:
             if not addresses:
                 raise QuantumError("distributed backend requires addresses=[('host', port), ...]")
             return DistributedSparseEngine.from_addresses(n_qubits, addresses, eps=eps)
+        if backend not in {"sparse", "sharded", "threaded"}:
+            raise QuantumError(f"unknown backend {backend!r}; see sansqrit.capability_a21.legacy_manifest()")
         return cls(n_qubits, EngineConfig(backend=backend, n_shards=n_shards, workers=workers,
                                           use_lookup=use_lookup, seed=seed, eps=eps))
 
@@ -160,6 +164,9 @@ class QuantumEngine:
                 else:
                     self.profile.runtime_fallbacks += 1
                     matrix = matrix_2x2(name, params)
+                    if self.config.use_lookup:
+                        from .matrix_engine import DEFAULT_MATRIX_ENGINE
+                        matrix = tuple(DEFAULT_MATRIX_ENGINE.block([matrix[:2], matrix[2:]]).reshape(-1))
                 workers = self.config.workers if self.config.backend in {"threaded", "sharded"} else 1
                 self.state.apply_single_matrix(qidx[0], matrix, workers=workers, parallel_threshold=self.config.parallel_threshold)
         elif name in TWO_GATES:
@@ -168,7 +175,11 @@ class QuantumEngine:
                 self.state.apply_two_matrix(qidx[0], qidx[1], self.lookup.matrix4(name))
             else:
                 self.profile.runtime_fallbacks += 1
-                self.state.apply_two(name, qidx[0], qidx[1], params)
+                if self.config.use_lookup:
+                    from .matrix_engine import DEFAULT_MATRIX_ENGINE
+                    self.state.apply_two_matrix(qidx[0], qidx[1], DEFAULT_MATRIX_ENGINE.block(matrix_4x4(name, params)).tolist())
+                else:
+                    self.state.apply_two(name, qidx[0], qidx[1], params)
         elif name in THREE_GATES:
             if name == "Toffoli":
                 self.state.apply_mcx(qidx[:2], qidx[2])

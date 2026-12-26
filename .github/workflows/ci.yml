@@ -1,0 +1,388 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.10", "3.11", "3.12", "3.13"]
+        extras: ["base", "full"]
+        include:
+          - {os: windows-latest, python: "3.13", extras: "full"}
+          - {os: ubuntu-latest, python: "3.14", extras: "full"}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the package (not editable, so tests see the shipped files)
+        run: |
+          python -m pip install --upgrade pip
+          if [ "${{ matrix.extras }}" = "full" ]; then pip install ".[dev,ortools,data]" pytest-xdist; else pip install . pytest hypothesis pytest-xdist packaging; fi
+          rm -rf build src/*.egg-info
+      - name: Test (unit, property, differential and the per-feature acceptance suite)
+        env:
+          SANSQRIT_SOURCE_TREE: ${{ github.workspace }}
+          OMP_NUM_THREADS: "1"
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -n auto
+  sdk:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: qiskit, packages: "qiskit-aer qiskit-qasm3-import qiskit-ibm-runtime"}
+          - {name: cirq, packages: "qsimcirq stim pymatching"}
+          - {name: pennylane, packages: "amazon-braket-sdk"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[${{ matrix.name }}]" pytest hypothesis packaging ${{ matrix.packages }}
+      - name: Compare with ${{ matrix.name }}
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a21_sdk.py tests/test_a21_coverage.py tests/test_a22_compiler.py tests/test_a22_gate_conventions.py tests/test_a22_qec.py tests/test_a23_controlflow.py tests/test_a23_formats.py tests/test_a23_braket.py tests/test_a24_stack.py tests/test_a24_device.py tests/test_a28_frameworks.py tests/test_a29_pulse.py tests/test_a29_structures.py tests/test_a30_board.py tests/test_a30_service.py tests/test_a31_circuits.py tests/test_a32_devices.py tests/test_a32_ibm.py
+  learning:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install ".[jax,sklearn,mkl,zfp,tensorflow]" pennylane pytest hypothesis packaging pytest-xdist
+      - name: Compare with PyTorch, JAX, TensorFlow, PennyLane and scikit-learn
+        env:
+          OMP_NUM_THREADS: "1"
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -n auto tests/test_a28_frameworks.py tests/test_a28_train.py tests/test_a28_kernels.py tests/test_a28_release.py tests/test_a31_learning.py tests/test_a31_matrix.py tests/test_a37_learning.py
+  physics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[cirq]" qutip amazon-braket-sdk minorminer dwave-networkx dimod qiskit-ibm-runtime pyroaring mqt.ddsim==2.7.0 mqt.core==3.11.0 pyarrow stim pymatching pyscf pytest hypothesis packaging pytest-xdist
+      - name: Fetch the official test cases for ML-KEM
+        run: |
+          mkdir nist
+          for n in ML-KEM-keyGen-FIPS203 ML-KEM-encapDecap-FIPS203; do curl -fsSL --retry 3 -o nist/$n.json https://raw.githubusercontent.com/usnistgov/ACVP-Server/master/gen-val/json-files/$n/internalProjection.json; done
+      - name: Compare with QuTiP, Cirq, the Amazon Braket simulator, the tools of D-Wave, real calibrations, NIST, Roaring, MQT DDSIM, Stim, PyMatching and PySCF
+        env:
+          SANSQRIT_NIST_VECTORS: ${{ github.workspace }}/nist
+          OMP_NUM_THREADS: "1"
+        run: |
+          python -c "import qutip, cirq, braket.ahs, minorminer, dwave_networkx, dimod, pyroaring, mqt.ddsim, mqt.core.ir, pyarrow, stim, pymatching, pyscf"
+          python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -n auto tests/test_a33_annealing.py tests/test_a33_atoms.py tests/test_a33_cancel.py tests/test_a33_codes.py tests/test_a33_lattice.py tests/test_a33_leakage.py tests/test_a33_light.py tests/test_a33_magic.py tests/test_a33_open.py tests/test_a34_calibration.py tests/test_a34_mlkem.py tests/test_a35_layouts.py tests/test_a35_diagrams.py tests/test_a35_adaptive.py tests/test_a36_patches.py tests/test_a38_reference.py
+  service:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install . "mcp>=2.4" httpx2 openapi-spec-validator jsonschema cryptography pyjwt opentelemetry-proto pytest hypothesis packaging pytest-xdist
+      - name: Compare with the official MCP client, the OpenAPI validator, PyJWT and the OpenTelemetry definition
+        env:
+          OMP_NUM_THREADS: "1"
+        run: |
+          python -c "import mcp, httpx2, openapi_spec_validator, jsonschema, cryptography, jwt, opentelemetry.proto.collector.trace.v1.trace_service_pb2"
+          python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -n auto tests/test_a39_accounts.py tests/test_a39_cases.py tests/test_a39_gateway.py tests/test_a39_hybrid.py tests/test_a39_operations.py tests/test_a39_server.py
+  proofs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[smt]" pytest
+      - name: Compare equality proofs with Z3
+        run: |
+          python -c "import z3"
+          python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a40_smt.py
+  versions:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [base, data, qiskit, cirq, pennylane, learning, compilers]
+        end: [oldest, newest]
+        include:
+          - {end: oldest, python: "3.10"}
+          - {end: newest, python: "3.13"}
+    env:
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install exactly the listed versions
+        run: |
+          pip install . $(python tools/tested_versions.py packages ${{ matrix.group }} ${{ matrix.end }}) pytest hypothesis packaging pytest-xdist
+          python tools/tested_versions.py check ${{ matrix.group }} ${{ matrix.end }}
+          rm -rf build src/*.egg-info
+      - name: Test ${{ matrix.group }} with the ${{ matrix.end }} versions
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -n auto $(python tools/tested_versions.py tests ${{ matrix.group }})
+  core:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [reference, check]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install . pytest hypothesis packaging pytest-xdist
+          rm -rf build src/*.egg-info
+      - name: The whole suite with the old core, and with both cores compared
+        env:
+          SANSQRIT_CORE: ${{ matrix.mode }}
+          OMP_NUM_THREADS: "1"
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -n auto
+      - run: python tools/core_report.py --check
+        if: matrix.mode == 'check'
+  compilers:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        extras: ["qir,helios,pytket,pyzx,qcec,qsharp,openpulse,science,quil", "mlir"]
+    env:
+      QDK_PYTHON_TELEMETRY: "none"
+      QSHARP_PYTHON_TELEMETRY: "none"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[${{ matrix.extras }}]" pytest
+      - name: Compare with the tools that own these forms
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a29_exchange.py tests/test_a29_pulse.py tests/test_a30_board.py
+      - name: QIR validators, TKET and Q# programs
+        if: contains(matrix.extras, 'pyzx')
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a41_qir.py tests/test_a41_tket.py
+      - name: Quil parser and HDF5 files
+        if: contains(matrix.extras, 'pyzx')
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a42_interop.py tests/test_a42_business.py
+      - name: Every compiler on every circuit
+        if: contains(matrix.extras, 'pyzx')
+        run: python tools/compiler_board.py --check
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[ortools,data,cirq,pyzx,qcec]" qiskit qiskit-aer pennylane amazon-braket-sdk stim pymatching
+      - name: Run every documented snippet, command and example, and request every link
+        run: |
+          rm -rf build src/*.egg-info
+          python tools/check_docs.py --online --jobs 4 --require qiskit --require qiskit_aer --require cirq --require pennylane --require braket --require openpyxl --require pyzx --require qcec
+      - run: python tools/build_api_index.py --check
+  demos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[notebook,ortools,data]" pytest
+      - name: Run every notebook and example in a new kernel
+        run: |
+          rm -rf build src/*.egg-info
+          python tools/run_demos.py
+      - run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a23_notebook.py
+  performance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy scipy ortools
+      - name: Compare the speed with the last release
+        env:
+          OMP_NUM_THREADS: "1"
+        run: python tools/performance_gate.py
+  connectors:
+    runs-on: ubuntu-latest
+    env:
+      RAY_USAGE_STATS_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[symbolic,cluster,lakehouse,graph,sign,quil]" mpich pytest hypothesis packaging
+      - name: Workers, data sources, hardware forms and signed packages
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a43_cluster.py tests/test_a43_data.py tests/test_a43_lowering.py tests/test_a43_science.py
+  editor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install . pytest hypothesis packaging
+      - name: Get VS Code from Microsoft
+        run: |
+          curl -sSL https://update.code.visualstudio.com/latest/linux-x64/stable -o vscode.tar.gz
+          tar -xzf vscode.tar.gz
+          sudo apt-get update && sudo apt-get install -y xvfb
+      - name: Checker and extension inside VS Code
+        run: SANSQRIT_VSCODE="$PWD/VSCode-linux-x64/code" xvfb-run -a python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -s tests/test_a44_editor.py
+  servers:
+    runs-on: ubuntu-latest
+    env:
+      SANSQRIT_REQUIRE_SERVERS: "1"
+      SANSQRIT_KAFKA: localhost:9092
+      SANSQRIT_S3: http://localhost:9000
+      SANSQRIT_INFLUX: http://localhost:8086
+      SANSQRIT_VAULT: http://localhost:8200
+      AWS_DEFAULT_REGION: us-east-1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Start Redpanda, SeaweedFS, InfluxDB, Vault and get Mosquitto
+        run: |
+          trap 'echo "::error::setup command failed: $BASH_COMMAND"' ERR
+          secret() { openssl rand -hex 16; }
+          KEY=$(secret); PASS=$(secret); TOKEN=$(secret); ROOT=$(secret)
+          for v in $KEY $PASS $TOKEN $ROOT; do echo "::add-mask::$v"; done
+          { echo "AWS_ACCESS_KEY_ID=$KEY"; echo "AWS_SECRET_ACCESS_KEY=$PASS"; echo "INFLUXDB_TOKEN=$TOKEN"; echo "SANSQRIT_VAULT_ROOT_TOKEN=$ROOT"; } >> "$GITHUB_ENV"
+          docker run -d --name kafka -p 9092:9092 docker.redpanda.com/redpandadata/redpanda:latest redpanda start --mode dev-container --smp 1 --kafka-addr PLAINTEXT://0.0.0.0:9092 --advertise-kafka-addr PLAINTEXT://localhost:9092
+          docker run -d --name s3 -p 9000:9000 -e AWS_ACCESS_KEY_ID=$KEY -e AWS_SECRET_ACCESS_KEY=$PASS chrislusf/seaweedfs:4.59 server -dir=/data -s3 -s3.port=9000 -master.volumeSizeLimitMB=100
+          docker run -d --name influx -p 8086:8086 -e DOCKER_INFLUXDB_INIT_MODE=setup -e DOCKER_INFLUXDB_INIT_USERNAME=ci -e DOCKER_INFLUXDB_INIT_PASSWORD=$(secret) -e DOCKER_INFLUXDB_INIT_ORG=lab -e DOCKER_INFLUXDB_INIT_BUCKET=data -e DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=$TOKEN influxdb:2.7
+          docker run -d --name vault -p 8200:8200 --cap-add IPC_LOCK -e VAULT_DEV_ROOT_TOKEN_ID=$ROOT hashicorp/vault:latest
+          sudo apt-get update && sudo apt-get install -y mosquitto
+          sudo systemctl stop mosquitto
+          cp /usr/sbin/mosquitto "$RUNNER_TEMP/mosquitto"
+          echo "SANSQRIT_MOSQUITTO=$RUNNER_TEMP/mosquitto" >> "$GITHUB_ENV"
+          timeout 120 sh -c 'until curl -s -o /dev/null http://localhost:9000; do sleep 2; done'
+          sleep 15
+      - run: pip install ".[streams,objects]" pytest hypothesis packaging
+      - run: python -c "import kafka, paho.mqtt.client, websockets, boto3"
+      - name: Streams, stores, secrets and workspace against real servers
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -k "not system_keyring" tests/test_a45_streams.py tests/test_a45_stores.py tests/test_a45_vault.py tests/test_a45_workspace.py
+      - name: Server logs after a failure
+        if: failure()
+        run: |
+          for n in kafka s3 influx vault; do
+            echo "== $n"; docker logs --tail 40 $n || true
+            echo "::error title=$n log::$(docker logs --tail 12 $n 2>&1 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+          done
+  keyring:
+    runs-on: windows-latest
+    env:
+      SANSQRIT_KEYRING: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[vault]" pytest hypothesis packaging
+      - run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs -k "system_keyring" tests/test_a45_vault.py
+  cudaq:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: CUDA-Q kernels in Python and C++, in NVIDIA's image
+        run: |
+          set -o pipefail
+          docker run --rm --user root --entrypoint bash -v "$PWD:/work" -w /work -e SANSQRIT_REQUIRE_CUDAQ=1 -e SANSQRIT_REQUIRE_NVQPP=1 nvcr.io/nvidia/quantum/cuda-quantum:cu12-0.16.0 -lc 'python3 -m pip install -q . pytest hypothesis packaging && python3 -c "import cudaq" && which nvq++ && python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a45_providers.py' 2>&1 | tee cudaq.log || { echo "::error title=cudaq log::$(tail -n 25 cudaq.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"; exit 1; }
+  providers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[devices,azure]" pytest hypothesis packaging
+      - run: python -c "import qdk, qiskit_ibm_runtime, azure.quantum, packaging"
+      - name: Device snapshots, Azure and licence review
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a45_providers.py tests/test_a45_devices.py tests/test_a45_supply.py
+      - name: Release gate for the dependencies and the wheel
+        run: |
+          python -m sansqrit.supply_a45 review review.json
+          pip wheel . --no-deps -w dist
+          python -m sansqrit.supply_a45 wheel dist/sansqrit-*.whl
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      SANSQRIT_BUILD_NATIVE: "1"
+      SANSQRIT_REQUIRE_NATIVE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install . pytest hypothesis packaging
+      - run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a45_native.py
+      - run: python tools/native_benchmark.py
+  plugins:
+    runs-on: ubuntu-latest
+    env:
+      SANSQRIT_REQUIRE_WASM: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[plugins]" pytest hypothesis packaging
+      - name: WebAssembly sandbox, pilot gate, revocation, builder engine
+        run: python tools/ci_pytest.py -o addopts="" -o pythonpath="" -q -rs tests/test_a46_wasm.py tests/test_a46_platform.py tests/test_a46_builder.py tests/test_a46_contribution.py
+      - name: The sample plugin passes the documented checks
+        run: |
+          pip install ./examples/external_plugin --no-deps
+          python tools/check_contribution.py acme.sum
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fail on credentials, caches or build output among committed files
+        run: |
+          pip install .
+          rm -rf build src/*.egg-info
+          git ls-files > /tmp/files.txt
+          python tools/release_inventory.py --scan /tmp/files.txt
+      - run: pip install twine -r release/build-requirements.txt
+      - name: Build twice and compare every file with the recorded hashes
+        run: python tools/reproducible_build.py verify --out dist ${{ !startsWith(github.ref, 'refs/heads/release/') && '--allow-changed-source' || '' }}
+      - run: twine check dist/*
+      - name: Install the wheel and run the quickstart
+        run: |
+          python -m venv /tmp/v && /tmp/v/bin/pip install dist/*.whl
+          cd /tmp && /tmp/v/bin/python -c "import sansqrit as sq; print(sq.run('optimization.knapsack', values=[6,5,4], weights=[3,2,2], capacity=4).summary())"
+      - name: Emit SBOM with its exception list, and checksums
+        run: |
+          /tmp/v/bin/pip install packaging
+          /tmp/v/bin/python tools/release_inventory.py dist/sbom.json dist/*.whl dist/*.tar.gz > dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-distributions
+          path: dist/

@@ -42,11 +42,15 @@ class MPSEngine:
     seed: int | None = None
     tensors: list = field(init=False)
     history: list[GateOp] = field(default_factory=list)
+    dropped_cuts: int = field(init=False, default=0)  # cuts that removed more than rounding
+    dropped_weight: float = field(init=False, default=0.0)
 
     def __post_init__(self) -> None:
         _need_numpy()
         if self.n_qubits <= 0:
             raise QuantumError("MPSEngine requires at least one qubit")
+        from .planner_a31 import enter
+        enter("mps", self.n_qubits)
         self.rng = Random(self.seed)
         self.tensors = []
         for _ in range(self.n_qubits):
@@ -94,6 +98,10 @@ class MPSEngine:
             keep = int(np.sum(S > self.cutoff)) or 1
         if self.max_bond_dim is not None:
             keep = min(keep, int(self.max_bond_dim))
+        lost = float(np.sum(S[keep:] ** 2))
+        if lost > 1e-20:
+            self.dropped_cuts += 1
+            self.dropped_weight += lost
         U = U[:, :keep]
         S = S[:keep]
         Vh = Vh[:keep, :]
@@ -164,9 +172,11 @@ class MPSEngine:
         counts: dict[str, int] = {}
         for _ in range(shots):
             assign: dict[int, int] = {}
-            base_norm = 1.0
+            base_norm = self._norm_with_projection()
+            if base_norm <= 0 or not np.isfinite(base_norm):
+                raise QuantumError("cannot sample a zero or non-finite MPS state")
             for q in range(self.n_qubits):
-                p0 = self._norm_with_projection({**assign, q: 0}) / max(base_norm, 1e-300)
+                p0 = min(1.0, max(0.0, self._norm_with_projection({**assign, q: 0}) / max(base_norm, 1e-300)))
                 bit = 0 if self.rng.random() < p0 else 1
                 assign[q] = bit
                 base_norm *= p0 if bit == 0 else (1 - p0)

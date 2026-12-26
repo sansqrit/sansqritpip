@@ -12,6 +12,11 @@ from .runtime import last_engine
 
 
 def cmd_run(args: argparse.Namespace) -> int:
+    if args.isolated:
+        from .isolation_a22 import run_isolated
+        text = Path(args.file).read_text(encoding="utf-8")
+        print(run_isolated(text, seconds=args.seconds, memory_bytes=args.memory_mb << 20, name=args.file)["output"], end="")
+        return 0
     run_file(args.file)
     return 0
 
@@ -42,8 +47,8 @@ def cmd_examples(args: argparse.Namespace) -> int:
 
 def cmd_worker(args: argparse.Namespace) -> int:
     from .cluster import serve_worker
-    print(f"Starting Sansqrit shard worker on {args.host}:{args.port}")
-    serve_worker(args.host, args.port)
+    print(f"Starting Sansqrit shard worker on {args.host}:{args.port}" + (" (token auth)" if args.token else ""))
+    serve_worker(args.host, args.port, token=args.token, allow_insecure=args.allow_insecure)
     return 0
 
 def cmd_verify(args: argparse.Namespace) -> int:
@@ -182,11 +187,34 @@ def cmd_qec_plan(args: argparse.Namespace) -> int:
         print(json.dumps(logical_resource_estimate(args.logical_qubits, args.logical_depth, code_distance=args.distance, factories=args.factories), indent=2, sort_keys=True))
     return 0
 
+def cmd_compile_ir(args):
+    import json
+    from .compiler import compile_circuit, CompilerTarget
+    c=compile_circuit(Path(args.file).read_text(encoding="utf-8"),fuse=args.fuse,verify=args.verify)
+    result=c.export(args.format)
+    if args.output:Path(args.output).write_text(result,encoding="utf-8")
+    else:print(result)
+    if args.trace:Path(args.trace).write_text(json.dumps({"source_digest":c.source_digest,"passes":c.passes,"verification":c.verification},indent=2),encoding="utf-8")
+    return 0
+
+
+def cmd_emulate_ir(args):
+    import json
+    from .compiler import decompile
+    from .emulator import Emulator
+    r=Emulator().run(decompile(Path(args.file).read_text(encoding="utf-8")),backend=args.backend,shots=args.shots,seed=args.seed)
+    print(json.dumps({"counts":r.counts,"backend":r.backend,"exact":r.exact,"metadata":r.metadata},indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="sansqrit", description="Sansqrit quantum DSL")
     p.add_argument("--version", action="version", version=f"sansqrit {__version__}")
     sub = p.add_subparsers(dest="command", required=True)
     run = sub.add_parser("run", help="run a .sq program")
+    run.add_argument("--isolated", action="store_true", help="run in a restricted process without files, network or your environment")
+    run.add_argument("--seconds", type=float, default=20.0, help="time limit with --isolated")
+    run.add_argument("--memory-mb", type=int, default=1024, help="memory limit with --isolated")
     run.add_argument("file")
     run.set_defaults(func=cmd_run)
     tr = sub.add_parser("translate", help="print translated Python")
@@ -200,8 +228,10 @@ def build_parser() -> argparse.ArgumentParser:
     ex = sub.add_parser("examples", help="show example information")
     ex.set_defaults(func=cmd_examples)
     worker = sub.add_parser("worker", help="start a TCP distributed sparse shard worker")
-    worker.add_argument("--host", default="0.0.0.0")
+    worker.add_argument("--host", default="127.0.0.1", help="interface to bind (default localhost only)")
     worker.add_argument("--port", type=int, default=8765)
+    worker.add_argument("--token", default=None, help="shared secret; defaults to SANSQRIT_WORKER_TOKEN")
+    worker.add_argument("--allow-insecure", action="store_true", help="allow a non-local bind without a token (not recommended)")
     worker.set_defaults(func=cmd_worker)
     verify = sub.add_parser("verify", help="cross-check a .sq circuit against installed quantum SDKs")
     verify.add_argument("file")
@@ -272,6 +302,15 @@ def build_parser() -> argparse.ArgumentParser:
     dexport.add_argument("--splits", nargs="*", choices=["sft_train", "sft_eval", "preference", "real_world_scenarios"])
     dexport.add_argument("--limit", type=int)
     dexport.set_defaults(func=cmd_dataset)
+    comp=sub.add_parser("compile-ir",help="compile SQIR/OpenQASM with a pass trace")
+    comp.add_argument("file");comp.add_argument("--format",choices=["sqir","qasm2","qasm3"],default="sqir")
+    comp.add_argument("--fuse",action="store_true");comp.add_argument("--verify",action="store_true")
+    comp.add_argument("-o","--output");comp.add_argument("--trace");comp.set_defaults(func=cmd_compile_ir)
+    em=sub.add_parser("emulate-ir",help="execute SQIR/OpenQASM with the matrix core")
+    em.add_argument("file");em.add_argument("--backend",choices=["auto","sparse","dense","mps","stabilizer","product"],default="auto")
+    em.add_argument("--shots",type=int,default=1024);em.add_argument("--seed",type=int);em.set_defaults(func=cmd_emulate_ir)
+    from .cli_v2 import add_v2_commands
+    add_v2_commands(sub)
     return p
 
 
@@ -281,7 +320,9 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return args.func(args)
     except Exception as exc:  # noqa: BLE001 CLI display
-        print(f"sansqrit: error: {exc}", file=sys.stderr)
+        code = getattr(exc, "code", None)
+        hint = getattr(exc, "remediation", "")
+        print(f"sansqrit: error{' ' + code if code else ''}: {exc}" + (f"\n  hint: {hint}" if hint else ""), file=sys.stderr)
         return 1
 
 if __name__ == "__main__":

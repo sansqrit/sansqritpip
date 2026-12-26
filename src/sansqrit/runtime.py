@@ -11,6 +11,8 @@ from pathlib import Path
 from statistics import mean as _mean
 from typing import Any, Callable, Iterable
 
+from types import ModuleType as _ModuleType, SimpleNamespace as _Namespace
+
 from .engine import QuantumEngine, bell_state, ghz_state
 from .errors import SansqritRuntimeError
 from .types import QuantumRegister, QubitRef
@@ -18,6 +20,8 @@ from . import algorithms as _alg
 
 _current_engine: QuantumEngine | None = None
 _last_engine: QuantumEngine | None = None
+
+_HOST_ONLY = {"Path", "AbstractContextManager", "Any", "Callable", "Iterable", "annotations"}
 
 PI = pi
 TAU = tau
@@ -107,33 +111,40 @@ def range_step(start: float, stop: float, step: float) -> list[float]:
     return out
 
 
+def _safe(path: str, write: bool = False) -> Path:
+    """.sq file helpers only reach paths inside the workspace (G-30); see sansqrit.security."""
+    from .security import safe_path
+    return safe_path(path, write=write)
+
+
 def read_file(path: str) -> str:
-    return Path(path).read_text(encoding="utf-8")
+    return _safe(path).read_text(encoding="utf-8")
 
 
 def write_file(path: str, text: Any) -> None:
-    Path(path).write_text(str(text), encoding="utf-8")
+    _safe(path, write=True).write_text(str(text), encoding="utf-8")
 
 
 def read_json(path: str) -> Any:
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    return json.loads(_safe(path).read_text(encoding="utf-8"))
 
 
 def write_json(path: str, obj: Any) -> None:
-    Path(path).write_text(json.dumps(obj, indent=2, sort_keys=True), encoding="utf-8")
+    _safe(path, write=True).write_text(json.dumps(obj, indent=2, sort_keys=True), encoding="utf-8")
 
 
 def read_csv(path: str) -> list[dict[str, str]]:
-    with Path(path).open(newline="", encoding="utf-8") as f:
+    with _safe(path).open(newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
 def write_csv(path: str, rows: list[dict[str, Any]]) -> None:
+    target = _safe(path, write=True)
     if not rows:
-        Path(path).write_text("", encoding="utf-8")
+        target.write_text("", encoding="utf-8")
         return
     fields = list(rows[0].keys())
-    with Path(path).open("w", newline="", encoding="utf-8") as f:
+    with target.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
         for row in rows:
@@ -369,13 +380,17 @@ variational_classifier = _alg.variational_classifier
 
 
 def make_globals() -> dict[str, Any]:
-    env = {name: obj for name, obj in globals().items() if not name.startswith("_")}
+    # Modules and pathlib.Path are left out: json.codecs.sys, for one, leads to the whole interpreter and the file system.
+    env = {name: obj for name, obj in globals().items()
+           if not name.startswith("_") and not isinstance(obj, _ModuleType) and name not in _HOST_ONLY}
     env.update({
         "len": len, "int": int, "float": float, "str": str, "bool": bool,
         "abs": abs, "min": min, "max": max, "round": round, "pow": pow,
         "print": print, "list": list, "dict": dict, "set": set, "tuple": tuple,
         "range": range, "__pipe__": __pipe__,
         "true": True, "false": False, "None": None,
+        "json": _Namespace(loads=lambda text: json.loads(text), dumps=lambda value, indent=None: json.dumps(value, indent=indent)),
+        "csv": _Namespace(reader=lambda rows: [list(r) for r in csv.reader(rows)]),
     })
     return env
 

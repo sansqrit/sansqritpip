@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sansqrit"
-version = "0.3.6"
-description = "Sansqrit quantum DSL by Karthik V with adaptive auto-planning, sparse/sharded lookup execution, hierarchical tensor shards, distributed clusters, QEC, GPU/cuQuantum adapters, OpenQASM 3, hardware exports, verification, and AI/ML datasets."
+version = "2.0.0a47"
+description = "Sansqrit: quantum DSL and simulators plus verified decision functions (routing, rostering, job shop, portfolio, LP/MILP, DC power flow) with classical baselines, evidence passports and optional quantum comparison."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -15,7 +15,7 @@ authors = [
 maintainers = [
   {name = "Karthik V"}
 ]
-keywords = ["quantum", "dsl", "simulator", "sparse", "sharding", "lookup", "stabilizer", "qec", "surface-code", "tensor-network", "hierarchical-tensor", "mps", "qasm", "qiskit", "braket", "cirq", "pennylane", "education", "research", "ai-training"]
+keywords = ["quantum", "optimization", "vehicle-routing", "scheduling", "portfolio", "highs", "ortools", "qaoa", "vqe", "dsl", "simulator", "sparse", "sharding", "lookup", "stabilizer", "qec", "surface-code", "tensor-network", "hierarchical-tensor", "mps", "qasm", "qiskit", "braket", "cirq", "pennylane", "education", "research", "ai-training"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
@@ -27,32 +27,78 @@ classifiers = [
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Topic :: Scientific/Engineering :: Physics",
+  "Topic :: Scientific/Engineering :: Mathematics",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Intended Audience :: Manufacturing",
   "Topic :: Software Development :: Interpreters",
 ]
-dependencies = ["numpy>=1.26"]
+dependencies = ["numpy>=1.26", "scipy>=1.11"]
 
 [project.optional-dependencies]
 ray = ["ray>=2"]
 dask = ["dask[distributed]>=2024"]
 mpi = ["mpi4py>=4"]
 cuquantum = ["cuquantum-python-cu12>=24"]
-dev = ["pytest>=8", "build>=1", "twine>=5"]
+dev = ["pytest>=8", "packaging>=23", "hypothesis>=6", "build>=1", "twine>=5", "python-docx>=1.1"]
+ortools = ["ortools>=9.10"]
+data = ["openpyxl>=3.1", "pyarrow>=14", "pandas>=2"]
+solvers = ["ortools>=9.10"]
+decision = ["ortools>=9.10", "openpyxl>=3.1", "pandas>=2"]
 qec = ["stim>=1.13", "pymatching>=2.1"]
 tensor = ["numpy>=1.26"]
+diagrams = ["matplotlib>=3.7"]
+notebook = ["ipywidgets>=8", "ipykernel>=6", "nbclient>=0.9", "nbformat>=5"]
 gpu = ["cupy-cuda12x>=13"]
-qiskit = ["qiskit>=1"]
-cirq = ["cirq-core>=1.4"]
+qiskit = ["qiskit>=1.1", "qiskit-qasm3-import>=0.5"]
+aer = ["qiskit>=1.1", "qiskit-aer>=0.15"]
+qsim = ["qsimcirq>=0.21"]
+cirq = ["cirq-core>=1.4", "ply>=3.11"]
 braket = ["amazon-braket-sdk>=1.80"]
 pennylane = ["pennylane>=0.40"]
-interop = ["qiskit>=1", "cirq-core>=1.4", "amazon-braket-sdk>=1.80", "pennylane>=0.40"]
-all = ["numpy>=1.26", "qiskit>=1", "cirq-core>=1.4", "amazon-braket-sdk>=1.80", "pennylane>=0.40", "stim>=1.13", "pymatching>=2.1", "ray>=2", "dask[distributed]>=2024", "mpi4py>=4"]
+qir = ["pyqir>=0.12"]
+science = ["h5py>=3"]
+quil = ["pyquil>=4"]
+symbolic = ["sympy>=1.12"]
+cluster = ["mpi4py>=4", "dask[distributed]>=2024.1", "ray>=2.40"]
+lakehouse = ["deltalake>=1.0", "pyiceberg[sql-sqlite]>=0.9", "pyarrow"]
+graph = ["kuzu>=0.11"]
+sign = ["cryptography>=42"]
+plugins = ["wasmtime", "cryptography>=42"]
+streams = ["kafka-python>=2.1", "paho-mqtt>=2", "websockets>=13"]
+objects = ["boto3>=1.34"]
+vault = ["keyring>=25"]
+devices = ["qiskit-ibm-runtime>=0.30"]
+azure = ["azure-quantum>=2", "qdk>=1.20"]
+cudaq = ["cudaq>=0.9; platform_system == 'Linux'"]
+helios = ["pyqir>=0.12", "qir-qis>=0.1.13"]
+pytket = ["pytket>=2"]
+pyzx = ["pyzx>=0.9"]
+smt = ["z3-solver>=4.12"]
+qcec = ["mqt.qcec>=3.3,<4"]
+qsharp = ["qsharp>=1.31"]
+openpulse = ["openpulse[parser]>=1.0"]
+mlir = ["mqt.core>=4"]
+torch = ["torch>=2.4"]
+jax = ["jax>=0.4.35"]
+tensorflow = ["tensorflow>=2.16"]
+sklearn = ["scikit-learn>=1.6"]
+mkl = ["mkl>=2024"]
+zfp = ["zfpy>=1.0"]
+ml = ["torch>=2.4", "jax>=0.4.35", "scikit-learn>=1.6"]
+interop = ["qiskit>=1.1", "cirq-core>=1.4", "ply>=3.11", "amazon-braket-sdk>=1.80", "pennylane>=0.40"]
+all = ["numpy>=1.26", "scipy>=1.11", "ortools>=9.10", "openpyxl>=3.1", "pyarrow>=14", "pandas>=2", "qiskit>=1.1", "cirq-core>=1.4", "ply>=3.11", "amazon-braket-sdk>=1.80", "pennylane>=0.40", "stim>=1.13", "pymatching>=2.1", "ray>=2", "dask[distributed]>=2024", "mpi4py>=4"]
 
 [project.urls]
-Homepage = "https://pypi.org/project/sansqrit/"
-Documentation = "https://pypi.org/project/sansqrit/"
-Repository = "https://pypi.org/project/sansqrit/"
-Issues = "https://pypi.org/project/sansqrit/"
+Homepage = "https://github.com/sansqrit/sansqritpip"
+Documentation = "https://github.com/sansqrit/sansqritpip/tree/main/docs"
+Repository = "https://github.com/sansqrit/sansqritpip"
+Issues = "https://github.com/sansqrit/sansqritpip/issues"
+Changelog = "https://github.com/sansqrit/sansqritpip/blob/main/CHANGELOG.md"
+
+[project.entry-points."pennylane.plugins"]
+"sansqrit.statevector" = "sansqrit.pennylane_a21:SansqritDevice"
 
 [project.scripts]
 sansqrit = "sansqrit.cli:main"
@@ -68,6 +114,7 @@ where = ["src"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-q"
+markers = ["slow: longer solver or QAOA runs"]
 
 [tool.setuptools.package-data]
-sansqrit = ["examples/*.sq", "examples/*.md", "docs/*.md", "data/*.json", "data/*.json.gz", "data/training/*.json", "data/training/*.jsonl.gz", "data/training/*.md"]
+sansqrit = ["examples/*.sq", "examples/*.md", "docs/*.md", "data/*.json", "data/*.json.gz", "data/training/*.json", "data/training/*.jsonl.gz", "data/training/*.md", "catalog/*.json.gz", "web/*.html", "web/*.js", "vscode/*.js", "vscode/*.json", "vscode/syntaxes/*.json", "py.typed"]

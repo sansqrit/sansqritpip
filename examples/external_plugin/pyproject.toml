@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "acme-sum"
+version = "1.0"
+description = "Sample Sansqrit plugin"
+license = { text = "MIT" }
+dependencies = ["sansqrit"]
+
+[project.entry-points."sansqrit.plugins"]
+acme_sum = "acme_sum:plugin"
+
+[tool.setuptools]
+packages = ["acme_sum"]
+
+[tool.setuptools.package-data]
+acme_sum = ["sansqrit_plugin.json"]
