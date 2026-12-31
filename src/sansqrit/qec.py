@@ -357,6 +357,16 @@ def apply_pauli_string(engine: Any, term: PauliString, *, base: int = 0) -> None
         _apply_pauli(engine, p, q + base)
 
 
+_FIVE_QUBIT_ENCODER: tuple[tuple[str, tuple[int, ...]], ...] = (
+    ("H", (4,)), ("CNOT", (4, 3)), ("H", (4,)), ("Sdg", (4,)),
+    ("CNOT", (4, 2)), ("H", (4,)), ("CNOT", (3, 2)), ("H", (3,)),
+    ("Sdg", (3,)), ("H", (2,)), ("Sdg", (2,)), ("CNOT", (4, 1)),
+    ("H", (4,)), ("CNOT", (3, 1)), ("H", (3,)), ("CNOT", (2, 1)),
+    ("H", (1,)), ("CNOT", (3, 0)), ("H", (3,)), ("CNOT", (2, 0)),
+    ("CNOT", (1, 0)), ("H", (0,)),
+)
+
+
 def encode(engine: Any, logical: LogicalQubit) -> None:
     """Encode a logical |0> into the selected code when a simple encoder is known."""
     q = logical.physical
@@ -370,17 +380,22 @@ def encode(engine: Any, logical: LogicalQubit) -> None:
         for t in q:
             engine.H(t)
     elif name == "shor9":
-        engine.H(q[0]); engine.CNOT(q[0], q[3]); engine.CNOT(q[0], q[6])
+        # Prepare (|+++> + |--->) / sqrt(2) on block roots so Z0 Z3 Z6 |0_L> = +|0_L>,
+        # then encode each block with the 3-qubit bit-flip repetition code.
+        engine.H(q[3]); engine.H(q[6])
+        engine.CNOT(q[3], q[0]); engine.CNOT(q[6], q[0])
         for root in (q[0], q[3], q[6]):
             engine.CNOT(root, root + 1); engine.CNOT(root, root + 2)
     elif name == "steane7":
-        # Compact educational encoder: prepare a CSS-like entangled block.
-        engine.H(q[0]); engine.H(q[1]); engine.H(q[2])
-        for c, t in [(0, 3), (0, 5), (0, 6), (1, 3), (1, 4), (1, 6), (2, 4), (2, 5), (2, 6)]:
-            engine.CNOT(q[c], q[t])
+        # Put the three X-stabilizer pivot qubits (4, 5, 6) in |+> and fan out to each check.
+        for p in (4, 5, 6):
+            engine.H(q[p])
+        for c, targets in ((4, (0, 1, 2)), (5, (0, 1, 3)), (6, (0, 2, 3))):
+            for t in targets:
+                engine.CNOT(q[c], q[t])
     elif name == "five_qubit":
-        # Keep a transparent helper rather than a misleading full encoder.
-        engine.H(q[0]); engine.CNOT(q[0], q[1]); engine.CNOT(q[1], q[2]); engine.CNOT(q[2], q[3]); engine.CNOT(q[3], q[4])
+        for gate, rel_qs in _FIVE_QUBIT_ENCODER:
+            getattr(engine, gate)(*(q[i] for i in rel_qs))
     elif name.startswith("surface"):
         # Surface-code initialization for |0_L>: leave data qubits in |0>, checks are measured by syndrome routines.
         return
@@ -403,7 +418,18 @@ def decode(engine: Any, logical: LogicalQubit) -> None:
     elif name == "shor9":
         for root in (q[6], q[3], q[0]):
             engine.CNOT(root, root + 2); engine.CNOT(root, root + 1)
-        engine.CNOT(q[0], q[6]); engine.CNOT(q[0], q[3]); engine.H(q[0])
+        engine.CNOT(q[6], q[0]); engine.CNOT(q[3], q[0])
+        engine.H(q[6]); engine.H(q[3])
+    elif name == "steane7":
+        for c, targets in ((6, (3, 2, 0)), (5, (3, 1, 0)), (4, (2, 1, 0))):
+            for t in targets:
+                engine.CNOT(q[c], q[t])
+        for p in (6, 5, 4):
+            engine.H(q[p])
+    elif name == "five_qubit":
+        for gate, rel_qs in reversed(_FIVE_QUBIT_ENCODER):
+            inv_gate = "S" if gate == "Sdg" else gate
+            getattr(engine, inv_gate)(*(q[i] for i in rel_qs))
     else:
         # For complex encoders this is intentionally a no-op helper; users can build explicit decoders.
         return
@@ -429,7 +455,11 @@ def syndrome_circuit(logical: LogicalQubit, *, ancilla_base: int | None = None) 
             if p == "Z":
                 ops.append(("CNOT", (q, a), ()))
             elif p == "X":
-                ops.append(("CNOT", (a, q), ()))
+                if is_x_check:
+                    ops.append(("CNOT", (a, q), ()))
+                else:
+                    # For mixed stabilizers, rotate X terms into the Z basis so every term shares CNOT(q, a).
+                    ops.append(("H", (q,), ())); ops.append(("CNOT", (q, a), ())); ops.append(("H", (q,), ()))
             elif p == "Y":
                 ops.append(("Sdg", (q,), ())); ops.append(("H", (q,), ())); ops.append(("CNOT", (q, a), ())); ops.append(("H", (q,), ())); ops.append(("S", (q,), ()))
         if is_x_check:
@@ -457,7 +487,7 @@ def default_decoder(code: StabilizerCode) -> Decoder:
 def single_error_lookup_table(code: StabilizerCode) -> dict[tuple[int, ...], list[tuple[str, int]]]:
     """Generate a simple single-error syndrome lookup table."""
     table: dict[tuple[int, ...], list[tuple[str, int]]] = {tuple([0] * len(code.stabilizers)): []}
-    for error_pauli in ("X", "Z"):
+    for error_pauli in ("X", "Z", "Y"):
         for q in range(code.n):
             syndrome = []
             for stab in code.stabilizers:

@@ -30,7 +30,8 @@ def under_mpi(ranks, *args):
     if not launcher:
         pytest.skip("no mpiexec")
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(p for p in sys.path if p), "OMPI_MCA_rmaps_base_oversubscribe": "1",
-           "PRTE_MCA_rmaps_default_mapping_policy": ":oversubscribe", "PATH": str(Path(launcher).parent) + os.pathsep + os.environ.get("PATH", "")}
+           "PRTE_MCA_rmaps_default_mapping_policy": ":oversubscribe", "UCX_TLS": os.environ.get("UCX_TLS", "tcp,sm,self"),
+           "PATH": str(Path(launcher).parent) + os.pathsep + os.environ.get("PATH", "")}
     done = subprocess.run([launcher, "-n", str(ranks), sys.executable, *args], capture_output=True, text=True, timeout=300, env=env)
     assert done.returncode == 0, done.stdout + done.stderr
     return json.loads(done.stdout.strip().splitlines()[-1])
