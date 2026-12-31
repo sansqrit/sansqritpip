@@ -324,8 +324,6 @@ of returning a made-up result.
 python -m pytest
 ```
 
-- Known defect in the older `sansqrit.qec` module: the `shor9` and `steane7` encoders do not produce the code state, and
-  syndromes of the `five_qubit` code are wrong. The examples do not rely on them.
 - No quantum advantage is shown anywhere in this package.
 - No run on quantum hardware, GPU or a multi-node cluster has been made for this release.
 - No outside review, customer pilot or legal review has taken place.

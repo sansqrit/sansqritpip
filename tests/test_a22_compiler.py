@@ -83,6 +83,15 @@ def test_unitary_synthesis_limits():
         synthesize_unitary(np.eye(3))
 
 
+def test_zyz_angles_near_diagonal_precision():
+    from sansqrit.synthesis_a22 import zyz_angles
+    theta = 2 * np.arcsin(1.5e-12)
+    u = CircuitIR(1).append("U3", [0], [theta, 0.7, -1.3]).unitary_matrix() * np.exp(0.4j)
+    th, ph, lm, ps = zyz_angles(u)
+    rebuilt = CircuitIR(1).append("U3", [0], [th, ph, lm]).unitary_matrix() * np.exp(1j * ps)
+    assert np.linalg.norm(rebuilt - u, 2) < 1e-11
+
+
 def test_approximate_synthesis_meets_budget_and_falls_back():
     rng = np.random.default_rng(3)
     weak = CircuitIR(2).rxx(0.6, 0, 1).rzz(0.02, 0, 1).ryy(0.3, 0, 1).unitary_matrix()

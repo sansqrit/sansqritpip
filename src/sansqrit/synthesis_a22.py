@@ -70,8 +70,14 @@ def zyz_angles(u) -> tuple[float, float, float, float]:
     if abs(u[0, 0]) < 1e-12:
         return theta, float(np.angle(u[1, 0])), float(np.angle(-u[0, 1])), 0.0
     phase = float(np.angle(u[0, 0]))
-    if abs(u[1, 0]) < 1e-12:
-        return theta, 0.0, float(np.angle(u[1, 1])) - phase, phase
+    if abs(u[0, 0]) >= abs(u[1, 0]):
+        # Preserve phi + lam from the O(1) diagonal entries so tiny off-diagonals
+        # cannot amplify floating-point phase noise into the diagonal.
+        sum_pl = float(np.angle(u[1, 1])) - phase
+        if abs(u[1, 0]) < 1e-12:
+            return theta, 0.0, sum_pl, phase
+        phi = float(np.angle(u[1, 0])) - phase
+        return theta, phi, sum_pl - phi, phase
     return theta, float(np.angle(u[1, 0])) - phase, float(np.angle(-u[0, 1])) - phase, phase
 
 

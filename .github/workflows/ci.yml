@@ -75,7 +75,7 @@ jobs:
       - name: Fetch the official test cases for ML-KEM
         run: |
           mkdir nist
-          for n in ML-KEM-keyGen-FIPS203 ML-KEM-encapDecap-FIPS203; do curl -fsSL --retry 3 -o nist/$n.json https://raw.githubusercontent.com/usnistgov/ACVP-Server/master/gen-val/json-files/$n/internalProjection.json; done
+          for n in ML-KEM-keyGen-FIPS203 ML-KEM-encapDecap-FIPS203; do curl -fsSL --retry 3 --retry-all-errors -o nist/$n.json https://raw.githubusercontent.com/usnistgov/ACVP-Server/master/gen-val/json-files/$n/internalProjection.json; done
       - name: Compare with QuTiP, Cirq, the Amazon Braket simulator, the tools of D-Wave, real calibrations, NIST, Roaring, MQT DDSIM, Stim, PyMatching and PySCF
         env:
           SANSQRIT_NIST_VECTORS: ${{ github.workspace }}/nist
@@ -224,6 +224,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       RAY_USAGE_STATS_ENABLED: "0"
+      UCX_TLS: "tcp,sm,self"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

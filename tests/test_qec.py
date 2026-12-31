@@ -41,3 +41,28 @@ def test_planner_selects_stabilizer_for_large_clifford():
     ops = [("H", (0,), ()), ("CNOT", (0, 99), ())]
     plan = analyze_operations(100, ops)
     assert plan.backend == "stabilizer"
+
+
+def test_shor9_steane7_and_five_qubit_encode_syndrome_and_correct():
+    for name in ("shor9", "steane7", "five_qubit"):
+        code = get_code(name)
+        l = logical_qubit(code)
+        e = QuantumEngine.create(code.n + code.syndrome_size(), seed=1)
+        encode(e, l)
+        res = syndrome_and_correct(e, l)
+        assert res.syndrome == (0,) * code.syndrome_size()
+        decode(e, l)
+        assert any(k == "0" * (code.n + code.syndrome_size()) and v > 0.99 for k, v in e.probabilities().items())
+
+        # Every single-qubit Pauli error returns to the zero-syndrome code space after correction.
+        paulis = ("X", "Y", "Z") if name == "five_qubit" else ("X", "Z")
+        for p in paulis:
+            for q_idx in range(code.n):
+                e = QuantumEngine.create(code.n + code.syndrome_size(), seed=1)
+                encode(e, l)
+                inject_error(e, l, p, q_idx)
+                res = syndrome_and_correct(e, l)
+                assert any(res.syndrome), (name, p, q_idx)
+                decode(e, l)
+                data_zero = sum(v for k, v in e.probabilities().items() if k.endswith("0" * code.n))
+                assert data_zero > 0.99, (name, p, q_idx, data_zero)

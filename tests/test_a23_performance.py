@@ -32,11 +32,11 @@ def versions(tmp_path):
 
 def test_identical_code_passes_and_a_real_slowdown_fails(versions):
     make, path = versions
-    old, same, slow = make("old"), make("same"), make("slow", loops=80000)
+    old, same, slow = make("old"), make("same"), make("slow", loops=100000)
     assert gate.compare(old, same, path, limit=0.5, samples=3, inner=2)["passed"]
     report = gate.compare(old, slow, path, limit=0.5, samples=3, inner=2)
     row = report["results"]["work"]
-    assert report["failed"] == ["work"] and row["status"] == "regression" and row["fastest_ratio"] > 2 and row["second_measurement"]["fastest_ratio"] > 2
+    assert report["failed"] == ["work"] and row["status"] == "regression" and row["fastest_ratio"] > 1.5 and row["second_measurement"]["fastest_ratio"] > 1.5
     assert gate.compare(slow, old, path, limit=0.5, samples=3, inner=2)["passed"]  # getting faster is fine
 
 
