@@ -59,7 +59,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install ".[jax,sklearn,mkl,zfp,tensorflow]" pennylane pytest hypothesis packaging pytest-xdist
+      - run: pip install ".[jax,sklearn,mkl,zfp,tensorflow]" "numpy<2.6" pennylane pytest hypothesis packaging pytest-xdist
       - name: Compare with PyTorch, JAX, TensorFlow, PennyLane and scikit-learn
         env:
           OMP_NUM_THREADS: "1"

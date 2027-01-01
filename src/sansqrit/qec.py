@@ -485,14 +485,21 @@ def default_decoder(code: StabilizerCode) -> Decoder:
 
 
 def single_error_lookup_table(code: StabilizerCode) -> dict[tuple[int, ...], list[tuple[str, int]]]:
-    """Generate a simple single-error syndrome lookup table."""
+    """Generate a simple single-error syndrome lookup table.
+
+    CSS codes index X and Z errors (Y is detected by both independently);
+    non-CSS codes such as the five-qubit code also index Y errors.
+    """
+    parsed = [_parse_pauli_term(stab) for stab in code.stabilizers]
+    is_css = all(len({p for p, _ in s}) == 1 and s[0][0] in ("X", "Z") for s in parsed if s)
+    paulis = ("X", "Z") if is_css else ("X", "Z", "Y")
     table: dict[tuple[int, ...], list[tuple[str, int]]] = {tuple([0] * len(code.stabilizers)): []}
-    for error_pauli in ("X", "Z", "Y"):
+    for error_pauli in paulis:
         for q in range(code.n):
             syndrome = []
-            for stab in code.stabilizers:
+            for stab in parsed:
                 anticommutes = 0
-                for p, sq in _parse_pauli_term(stab):
+                for p, sq in stab:
                     if sq != q:
                         continue
                     if (error_pauli, p) in {("X", "Z"), ("Z", "X"), ("X", "Y"), ("Y", "X"), ("Z", "Y"), ("Y", "Z")}:

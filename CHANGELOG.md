@@ -7,7 +7,8 @@
 - `ibm_a47`: device snapshots, job seconds and a suppression comparison. Tested against a local stand-in, not on IBM hardware.
 - `examples/python`: 525 self-checking programs in five areas, with `tools/run_examples.py` and a test that runs each of them.
 - README rewritten to describe the current package.
-- Fixed: `shor9`, `steane7`, and `five_qubit` encoders/decoders in `sansqrit.qec` now produce and invert the code states; `syndrome_circuit` handles mixed X/Y/Z stabilizers; `single_error_lookup_table` includes `Y` errors.
+- Fixed: `shor9`, `steane7`, and `five_qubit` encoders/decoders in `sansqrit.qec` now produce and invert the code states; `syndrome_circuit` handles mixed X/Y/Z stabilizers; `single_error_lookup_table` includes `Y` errors for non-CSS codes (keeping CSS lookup tables such as `shor9` unchanged).
+- Fixed: CI `learning` job pins `numpy<2.6` for TensorFlow compatibility (`np.issubdtype` export error).
 - Fixed: `zyz_angles` in `sansqrit.synthesis_a22` preserves `phi + lam` from diagonal entries so near-diagonal leaves no longer lose precision in `synthesize_unitary`.
 - Fixed: CI `connectors` job sets `UCX_TLS=tcp,sm,self` to avoid MPICH/UCX `mana_0` init failures on GitHub Actions Ubuntu runners, and `test_a23_performance` uses a `1.5` ratio threshold matching `limit=0.5`.
 - Fixed: `physics` CI job passes `--retry-all-errors` when fetching NIST ML-KEM vectors.
